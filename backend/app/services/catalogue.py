@@ -10,11 +10,11 @@ def list_catalogues()->list[dict]:
     out=[]
     for catalogue_id in CATALOGUE_FILES:
         data=load_catalogue(catalogue_id)
-        out.append({k:data.get(k) for k in ("catalogue_id","programme","ruleset_id","curriculum_revision","effective_admission_years","effective_admission_year","effective_academic_year","application_scope","applicability_note","enabled_for_calculation","total_programme_credits","source_url","source_status")})
+        out.append({k:data.get(k) for k in ("catalogue_id","programme","ruleset_id","curriculum_revision","effective_admission_years","effective_admission_year","effective_academic_year","application_scope","applicability_note","source_verified","source_verification_status","calculation_approval_status","enabled_for_calculation","total_programme_credits","source_url","source_status")})
     return out
 def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:str="r2021"):
     data=load_catalogue(catalogue_id)
-    if not data.get("enabled_for_calculation") and not include_unverified: return None
+    if not data.get("source_verified") and not include_unverified: return None
     key=course_code.strip().upper()
     row=next((item for item in data["courses"] if item.get("course_code") and item["course_code"].upper()==key),None)
     if row is None:
@@ -33,4 +33,15 @@ def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:st
                 }
                 break
     if row is None: return None
-    return {**row,"catalogue_id":data["catalogue_id"],"ruleset_id":data["ruleset_id"],"source_url":row.get("source_url") or data["source_url"],"verified":bool(data.get("enabled_for_calculation")),"usable_for_calculation":bool(data.get("enabled_for_calculation"))}
+    source_verified = bool(data.get("source_verified"))
+    calculation_approved = bool(data.get("enabled_for_calculation"))
+    return {
+        **row,
+        "catalogue_id": data["catalogue_id"],
+        "ruleset_id": data["ruleset_id"],
+        "source_url": row.get("source_url") or data["source_url"],
+        "source_verified": source_verified,
+        "verified": source_verified,
+        "calculation_approved": calculation_approved,
+        "usable_for_calculation": calculation_approved,
+    }
