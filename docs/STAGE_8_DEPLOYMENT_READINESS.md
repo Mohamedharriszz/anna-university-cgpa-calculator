@@ -50,3 +50,13 @@ Every official ruleset and catalogue remains disabled. The service must not pres
 - PR #2: draft and unmerged.
 
 Stage 8 can progress through local container verification and deployment planning without public exposure. Production provisioning or deployment requires explicit approval and completion of the mandatory blockers above.
+
+## Container and CI verification (2026-12-20)
+
+- Added a Docker image build step to GitHub Actions.
+- Backend CI run #281 (50542412973) passed on commit 4e1a06c2f3f5044355ad828367ec744bfa73ed60.
+- Container image build: passed (image built in CI only; not published).
+- Chromium browser suite: 7 passed.
+- Backend suite: 218 passed, 1 non-blocking Starlette/httpx deprecation warning.
+- Python compilation and frontend JavaScript validation: passed.
+- This confirms the Dockerfile builds; it does not establish production runtime load, security, gateway or OCR resource readiness.
