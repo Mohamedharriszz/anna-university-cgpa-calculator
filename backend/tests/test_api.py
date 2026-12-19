@@ -18,6 +18,17 @@ def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
     assert "Print review report / Save as PDF" in r.text and "window.print()" in r.text
     assert 'value="r2017">R2017 — AI &amp; DS (draft, unverified)' in r.text
+
+
+def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert 'id="admissionYear"' in response.text
+    assert 'id="institutionType"' in response.text
+    assert 'id="resolveRegulation"' in response.text
+    assert '/api/v1/resolve-regulation' in response.text
+    assert 'id="catalogueVersion" disabled' in response.text
+    assert "Resolve the regulation first." in response.text
 def test_client_cannot_submit_calculation_exclusion_flag():
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True}]})
     assert r.status_code==422
