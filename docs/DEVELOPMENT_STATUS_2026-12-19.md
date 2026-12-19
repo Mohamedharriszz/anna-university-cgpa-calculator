@@ -165,3 +165,12 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Added `docs/STAGE_7_RELEASE_AUDIT.md` documenting the end-to-end release path, safety invariants, acceptance gates and outstanding non-automatable prerequisites.
 - These are test and audit additions only. All calculation gates remain disabled; no production deployment or PR merge occurred.
 - Stage 7 remains in progress until GitHub Actions validates the expanded suite on the exact new head commit.
+
+## Stage 7 final verification (2026-12-20)
+
+- Corrected one over-specific frontend smoke-test assertion to match the actual visible locked-state copy; no application behavior or safety control was weakened.
+- GitHub Actions Backend CI run #277 (50542206010) passed on commit 43a37987e33ac873f12813cef4489290d1802e94.
+- Chromium browser suite: 7 passed. Backend suite: 218 passed, 1 non-blocking Starlette/httpx deprecation warning.
+- Python compilation and frontend JavaScript validation passed.
+- Stage 7 automated end-to-end and release-audit acceptance is complete within the documented synthetic-test scope.
+- Outstanding pre-production gates remain: independent regulation/policy approval, representative labelled OCR evaluation, production gateway controls, and physical Android handset verification. Calculation remains disabled; no merge or production deployment.
