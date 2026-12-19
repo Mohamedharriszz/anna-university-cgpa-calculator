@@ -51,6 +51,7 @@ def test_catalogue_registry_lists_distinct_curriculum_versions():
     r=client.get("/api/v1/catalogues")
     assert r.status_code==200
     ids={x["catalogue_id"] for x in r.json()}
+    assert "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT" in ids
     assert "AU_BTECH_AIDS_R2021_REVISED_CURRENT" in ids
     assert "AU_BTECH_AIDS_R2025_2025_26" in ids
     assert "AU_BTECH_AIDS_R2025_REV1_2026_27" in ids
