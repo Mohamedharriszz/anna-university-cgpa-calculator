@@ -206,8 +206,10 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
             if course.get("course_code"):
                 assert course.get("eligible_for_gpa") in {True,False}, (filename,course)
             elif course.get("kind")=="elective_slot":
-                # Unselected elective slots have no course-specific GPA eligibility yet.
-                assert course.get("eligible_for_gpa") in {None,False}, (filename,course)
+                # These are curriculum slots; once a course is registered, its grade
+                # contributes under the applicable GPA clause. Missing codes still
+                # prevent exact transcript matching until the actual option is known.
+                assert course.get("eligible_for_gpa") is True, (filename,course)
             assert course.get("source_section") or course.get("source_clause"), (filename,course)
             assert course.get("source_url") or data.get("source_url"), (filename,course)
             assert isinstance(course.get("source_pdf_page"),int) and course["source_pdf_page"]>0, (filename,course)
