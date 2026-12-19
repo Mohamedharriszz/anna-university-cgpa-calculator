@@ -52,3 +52,8 @@
 ## Safety status
 
 All official regulation and catalogue calculation switches remain disabled. Passing automated tests does not certify academic correctness. Do not enable calculation until the outstanding official source and student-specific policy audits are independently completed.
+
+
+## Cohort resolver addition
+
+A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the supported full-time AI & DS non-autonomous affiliated-college admission cohorts to their regulation and curriculum candidate. The 2020-21 cohort maps to R2017; 2021-22 through 2024-25 map to R2021; 2025-26 maps to initial R2025; 2026-27 maps to R2025 Revision 1. Autonomous colleges and University Departments are explicitly excluded. Unknown years return unsupported. The endpoint always returns `calculation_enabled: false`; this is cohort identification only, not academic approval.
