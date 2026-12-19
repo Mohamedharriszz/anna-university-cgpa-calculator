@@ -115,3 +115,10 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - Added exact set-equality regression tests for both groups, with a specific credit assertion for OEC753 Signals and Systems (4 credits); all other listed options carry 3 credits.
 - This verifies the University-published option list, not whether a specific affiliated college offered a course in a given semester or whether an individual student registered it. Those must be checked against the student's actual transcript/college offering. The R2017 catalogue remains disabled.
 
+### R2021 AI & DS professional/management elective audit
+
+- The official revised R2021 AI & DS syllabus lists the PE verticals for AI&DS I/II and cross-programme verticals. The extracted catalogue contains the 46 distinct course codes appearing across those overlapping verticals; exact-set and 3-credit tests now pin this list.
+- The six Management Elective codes (GE3751–GE3755 and GE3792) are also pinned against the official table.
+- The PDF's Open Elective I–IV slots are selected from offerings by other programmes; no AI&DS-only open-elective code list is implied. Actual institution/semester offering and student registration remain transcript-level checks.
+- This closes the published R2021 PE/management code-list transcription audit, but not college-specific availability or the full calculation-policy approval. R2021 remains disabled.
+
