@@ -174,3 +174,11 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Python compilation and frontend JavaScript validation passed.
 - Stage 7 automated end-to-end and release-audit acceptance is complete within the documented synthetic-test scope.
 - Outstanding pre-production gates remain: independent regulation/policy approval, representative labelled OCR evaluation, production gateway controls, and physical Android handset verification. Calculation remains disabled; no merge or production deployment.
+
+## Stage 8 deployment preparation (2026-12-20)
+
+- Began deployment-readiness review without provisioning or exposing a public service.
+- Confirmed the repository contains a Python 3.12 Dockerfile with Tesseract and the FastAPI-served frontend; /health is the current health probe.
+- Added docs/STAGE_8_DEPLOYMENT_READINESS.md with the container verification plan, operational controls, data-protection checks, academic approval gates and explicit deployment boundary.
+- Public deployment remains blocked: gateway rate limiting/timeouts/monitoring, OCR resource isolation, independent regulation approval, representative labelled OCR evaluation, privacy/retention review and physical Android verification remain outstanding.
+- No paid resource, hosting service, deployment, calculation activation or PR merge has been performed.
