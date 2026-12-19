@@ -11,7 +11,7 @@ This project supports Anna University programmes only when the exact institution
 - **R2025 Revision 1 (2026)**: B.Tech. AI & DS curriculum for the 2026-2027 batch; total programme credits 167. Semester I makerspace structure differs from the initial R2025 curriculum. Do not merge the two catalogues.
 
 ## Programme catalogues
-- `ai_ds_r2021_extracted.json`: full fixed-course and slot extraction for all eight semesters plus identified PE vertical and management elective codes. Open elective catalogue is still partial; elective registration and skill-course substitutions need student-specific review.
+- `ai_ds_r2021_extracted.json`: fixed course codes/credits checked across all eight semesters; the 46 distinct professional-elective codes and six management-elective codes are pinned against the official syllabus. Open-elective slots are supplied by other programmes, so college offerings and student registration still require transcript-level review.
 - `ai_ds_r2025_2025_26.json`: initial R2025 AI & DS course structure and curriculum version.
 - `ai_ds_r2025_rev1_2026_27.json`: R2025 Revision 1 AI & DS course structure and curriculum version.
 
@@ -32,7 +32,7 @@ These policies remain research-only and all calculation APIs stay disabled until
 
 
 ## R2017 AI & DS programme catalogue
-The official R2017 AI & DS syllabus is available from Anna University. An initial transcription has now been added to `ai_ds_r2017_pending.json`: all eight semester summary tables, 183 total credits, and the five professional-elective option groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft: independent row-by-row verification, institution-specific elective availability, transcript mapping, and special PE/OE substitution rules remain incomplete. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
+The official R2017 AI & DS syllabus transcription in `ai_ds_r2017_pending.json` now has exact course-code/credit assertions for the fixed coded rows in all eight semesters, all five PE groups, and both OE groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft because college-specific elective availability, student transcript mapping, and the special skill-based PE/OE substitution calculation are not implemented. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
 
 
 ## Special academic-case implementation status (fail-closed)
@@ -54,6 +54,104 @@ The registry entry `AU_R2020_UG_UNVERIFIED` is retained only as a cohort-mapping
 - Official Anna University R2017 AI & DS curriculum PDF: https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf
 - The syllabus summary states 183 total credits and publishes eight semester totals; the extracted draft records those totals and the fixed courses/elective slots.
 - The official syllabus separately lists PE-I through PE-V option groups. The AI & DS-specific R2017 open-elective PDF has also been transcribed: OE-I has 24 options and OE-II has 26 options (including one four-credit option).
-- This is a transcription milestone, not independent verification. The R2017 catalogue and calculation route remain disabled.
+- Fixed semester-table course codes/credits and PE/OE option-code sets have now been checked against the official syllabus PDFs with regression tests. The R2017 catalogue and calculation route remain disabled pending institution-specific availability and special-case handling.
 
-The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf. The extracted options remain draft data pending independent review and local availability confirmation.
+The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf.
+
+## Catalogue integrity audit (2026-12-20)
+
+A structural audit reconciled semester credit totals by summing every curriculum row, including elective slots and non-credit entries, rather than only rows with course codes. Results:
+- R2017 AI & DS: 183 credits; semester totals 25, 25, 23, 23, 25, 22, 24, 16.
+- R2021 AI & DS: 163 credits; semester totals 22, 26, 26, 24, 22, 19, 14, 10. The official summary labels the final two totals as VII/VIII interchangeable internship placements.
+- R2025 initial AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
+- R2025 Revision 1 AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
+
+This arithmetic reconciliation is now supplemented by source-backed code/credit assertions for fixed R2017 and R2021 semester rows, R2017 PE/OE/management elective lists, and R2025 coded Semester I–IV rows. Rows without course codes are explicit curriculum slots or title-only entries and cannot be used as exact transcript course-code matches. R2021 open-elective offerings and all institution-specific registrations remain transcript-level checks. Catalogue integrity tests enforce semester totals, code uniqueness, source metadata shape, verified elective-code sets and disabled calculation gates. All catalogues remain disabled.
+
+## R2025 Revision 1 transition applicability — unresolved gate
+
+The official R2025 Revision 1 AI & DS curriculum cover states that it is effective from AY 2026-2027 "to all the students of UG Programme". This wording is broader than a simple 2026-2027 admission-cohort rule. The current admission-year resolver maps the 2026-2027 cohort to the Revision 1 catalogue, but it does not infer that older cohorts automatically transition to it. Before supporting continuing students under Revision 1, obtain and review the applicable University transition/implementation instructions and reconcile the student's actual registered curriculum. Until then, retain the conservative fail-closed behavior and do not enable the Revision 1 catalogue for calculation solely from admission year.
+
+### R2025 AI & DS Revision 1 curriculum delta audit
+
+- The official R2025 Revision 1 AI & DS semester-summary PDF was checked against the extracted initial and Revision 1 catalogue rows for the published semester tables.
+- The confirmed Semester I Makerspace change is: initial R2025 lists **ME25C04 Makerspace (2 credits)**; Revision 1 lists **ME25C16 Makerspace: Group A – Mechanical Engineering (1 credit)** and **EE25C11 Makerspace: Group B – EEE & ECE (1 credit)**. Both versions retain the same Semester I total of 23 credits.
+- The extracted fixed semester-summary rows for Semesters II–VIII are identical between the two catalogue JSON files; Revision 1's fixed-row delta is limited to the Semester I Makerspace split.
+- A regression test now pins this distinction so the two admission-year catalogues cannot silently collapse into one.
+- This confirms catalogue transcription for the listed semester-summary rows only; it does not resolve the University-wide transition wording on the Revision 1 cover or independently audit every elective stream option.
+
+### R2017 AI & DS elective-code spot check
+
+- The five R2017 Professional Elective groups (PE-I through PE-V) were checked against the official AI & DS syllabus elective tables (printed pages 5–6).
+- The integrity test now asserts the exact five course codes in each PE group, not only the option count and uniqueness.
+- The exact code sets for all 24 OE-I and 26 OE-II options are now pinned against the official Open Electives PDF. College-specific offerings and the student's actual registration remain open checks. The R2017 catalogue remains disabled.
+
+### R2021 AI & DS semester-table audit
+
+- Re-opened the official revised affiliated-college AI & DS PDF and compared the fixed course-code/credit rows across Semesters I–VIII against the extracted catalogue.
+- Added a regression test that pins the exact coded course set and credit values in every semester, including fractional laboratory credits (1.5) and the 2-credit Semester V summer internship.
+- The official PDF confirms Semester V total 22, Semester VI total 19, Semester VII/VIII totals 14 and 10, and the internship swap note. The extracted rows preserve the source course credits; NCC entries remain zero-contribution rows because the source explicitly excludes their grades from CGPA and the programme-credit total.
+- Clarified the R2021 catalogue admission-year metadata to 2021–2024. This is the ordinary cohort mapping only; readmission, transfer and special University orders still require individual checks.
+- This audit covers fixed semester-table codes and credits. It does not complete institution-specific open-elective verification or special academic-case policy validation. The R2021 catalogue remains disabled.
+
+### R2025 AI & DS semester-table audit
+
+- Compared the initial R2025 and Revision 1 semester-summary tables against the official Anna University PDFs.
+- Added exact course-code and credit assertions for the coded entries in Semesters I–IV for both curriculum versions.
+- The existing revision-delta test verifies the Semester I Makerspace split; all other extracted fixed rows remain identical between the two JSON catalogues.
+- Semesters V–VIII contain several title-only courses and elective slots without published course codes in the summary tables. They remain explicitly non-matchable by exact course code and cannot be used to infer a transcript course code.
+- This verifies the transcribed summary rows and credit values; stream-level Programme Elective options and individual student elective registrations remain separate verification work. Both R2025 catalogues remain disabled.
+
+### R2017 AI & DS fixed-course table audit
+
+- Compared the fixed coded courses and credit values in Semesters I–VIII against the official R2017 AI & DS curriculum tables (printed pages 3–7).
+- Added exact code-to-credit regression assertions for every fixed coded semester entry, including the 1-credit HS8381 and 10-credit AD8811 project.
+- Professional Elective I–V option codes are separately pinned by the earlier PE-group audit. The semester IV/V/VI/VII/VIII elective slots remain code-less until a student's actual elective registration is available.
+- This verifies the fixed semester-summary rows and listed PE option codes, not local college elective offerings, all open-elective alternatives, or the special skill-course replacement route. The R2017 catalogue remains disabled.
+
+### R2017 AI & DS open-elective table audit
+
+- Compared all 24 OE-I and 26 OE-II course codes against the official R2017 AI & DS Open Electives PDF (Semester V and Semester VII tables).
+- Added exact set-equality regression tests for both groups, with a specific credit assertion for OEC753 Signals and Systems (4 credits); all other listed options carry 3 credits.
+- This verifies the University-published option list, not whether a specific affiliated college offered a course in a given semester or whether an individual student registered it. Those must be checked against the student's actual transcript/college offering. The R2017 catalogue remains disabled.
+
+### R2021 AI & DS professional/management elective audit
+
+- The official revised R2021 AI & DS syllabus lists the PE verticals for AI&DS I/II and cross-programme verticals. The extracted catalogue contains the 46 distinct course codes appearing across those overlapping verticals; exact-set and 3-credit tests now pin this list.
+- The six Management Elective codes (GE3751–GE3755 and GE3792) are also pinned against the official table.
+- The PDF's Open Elective I–IV slots are selected from offerings by other programmes; no AI&DS-only open-elective code list is implied. Actual institution/semester offering and student registration remain transcript-level checks.
+- This closes the published R2021 PE/management code-list transcription audit, but not college-specific availability or the full calculation-policy approval. R2021 remains disabled.
+
+### Grade-point table and denominator-policy audit
+
+- Rechecked the official R2017, R2021 and R2025 affiliated UG regulation grade tables.
+- Confirmed the key distinction: R2017 B = 6; R2021 B = 6; R2025 B = 6.5. R2025 also includes C+ = 6, while R2017/R2021 use C = 5.
+- Added exact regression assertions for every grade-point mapping and the configured excluded-grade versus zero-point-grade sets.
+- Official policy interpretation retained: R2017 RA is excluded while W is a zero-point grade; R2021 U is excluded while WD is a zero-point grade; R2025 U/SA/WC are zero-point grades and are not explicitly excluded in Clause 21. This is a clause-based implementation interpretation; all rulesets remain disabled pending full special-case approval.
+
+### GPA eligibility correction for curriculum elective/SD slots (2026-12-20)
+
+- A deeper read of R2025 Clauses 17.14–17.16, 17.15 and 21.2/21.4 shows that curriculum Industry Oriented Courses, Skill Development courses, Self-Learning, Foreign Language and registered PE/OE courses are curriculum courses with evaluation/grades; they are not automatically excluded from GPA merely because the semester-summary table has no course code.
+- R2025 Clause 17.14 requires two curriculum IOCs; Clause 17.15 defines one SLC in the programme and its grade conversion; Clause 17.16 describes SD evaluation. Clause 21.2 uses registered courses, while Clause 21.4 excludes additional non-mandatory courses. Value Added courses are separately excluded under Clause 17.19(xi).
+- R2021 PE/OE slots are also curricular elective slots; once a student registers an actual eligible option, the course contributes under the R2021 GPA policy. Mandatory non-credit and NCC exclusions remain distinct.
+- Corrected all elective_slot rows in the R2017/R2021/R2025 catalogues to eligible_for_gpa: true; the actual course code/registration is still required for exact matching. This does not invent a course code or enable calculations.
+- Added a regression test requiring every curricular elective slot to remain GPA-eligible. The catalogue gates remain disabled pending transcript-specific course identification and remaining special-case validation.
+
+### Catalogue verification-status semantics
+
+- Catalogue metadata now separates `source_verified` / `source_verification_status` from `calculation_approval_status` and `enabled_for_calculation`.
+- A course-code lookup can therefore report that its published code/credit row is source-checked while also stating that the catalogue is not approved for official GPA/CGPA use. The legacy `verified` lookup field now aliases source verification; `calculation_approved` and `usable_for_calculation` report the separate approval gate.
+- This distinction is important for R2017: its fixed course and PE/OE code-credit rows have been checked against official PDFs, but institution-specific availability and special skill-course policy remain unresolved, so calculation remains disabled.
+- The deterministic calculator now rejects grade-point values outside the Anna University 0–10 scale, in addition to non-finite and negative values; a regression test protects the upper bound.
+
+### R2025 Revision 1 transition evidence review (2026-12-20)
+
+- Checked the Anna University Centre for Academic Courses circular dated 11 September 2026, referring to the 34th Academic Council (21 May 2026): https://cac.annauniv.edu/Guidelines-AI/Circular%20-%20Same%20Regulations.pdf.
+- The circular is a limited permission for students affected by a regulation change who have not completed only their final-year project; it permits that project to be completed under the same regulations applicable to their respective programme and applies to University Departments and affiliated non-autonomous institutions.
+- This is evidence that certain continuing students remain under their respective regulations for final-year project completion, but it is not a general order explaining how R2025 Revision 1 applies to all continuing cohorts.
+- The CAC website continues to list R2017, R2021 and R2025 regulations for affiliated full-time B.E./B.Tech. programmes and lists R2025 Revision curriculum separately. Keep the admission-cohort resolver conservative; do not automatically switch R2017/R2021 students or infer the R2025 Revision 1 transition for 2025–26 students without a specific University/college order.
+
+
+## Institution-specific elective safety gate (2026-12-20)
+
+University syllabus elective options are not evidence that an affiliated college actually offered the option or that a particular student registered it. Course verification now rejects elective options unless both `institution_offering_verified` and `student_registration_verified` are explicitly true on the trusted catalogue record. Catalogue lookup exposes both fields and sets `institution_validation_required` for elective options. The central syllabus catalogue does not set either field, so elective options remain review-only and cannot pass course verification by inference. These fields must be populated only from approved institution-level offering records and the student's official registration/transcript evidence. The overall calculation gates remain disabled.

@@ -46,3 +46,13 @@ python -m tools.evaluate_ocr path/to/labelled-results.jsonl
 ```
 
 The harness is tested using synthetic examples only. No real student-result corpus is bundled, and no real-world accuracy figure is claimed. Create a consented, de-identified dataset, manually label the expected fields, freeze a held-out test split, and report results separately by scan quality, image/PDF source, and regulation format before calibrating thresholds.
+
+The evaluator normalizes only integer semesters and digit-only semester strings. It does not coerce booleans or floating-point values (including `1.0`) into valid semester labels, preventing false exact matches in the evaluation report.
+
+A live Tesseract smoke test now generates a synthetic high-contrast result-like image in CI and checks recognition of a course code and grade token. This confirms the installed Tesseract runtime can process a controlled fixture; it is not a marksheet benchmark and does not establish real-world accuracy.
+
+## Upload-set audit
+
+The single-file and batch extraction APIs attach a conservative submission audit. It detects duplicate normalized course codes, missing semester numbers between the detected minimum and maximum, unresolved semester fields, rows without course codes, and empty extraction results. These are warnings for manual review only. A clean audit does not prove that all required courses, elective registrations or semester records are present; full completeness checking requires the student's actual institution-specific curriculum and registration.
+
+The JSONL loader validates the annotation schema before scoring: expected labels must use supported fields, expected semesters must be integers or digit-only strings from 1 to 8, malformed prediction objects are rejected, and unexpected top-level metadata is rejected to reduce accidental inclusion of personal information. Missing predictions remain valid evaluation outcomes and are counted as misses.

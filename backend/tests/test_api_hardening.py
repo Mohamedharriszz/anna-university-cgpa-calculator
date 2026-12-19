@@ -1,0 +1,161 @@
+from io import BytesIO
+
+from fastapi.testclient import TestClient
+from reportlab.pdfgen import canvas
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def _pdf(text: str) -> bytes:
+    buffer = BytesIO()
+    document = canvas.Canvas(buffer)
+    document.drawString(40, 750, text)
+    document.save()
+    return buffer.getvalue()
+
+
+def test_batch_isolates_invalid_file_and_continues_valid_extraction():
+    response = client.post(
+        "/api/v1/extract/batch",
+        files=[
+            ("files", ("unsupported.txt", b"not a supported document", "text/plain")),
+            ("files", ("semester-one.pdf", _pdf("MA3151 Matrices and Calculus A+"), "application/pdf")),
+        ],
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["file_count"] == 2
+    assert payload["successful_files"] == 1
+    assert payload["candidate_count"] == 1
+    assert payload["files"][0]["status"] == "error"
+    assert payload["files"][1]["status"] == "extracted"
+    assert payload["course_candidates"][0]["filename"] == "semester-one.pdf"
+    assert payload["review_required"] is True
+
+
+def test_single_extract_rejects_file_over_per_file_limit():
+    from app.services.document_extractor import MAX_UPLOAD_BYTES
+
+    response = client.post(
+        "/api/v1/extract",
+        files={"file": ("oversized.pdf", b"x" * (MAX_UPLOAD_BYTES + 1), "application/pdf")},
+    )
+
+    assert response.status_code == 400
+    assert "12 MB upload limit" in response.json()["detail"]
+
+
+def test_calculation_request_rejects_unrecognised_nested_course_fields():
+    response = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "courses": [
+                {
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": 1,
+                    "academic_case": "regular",
+                    "student_name": "not accepted",
+                }
+            ],
+        },
+    )
+
+    assert response.status_code == 422
+
+def test_course_schema_normalises_codes_and_grades():
+    from app.main import Course
+
+    course = Course(course_code=" cs101 ", grade=" o ", credits=4)
+    assert course.course_code == "CS101"
+    assert course.grade == "O"
+
+
+def test_course_schema_rejects_whitespace_only_identifiers():
+    response = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [
+                {
+                    "course_code": "   ",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": 1,
+                    "academic_case": "regular",
+                }
+            ],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_request_body_limit_rejects_declared_oversized_request():
+    from app.main import MAX_REQUEST_BODY_BYTES
+
+    response = client.post(
+        "/api/v1/extract",
+        content=b"",
+        headers={"content-length": str(MAX_REQUEST_BODY_BYTES + 1)},
+    )
+    assert response.status_code == 413
+    assert "50 MB API limit" in response.json()["detail"]
+
+
+def test_password_protected_pdf_is_rejected():
+    from pypdf import PdfReader, PdfWriter
+
+    source = PdfReader(BytesIO(_pdf("MA3151 Matrices and Calculus A+")))
+    writer = PdfWriter()
+    writer.append_pages_from_reader(source)
+    writer.encrypt("test-password")
+    encrypted = BytesIO()
+    writer.write(encrypted)
+
+    response = client.post(
+        "/api/v1/extract",
+        files={"file": ("protected.pdf", encrypted.getvalue(), "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert "Password-protected PDFs" in response.json()["detail"]
+
+def test_streaming_request_limit_rejects_chunked_body_without_content_length():
+    import asyncio
+    from app.main import RequestBodyLimitMiddleware
+
+    async def app(scope, receive, send):
+        while True:
+            message = await receive()
+            if not message.get("more_body", False):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    messages = [
+        {"type": "http.request", "body": b"123", "more_body": True},
+        {"type": "http.request", "body": b"456", "more_body": False},
+    ]
+    sent = []
+
+    async def receive():
+        return messages.pop(0)
+
+    async def send(message):
+        sent.append(message)
+
+    async def run():
+        middleware = RequestBodyLimitMiddleware(app, max_bytes=5)
+        await middleware(
+            {"type": "http", "method": "POST", "headers": []},
+            receive,
+            send,
+        )
+
+    asyncio.run(run())
+    assert sent[0]["status"] == 413

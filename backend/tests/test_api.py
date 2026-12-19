@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 client=TestClient(app)
@@ -6,7 +7,12 @@ def test_health():
 def test_registry_disabled():
     d=client.get("/api/v1/regulations").json(); assert d["rulesets"] and all(not x["enabled"] for x in d["rulesets"])
 def test_calculation_blocked():
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]}); assert r.status_code==422
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]}); assert r.status_code==422
+
+def test_cgpa_calculation_blocked_until_official_gates_are_enabled():
+    response=client.post("/api/v1/calculate/cgpa",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
+    assert response.status_code==422
+    assert "Calculation is locked" in response.json()["detail"]
 def test_extract_pdf_text():
     from io import BytesIO
     from reportlab.pdfgen import canvas
@@ -14,17 +20,51 @@ def test_extract_pdf_text():
     r=client.post("/api/v1/extract",files={"file":("result.pdf",b.getvalue(),"application/pdf")})
     assert r.status_code==200 and "MA3151" in r.json()["raw_text"] and r.json()["review_required"] is True
     assert r.json()["candidate_count"]==1 and r.json()["course_candidates"][0]["grade_candidate"]=="A+"
+    assert r.json()["submission_audit"]["missing_course_code_count"]==0
+    assert r.json()["submission_audit"]["unresolved_semester_count"]==1
+    assert r.json()["submission_audit"]["review_required"] is True
 def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
     assert "Print review report / Save as PDF" in r.text and "window.print()" in r.text
-    assert 'value="r2017">R2017 — AI &amp; DS (draft, unverified)' in r.text
+    assert 'value="r2017">R2017 — AI &amp; DS (source-checked; calculation locked)' in r.text
+
+
+def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert 'id="admissionYear"' in response.text
+    assert 'id="institutionType"' in response.text
+    assert 'id="resolveRegulation"' in response.text
+    assert '/api/v1/resolve-regulation' in response.text
+    assert 'id="catalogueVersion" disabled' in response.text
+    assert "Resolve the regulation first." in response.text
+    assert "Upload-set warnings" in response.text
+    assert "does not confirm transcript completeness" in response.text
+    assert "File errors:" in response.text
+    import re
+    element_ids = re.findall(r'\bid="([^"]+)"', response.text)
+    assert len(element_ids) == len(set(element_ids))
+    assert "tbody tr[data-filename]" in response.text
+    assert 'content:"Course code"' in response.text
 def test_client_cannot_submit_calculation_exclusion_flag():
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True,"academic_case":"regular"}]})
     assert r.status_code==422
-def test_catalogue_lookup_discloses_unverified_status():
+def test_catalogue_lookup_separates_source_verification_from_calculation_approval():
     r=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
     assert r.status_code==200 and r.json()["credits"]=="4"
-    assert r.json()["verified"] is False and r.json()["usable_for_calculation"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert "checked against official" in r.json()["source_verification_status"]
+    assert r.json()["calculation_approved"] is False
+    assert r.json()["calculation_approval_status"].startswith("not_approved")
+    assert r.json()["usable_for_calculation"] is False
+
+def test_catalogue_list_reports_source_verified_but_calculation_disabled():
+    response=client.get("/api/v1/catalogues")
+    assert response.status_code==200
+    assert len(response.json())==4
+    assert all(item["source_verified"] is True for item in response.json())
+    assert all(item["enabled_for_calculation"] is False for item in response.json())
+    assert all(item["calculation_approval_status"].startswith("not_approved") for item in response.json())
 def test_batch_extract_multiple_files():
     from io import BytesIO
     from reportlab.pdfgen import canvas
@@ -34,6 +74,9 @@ def test_batch_extract_multiple_files():
     r=client.post("/api/v1/extract/batch",files=files)
     assert r.status_code==200 and r.json()["file_count"]==2 and r.json()["candidate_count"]==2
     assert {x["filename"] for x in r.json()["course_candidates"]}=={"sem1.pdf","sem2.pdf"}
+    assert r.json()["submission_audit"]["candidate_count"]==2
+    assert r.json()["submission_audit"]["unresolved_semester_count"]==2
+    assert r.json()["submission_audit"]["review_required"] is True
 def test_batch_limit():
     files=[("files",(f"{i}.txt",b"not supported","text/plain")) for i in range(9)]
     r=client.post("/api/v1/extract/batch",files=files)
@@ -45,7 +88,7 @@ def test_calculation_cannot_be_enabled_by_boolean_alone(monkeypatch):
     target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
     target["enabled"]=True
     monkeypatch.setattr(api,"load_registry",lambda:registry)
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
 
 def test_catalogue_registry_lists_distinct_curriculum_versions():
@@ -60,11 +103,13 @@ def test_catalogue_registry_lists_distinct_curriculum_versions():
 def test_r2025_initial_curriculum_course_lookup():
     r=client.get("/api/v1/catalogue/ai-ds/r2025/2025-26/ME25C04")
     assert r.status_code==200 and r.json()["credits"]=="2"
-    assert r.json()["verified"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert r.json()["calculation_approved"] is False
 def test_r2025_revision_one_curriculum_course_lookup():
     r=client.get("/api/v1/catalogue/ai-ds/r2025/2026-27-rev1/ME25C16")
     assert r.status_code==200 and r.json()["credits"]=="1"
-    assert r.json()["verified"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert r.json()["calculation_approved"] is False
 def test_r2021_full_catalogue_has_all_semesters_and_summary_totals():
     import json
     from decimal import Decimal
@@ -121,7 +166,7 @@ def test_calculation_requires_explicit_api_readiness_gate(monkeypatch):
     target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
     target.update({"enabled":True,"status":"approved_for_calculation","credit_catalogue":"verified","calculation_api_ready":False})
     monkeypatch.setattr(api,"load_registry",lambda:registry)
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
 
 def test_r2017_ai_ds_catalogue_is_extracted_draft_and_stays_disabled():
@@ -131,7 +176,8 @@ def test_r2017_ai_ds_catalogue_is_extracted_draft_and_stays_disabled():
     lookup=client.get("/api/v1/catalogue/ai-ds/r2017/MA8151")
     assert lookup.status_code==200
     assert lookup.json()["credits"]=="4"
-    assert lookup.json()["verified"] is False
+    assert lookup.json()["source_verified"] is True and lookup.json()["verified"] is True
+    assert lookup.json()["calculation_approved"] is False
     assert lookup.json()["usable_for_calculation"] is False
 
 def _enable_test_r2021(monkeypatch):
@@ -146,14 +192,14 @@ def _enable_test_r2021(monkeypatch):
 
 def test_enabled_calculation_still_checks_course_credit_and_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1}]})
+    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})
     assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
-    wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2}]})
+    wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2,"academic_case":"regular"}]})
     assert wrong_semester.status_code==422 and "semester does not match" in str(wrong_semester.json()["detail"])
 
 def test_enabled_calculation_rejects_unknown_course(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"FAKE999","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"FAKE999","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422 and "course code not found" in str(response.json()["detail"])
 
 def test_calculation_rejects_non_finite_credit_payloads_safely():
@@ -161,15 +207,15 @@ def test_calculation_rejects_non_finite_credit_payloads_safely():
     for token in ("NaN","Infinity","-Infinity"):
         payload=(
             '{"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021",'
-            '"courses":[{"course_code":"CS101","grade":"O","credits":'+token+'}]}'
+            '"courses":[{"course_code":"CS101","grade":"O","credits":'+token+',"academic_case":"regular"}]}'
         ).encode()
         response=client.post("/api/v1/calculate",content=payload,headers={"content-type":"application/json"})
         assert response.status_code==422
-        assert "finite number" in str(response.json()["detail"])
+        assert "finite" in str(response.json()["detail"])
 
 def test_enabled_calculation_accepts_fully_verified_course(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==200
     assert response.json()["gpa"]=="10.00"
     assert response.json()["catalogue_id"]=="r2021"
@@ -177,7 +223,7 @@ def test_enabled_calculation_accepts_fully_verified_course(monkeypatch):
 
 def test_enabled_calculation_requires_explicit_catalogue_version(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "Select a supported programme catalogue version" in response.json()["detail"]
 
@@ -186,7 +232,7 @@ def test_enabled_calculation_rejects_malformed_catalogue_semester(monkeypatch):
     api=_enable_test_r2021(monkeypatch)
     catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","catalogue_id":"r2021","courses":[{"course_code":"CS101","credits":"4","semester":"Semester One","source_section":"Semester I","eligible_for_gpa":True}]}
     monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "invalid semester" in str(response.json()["detail"])
 
@@ -206,8 +252,10 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
             if course.get("course_code"):
                 assert course.get("eligible_for_gpa") in {True,False}, (filename,course)
             elif course.get("kind")=="elective_slot":
-                # Unselected elective slots have no course-specific GPA eligibility yet.
-                assert course.get("eligible_for_gpa") in {None,False}, (filename,course)
+                # These are curriculum slots; once a course is registered, its grade
+                # contributes under the applicable GPA clause. Missing codes still
+                # prevent exact transcript matching until the actual option is known.
+                assert course.get("eligible_for_gpa") is True, (filename,course)
             assert course.get("source_section") or course.get("source_clause"), (filename,course)
             assert course.get("source_url") or data.get("source_url"), (filename,course)
             assert isinstance(course.get("source_pdf_page"),int) and course["source_pdf_page"]>0, (filename,course)
@@ -225,7 +273,7 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
 
 def test_enabled_calculation_rejects_duplicate_course_attempts(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1},{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1,"academic_case":"regular"},{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "duplicate course record" in str(response.json()["detail"])
 
@@ -252,8 +300,9 @@ def test_end_to_end_synthetic_result_upload_review_lookup_and_calculation_lock()
     assert candidate["grade_candidate"]=="A+"
     assert candidate["semester_candidate"]==1
     lookup=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
-    assert lookup.status_code==200 and lookup.json()["verified"] is False
-    calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1}]})
+    assert lookup.status_code==200 and lookup.json()["source_verified"] is True
+    assert lookup.json()["calculation_approved"] is False
+    calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1,"academic_case":"regular"}]})
     assert calculation.status_code==422
     assert "locked" in calculation.json()["detail"]
 
@@ -290,7 +339,7 @@ def test_academic_case_endpoint_lists_supported_and_blocked_cases():
 
 def test_enabled_calculation_rejects_missing_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "semester is required" in str(response.json()["detail"])
 
@@ -323,5 +372,276 @@ def test_r2017_professional_and_open_elective_lookup():
     oe=client.get("/api/v1/catalogue/ai-ds/r2017/OCE551")
     assert pe.status_code==200 and pe.json()["elective_slot"]=="PE-I"
     assert oe.status_code==200 and oe.json()["elective_slot"]=="OE-I"
+    assert pe.json()["source_verified"] is True and pe.json()["calculation_approved"] is False
+    assert oe.json()["source_verified"] is True and oe.json()["calculation_approved"] is False
     assert pe.json()["usable_for_calculation"] is False
     assert oe.json()["usable_for_calculation"] is False
+
+def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_credits(monkeypatch):
+    api=_enable_test_r2021(monkeypatch)
+    catalogue={
+        "ruleset_id":"AU_R2021_UG",
+        "enabled_for_calculation":True,
+        "source_url":"https://example.edu/verified-curriculum.pdf",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True},
+            {"course_code":"CS102","credits":"2","semester":2,"source_section":"Semester II","eligible_for_gpa":True},
+        ],
+    }
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    response=client.post("/api/v1/calculate/cgpa",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2,"academic_case":"regular"},
+        ],
+    })
+    assert response.status_code==200
+    # (10*4 + 8*2) / (4+2) = 9.33; not an unweighted semester mean.
+    assert response.json()["cgpa"]=="9.33"
+    assert response.json()["semester_count"]==2
+    assert response.json()["semesters"]==[1,2]
+
+
+def test_enabled_gpa_endpoint_rejects_multiple_semesters(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    catalogue={
+        "ruleset_id":"AU_R2021_UG",
+        "enabled_for_calculation":True,
+        "source_url":"https://example.edu/verified-curriculum.pdf",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True},
+            {"course_code":"CS102","credits":"2","semester":2,"source_section":"Semester II","eligible_for_gpa":True},
+        ],
+    }
+    import app.main as api
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    response=client.post("/api/v1/calculate",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2,"academic_case":"regular"},
+        ],
+    })
+    assert response.status_code==422
+    assert "Use /api/v1/calculate/cgpa" in response.json()["detail"]
+
+
+def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"U","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":" cs101 ","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
+        ],
+    })
+    assert response.status_code==422
+    assert "duplicate course record" in str(response.json()["detail"])
+
+
+
+def test_api_rejects_boolean_and_string_credits_before_calculation():
+    for value in (True, "4"):
+        response = client.post(
+            "/api/v1/calculate",
+            json={
+                "ruleset_id": "AU_R2021_UG",
+                "catalogue_id": "r2021",
+                "courses": [{
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": value,
+                    "semester": 1,
+                "academic_case":"regular"}],
+            },
+        )
+        assert response.status_code == 422
+        assert "credits must be supplied as a JSON number" in str(response.json()["detail"])
+
+    oversized = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [{
+                "course_code": "MA3151",
+                "grade": "O",
+                "credits": 10**1000,
+                "semester": 1,
+            "academic_case":"regular"}],
+        },
+    )
+    assert oversized.status_code == 422
+
+
+def test_api_rejects_float_and_string_semester_values_without_coercion():
+    for value in (1.0, 1.5, "1", True):
+        response = client.post(
+            "/api/v1/calculate",
+            json={
+                "ruleset_id": "AU_R2021_UG",
+                "catalogue_id": "r2021",
+                "courses": [{
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": value,
+                "academic_case":"regular"}],
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_api_rejects_private_calculation_exclusion_flag_from_client():
+    response = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [{
+                "course_code": "MA3151",
+                "grade": "O",
+                "credits": 4,
+                "semester": 1,
+                "_exclude_from_gpa": True,
+            "academic_case":"regular"}],
+        },
+    )
+    assert response.status_code == 422
+
+
+
+def test_regulation_resolver_covers_all_verified_admission_cohorts():
+    expected = {
+        "2017-18": ("AU_R2017_UG", "r2017"),
+        "2018-19": ("AU_R2017_UG", "r2017"),
+        "2019-20": ("AU_R2017_UG", "r2017"),
+        "2020-21": ("AU_R2017_UG", "r2017"),
+        "2021-22": ("AU_R2021_UG", "r2021"),
+        "2022-23": ("AU_R2021_UG", "r2021"),
+        "2023-24": ("AU_R2021_UG", "r2021"),
+        "2024-25": ("AU_R2021_UG", "r2021"),
+        "2025-26": ("AU_R2025_UG_AFFILIATED", "r2025_2025_26"),
+        "2026-27": ("AU_R2025_UG_AFFILIATED", "r2025_rev1_2026_27"),
+    }
+    for admission_year, (ruleset_id, curriculum_id) in expected.items():
+        response = client.post(
+            "/api/v1/resolve-regulation",
+            json={
+                "admission_academic_year": admission_year,
+                "institution_type": "non_autonomous_affiliated",
+                "programme": "AI_DS",
+            },
+        )
+        assert response.status_code == 200, admission_year
+        data = response.json()
+        assert data["supported"] is True, admission_year
+        assert (data["ruleset_id"], data["curriculum_id"]) == (ruleset_id, curriculum_id)
+        assert data["calculation_enabled"] is False
+
+
+def test_regulation_resolver_rejects_unverified_programme_and_institution_scope():
+    invalid_programme = client.post(
+        "/api/v1/resolve-regulation",
+        json={
+            "admission_academic_year": "2025-26",
+            "institution_type": "non_autonomous_affiliated",
+            "programme": "CSE",
+        },
+    )
+    assert invalid_programme.status_code == 200
+    assert invalid_programme.json()["supported"] is False
+    assert invalid_programme.json()["calculation_enabled"] is False
+
+    for institution_type in ("university_department", "autonomous_affiliated", "other"):
+        response = client.post(
+            "/api/v1/resolve-regulation",
+            json={
+                "admission_academic_year": "2025-26",
+                "institution_type": institution_type,
+                "programme": "AI_DS",
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["supported"] is False
+        assert response.json()["calculation_enabled"] is False
+
+
+def test_frontend_requires_explicit_admission_year_and_institution_selection():
+    html = client.get("/").text
+    assert '<select id="admissionYear">' in html
+    assert 'value="" selected disabled>Select admission year' in html
+    assert 'value="" selected disabled>Select institution type' in html
+    assert "Select both your admission academic year and institution type first." in html
+
+
+
+@pytest.mark.parametrize("endpoint", ["/api/v1/calculate", "/api/v1/calculate/cgpa"])
+def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmation(monkeypatch, endpoint):
+    api = _enable_test_r2021(monkeypatch)
+    catalogue = {
+        "ruleset_id": "AU_R2021_UG",
+        "enabled_for_calculation": True,
+        "source_url": "https://example.edu/verified-curriculum.pdf",
+        "catalogue_id": "r2021",
+        "courses": [{
+            "course_code": "CS101", "credits": "4", "semester": 1,
+            "source_section": "Semester I", "eligible_for_gpa": True,
+        }],
+    }
+    monkeypatch.setattr(api, "load_catalogue", lambda catalogue_id: catalogue)
+    response = client.post(endpoint, json={
+        "ruleset_id": "AU_R2021_UG",
+        "catalogue_id": "r2021",
+        "courses": [{
+            "course_code": "CS101", "grade": "O", "credits": 4, "semester": 1,
+        }],
+    })
+    assert response.status_code == 422
+    assert "academic_case must be explicitly confirmed" in str(response.json()["detail"])
+
+
+
+def test_batch_extract_reports_partial_file_failures_without_losing_successful_results():
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+    pdf.drawString(40, 750, "MA3151 Matrices and Calculus A+")
+    pdf.save()
+    files = [
+        ("files", ("valid.pdf", buffer.getvalue(), "application/pdf")),
+        ("files", ("unsupported.txt", b"not a supported result format", "text/plain")),
+    ]
+    response = client.post("/api/v1/extract/batch", files=files)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["successful_files"] == 1
+    assert body["file_count"] == 2
+    assert body["candidate_count"] == 1
+    assert [item["filename"] for item in body["files"] if item["status"] == "error"] == ["unsupported.txt"]
+    assert body["submission_audit"]["review_required"] is True
+
+
+
+@pytest.mark.parametrize("catalogue_id", ["r2017", "r2021", "r2025_2025_26", "r2025_rev1_2026_27"])
+def test_catalogue_coverage_endpoint_reports_review_only_status(catalogue_id):
+    response = client.get(f"/api/v1/catalogues/{catalogue_id}/coverage")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["catalogue_id"]
+    assert body["coverage"]["course_rows"] > 0
+    assert body["review_required"] is True
+    assert body["calculation_enabled"] is False
+
+
+def test_catalogue_coverage_endpoint_rejects_unknown_catalogue():
+    response = client.get("/api/v1/catalogues/not-a-catalogue/coverage")
+    assert response.status_code == 404

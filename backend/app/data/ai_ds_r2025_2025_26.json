@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 initial curriculum",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "official curriculum extracted from semester summary; page-by-page reconciliation pending",
+  "source_status": "Initial R2025 AI&DS semester-summary rows checked against the official PDF: coded course codes/credits and code-less titles/credits are pinned by regression tests. Programme-elective stream titles have no fixed course codes; individual registration and transition applicability still require review.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -20,9 +20,11 @@
   },
   "notes": [
     "This catalogue is distinct from the R2021 programme catalogue.",
-    "Several course titles and elective slots have no fixed code in the curriculum table; transcript-level code/title mapping remains pending.",
+    "Coded Semester I–IV entries and code-less curriculum titles/credits across Semesters II–VIII are source-checked. Code-less rows are not exact transcript course-code matches.",
+    "Programme-elective streams are published as course titles without fixed course codes in the semester summary; use the actual registered transcript code and confirm local offering.",
+    "Registered curriculum PE/OE, Foreign Language, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA merely because the summary row has no fixed code.",
     "Honours/Minor additional courses are conditional and require separate policy handling.",
-    "No calculations may use this catalogue until source reconciliation and regulation-specific rules are audited."
+    "The catalogue and calculation route remain disabled pending full regulation, transition, institution-specific and transcript-matching validation."
   ],
   "courses": [
     {
@@ -155,7 +157,8 @@
       "source_section": "Semester II",
       "source_pdf_page": 3,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 3,
@@ -227,7 +230,8 @@
       "source_section": "Semester III",
       "source_pdf_page": 4,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 3,
@@ -323,7 +327,8 @@
       "source_section": "Semester IV",
       "source_pdf_page": 4,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 4,
@@ -371,7 +376,8 @@
       "source_section": "Semester V",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 5,
@@ -383,7 +389,8 @@
       "source_section": "Semester V",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 5,
@@ -431,7 +438,8 @@
       "source_section": "Semester V",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 5,
@@ -443,7 +451,8 @@
       "source_section": "Semester V",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 6,
@@ -467,7 +476,8 @@
       "source_section": "Semester VI",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 6,
@@ -479,7 +489,8 @@
       "source_section": "Semester VI",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 6,
@@ -527,7 +538,8 @@
       "source_section": "Semester VI",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 6,
@@ -551,7 +563,8 @@
       "source_section": "Semester VI",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 7,
@@ -563,7 +576,8 @@
       "source_section": "Semester VII",
       "source_pdf_page": 6,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 7,
@@ -575,7 +589,8 @@
       "source_section": "Semester VII",
       "source_pdf_page": 6,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": true,
+      "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause"
     },
     {
       "semester": 7,
@@ -759,5 +774,8 @@
     }
   ],
   "effective_academic_year": "2025-2026",
-  "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices."
+  "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices.",
+  "source_verified": true,
+  "source_verification_status": "R2025 initial semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
 }
