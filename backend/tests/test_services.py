@@ -139,3 +139,10 @@ def test_verifier_rejects_catalogue_without_semester_metadata():
     catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I","eligible_for_gpa":True}]}
     result=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":1},catalogue,FIXTURE)
     assert not result.valid and "catalogue semester metadata is incomplete" in result.errors
+
+@pytest.mark.parametrize("eligibility", ["false", "true", 0, 1, "yes"])
+def test_verifier_rejects_non_boolean_gpa_eligibility(eligibility):
+    catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I","semester":1,"eligible_for_gpa":eligibility}]}
+    result=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":1},catalogue,FIXTURE)
+    assert not result.valid
+    assert "course GPA eligibility metadata must be an explicit boolean" in result.errors
