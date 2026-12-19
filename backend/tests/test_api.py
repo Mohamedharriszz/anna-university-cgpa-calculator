@@ -132,7 +132,7 @@ def _enable_test_r2021(monkeypatch):
     registry=api.load_registry()
     target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
     target.update({"enabled":True,"status":"approved_for_calculation","credit_catalogue":"verified","calculation_api_ready":True})
-    catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True}]}
+    catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True}],"catalogue_id":"r2021"}
     monkeypatch.setattr(api,"load_registry",lambda:registry)
     monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
     return api
@@ -154,3 +154,26 @@ def test_calculation_rejects_non_finite_credit_payload():
     payload=b'{"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":NaN}]}'
     response=client.post("/api/v1/calculate",content=payload,headers={"content-type":"application/json"})
     assert response.status_code==422
+
+def test_enabled_calculation_accepts_fully_verified_course(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==200
+    assert response.json()["gpa"]=="10.00"
+    assert response.json()["catalogue_id"]=="r2021"
+
+
+def test_enabled_calculation_requires_explicit_catalogue_version(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==422
+    assert "Select a supported programme catalogue version" in response.json()["detail"]
+
+
+def test_enabled_calculation_rejects_malformed_catalogue_semester(monkeypatch):
+    api=_enable_test_r2021(monkeypatch)
+    catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","catalogue_id":"r2021","courses":[{"course_code":"CS101","credits":"4","semester":"Semester One","source_section":"Semester I","eligible_for_gpa":True}]}
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==422
+    assert "invalid semester" in str(response.json()["detail"])
