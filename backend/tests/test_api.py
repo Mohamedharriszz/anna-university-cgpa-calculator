@@ -13,3 +13,5 @@ def test_extract_pdf_text():
  b=BytesIO(); c=canvas.Canvas(b); c.drawString(50,750,'MA3151 Matrices and Calculus'); c.save()
  r=client.post('/api/v1/extract',files={'file':('result.pdf',b.getvalue(),'application/pdf')})
  assert r.status_code==200 and 'MA3151' in r.json()['raw_text'] and r.json()['review_required'] is True
+def test_homepage_served():
+ r=client.get('/'); assert r.status_code==200 and 'CGPA Calculator' in r.text

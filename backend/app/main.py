@@ -1,9 +1,14 @@
+from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document
-app=FastAPI(title="Anna University CGPA Calculator API",version="0.3.0")
+app=FastAPI(title="Anna University CGPA Calculator API",version="0.4.0")
+FRONTEND_FILE=Path(__file__).resolve().parents[2]/'frontend'/'index.html'
+@app.get('/',include_in_schema=False)
+def home(): return FileResponse(FRONTEND_FILE)
 class Course(BaseModel):
  course_code:str=Field(min_length=1,max_length=32)
  grade:str=Field(min_length=1,max_length=8)
@@ -13,7 +18,7 @@ class CalculateRequest(BaseModel):
  ruleset_id:str
  courses:list[Course]=Field(min_length=1,max_length=100)
 @app.get('/health')
-def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.3.0"}
+def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.4.0"}
 @app.get('/api/v1/regulations')
 def regulations(): return load_registry()
 @app.post('/api/v1/calculate')
