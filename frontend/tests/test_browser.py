@@ -111,6 +111,13 @@ def test_chromium_responsive_layout_and_calculation_lock(browser_page):
     assert page.locator('label[for="institutionType"]').count() == 1
     assert page.locator('label[for="files"]').count() == 1
 
+    page.locator("#admissionYear").focus()
+    assert page.evaluate("document.activeElement.id") == "admissionYear"
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.id") == "institutionType"
+    assert page.locator("#status").get_attribute("role") == "status"
+    assert page.locator("#status").get_attribute("aria-live") == "polite"
+
     for width, height in [(360, 800), (390, 844), (768, 1024), (1365, 900)]:
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_timeout(80)
