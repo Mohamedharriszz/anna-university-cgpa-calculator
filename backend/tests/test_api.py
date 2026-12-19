@@ -50,6 +50,14 @@ def test_catalogue_lookup_separates_source_verification_from_calculation_approva
     assert r.json()["calculation_approved"] is False
     assert r.json()["calculation_approval_status"].startswith("not_approved")
     assert r.json()["usable_for_calculation"] is False
+
+def test_catalogue_list_reports_source_verified_but_calculation_disabled():
+    response=client.get("/api/v1/catalogues")
+    assert response.status_code==200
+    assert len(response.json())==4
+    assert all(item["source_verified"] is True for item in response.json())
+    assert all(item["enabled_for_calculation"] is False for item in response.json())
+    assert all(item["calculation_approval_status"].startswith("not_approved") for item in response.json())
 def test_batch_extract_multiple_files():
     from io import BytesIO
     from reportlab.pdfgen import canvas
