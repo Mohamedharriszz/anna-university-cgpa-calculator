@@ -1,32 +1,93 @@
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+
+
 @dataclass(frozen=True)
 class VerificationResult:
     valid: bool
-    errors: tuple[str,...]
-    warnings: tuple[str,...]
-def _same_credit(left,right):
-    try: return Decimal(str(left))==Decimal(str(right))
-    except (InvalidOperation,TypeError,ValueError): return False
-def verify_course(record:dict,catalogue:dict,ruleset:dict)->VerificationResult:
-    errors=[]; warnings=[]; code=str(record.get("course_code","")).strip().upper()
-    if isinstance(catalogue.get("courses"),list):
-        entry=next((r for r in catalogue["courses"] if str(r.get("course_code") or "").upper()==code),None)
-        source_url=catalogue.get("source_url"); source_section=entry.get("source_section") if entry else None; cat_ruleset=catalogue.get("ruleset_id")
+    errors: tuple[str, ...]
+    warnings: tuple[str, ...]
+
+
+def _same_credit(left, right):
+    try:
+        a, b = Decimal(str(left)), Decimal(str(right))
+        return a.is_finite() and b.is_finite() and a == b
+    except (InvalidOperation, TypeError, ValueError):
+        return False
+
+
+def _valid_semester(value):
+    try:
+        semester = int(value)
+        return semester if 1 <= semester <= 8 else None
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationResult:
+    errors = []
+    warnings = []
+    code = str(record.get("course_code", "")).strip().upper()
+
+    if isinstance(catalogue.get("courses"), list):
+        entry = next(
+            (row for row in catalogue["courses"]
+             if str(row.get("course_code") or "").strip().upper() == code),
+            None,
+        )
+        source_url = catalogue.get("source_url")
+        source_section = entry.get("source_section") if entry else None
+        cat_ruleset = catalogue.get("ruleset_id")
     else:
-        entry=catalogue.get(code); source_url=entry.get("source_url") if entry else None; source_section=entry.get("source_section") or entry.get("source_clause") if entry else None; cat_ruleset=entry.get("ruleset_id") if entry else None
-    if not entry: errors.append("course code not found in catalogue")
+        entry = catalogue.get(code)
+        source_url = entry.get("source_url") if entry else None
+        source_section = (
+            (entry.get("source_section") or entry.get("source_clause"))
+            if entry else None
+        )
+        cat_ruleset = entry.get("ruleset_id") if entry else None
+
+    if not entry:
+        errors.append("course code not found in catalogue")
     else:
-        if record.get("credits") is not None and not _same_credit(record["credits"],entry.get("credits")): errors.append("supplied credits do not match catalogue")
-        if cat_ruleset!=ruleset.get("id"): errors.append("course catalogue belongs to a different ruleset")
-        if not source_url or not source_section: errors.append("course credit provenance is incomplete")
-        if entry.get("eligible_for_gpa") is False: errors.append("course is excluded from GPA/CGPA by the programme curriculum")
-        if entry.get("eligible_for_gpa") is None: warnings.append("course is an elective slot or has no confirmed GPA eligibility")
-        semester=record.get("semester")
-        if entry.get("semester") is not None and semester is not None and int(entry["semester"])!=int(semester): errors.append("semester does not match the selected curriculum")
-        eligible=entry.get("eligible_semesters")
-        if eligible and semester is not None and int(semester) not in [int(x) for x in eligible]: errors.append("course is not listed for the supplied semester")
-        if catalogue.get("enabled_for_calculation") is False: warnings.append("catalogue is extracted but not approved for official calculations")
-    if str(record.get("grade","")).strip().upper() not in (ruleset.get("grade_points") or {}): errors.append("grade is not defined by the selected ruleset")
-    if not ruleset.get("enabled"): errors.append("selected ruleset is disabled pending official verification")
-    return VerificationResult(not errors,tuple(errors),tuple(warnings))
+        if record.get("credits") is not None and not _same_credit(
+            record["credits"], entry.get("credits")
+        ):
+            errors.append("supplied credits do not match catalogue")
+        if cat_ruleset != ruleset.get("id"):
+            errors.append("course catalogue belongs to a different ruleset")
+        if not source_url or not source_section:
+            errors.append("course credit provenance is incomplete")
+        if entry.get("eligible_for_gpa") is False:
+            errors.append("course is excluded from GPA/CGPA by the programme curriculum")
+        if entry.get("eligible_for_gpa") is None:
+            warnings.append("course is an elective slot or has no confirmed GPA eligibility")
+
+        supplied_semester = record.get("semester")
+        catalogue_semester = entry.get("semester")
+        if catalogue_semester is not None:
+            expected = _valid_semester(catalogue_semester)
+            if expected is None:
+                errors.append("catalogue contains an invalid semester value")
+            elif supplied_semester is not None and expected != supplied_semester:
+                errors.append("semester does not match the selected curriculum")
+
+        eligible = entry.get("eligible_semesters")
+        if eligible and supplied_semester is not None:
+            allowed = [_valid_semester(value) for value in eligible]
+            if None in allowed:
+                errors.append("catalogue contains an invalid eligible semester")
+            elif supplied_semester not in allowed:
+                errors.append("course is not listed for the supplied semester")
+
+        if catalogue.get("enabled_for_calculation") is False:
+            warnings.append("catalogue is extracted but not approved for official calculations")
+
+    grade = str(record.get("grade", "")).strip().upper()
+    if grade not in (ruleset.get("grade_points") or {}):
+        errors.append("grade is not defined by the selected ruleset")
+    if not ruleset.get("enabled"):
+        errors.append("selected ruleset is disabled pending official verification")
+
+    return VerificationResult(not errors, tuple(errors), tuple(warnings))
