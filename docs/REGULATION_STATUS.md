@@ -22,7 +22,7 @@ All catalogues and regulation rulesets remain disabled for official calculation.
 ## R2019 and 2020 cohort distinction
 The R2019 B.E./B.Tech. regulation PDF explicitly scopes itself to Anna University University Departments (not non-autonomous affiliated colleges). Its grade tables differ by applicable grading route/cohort: one table contains O/A+/A/B+/B/RA/SA/W, while another contains O/A+/A/B+/B/C/U/SA/WD. Clauses 13.1/13.1a distinguish curricular and additional courses; Clause 13.2 excludes value-added credits; Clause 4.13 defines skill-based courses and replacement of PE/OE slots with special grade-point computations. R2019 remains disabled until the grade-table route and cohort amendments are fully resolved.
 
-A student's admission year must never be used to invent an R2020 ruleset. For 2020-21 cohorts, institution type and applicable official transition record are required: non-autonomous affiliated-college and University Department pathways differ.
+A standalone R2020 regulation is not indicated by the official sources reviewed. For the project scope (full-time B.E./B.Tech. in non-autonomous affiliated colleges), the 2020-2021 admission cohort maps to R2017: the R2017 regulations apply from AY 2017-2018 onwards, and the 30th Academic Council minutes (VC 30.21) explicitly refer to 2020-2021 non-autonomous affiliated-college students under R-2017. University Department students are a separate R2019 pathway. Autonomous colleges remain excluded because their own regulations apply. This mapping resolves the admission-year ambiguity but does not approve any calculation ruleset.
 
 ## GPA grade-symbol exclusions (verified clause interpretation)
 - R2017: RA is explicitly excluded from GPA/CGPA; SA is result-sheet-only and not a grade-sheet GPA entry; W carries zero grade points and is not listed as an explicit exclusion.
@@ -38,3 +38,12 @@ The official R2017 AI & DS syllabus reference has been located, but its complete
 ## Special academic-case implementation status (fail-closed)
 
 The calculation request now accepts an explicit `academic_case` marker. Only `regular` first-attempt courses pass this gate. The following cases are explicitly rejected for manual review until the applicable regulation and student transcript evidence are implemented and tested: arrear/repeat, revaluation, withdrawal, readmission, skill-based PE/OE replacement, Honours/Minor additional courses, NCC, and value-added courses. This is a safety gate, not a completed policy implementation. Duplicate course-code rows are also rejected rather than guessed as repeat attempts.
+
+
+## Official 2020-2021 cohort mapping evidence (reviewed 2026-12-19)
+
+- [Anna University R2017 affiliated UG B.E./B.Tech. regulation](https://cac.annauniv.edu/aidetails/reg/2017/00.%20UG%20%28Aff%29%20Reg%20%282017%29%20-%205.9.18.pdf): Clause 1 states applicability from academic year 2017-2018 onwards for affiliated institutions other than autonomous colleges.
+- [Anna University 30th Academic Council minutes, VC 30.21, page 42](https://cac.annauniv.edu/AC%20Minutes/30th%20AC%20Minutes.pdf#page=42): expressly identifies 2020-2021 non-autonomous affiliated-college students under R-2017 for the Hons./Minor pathway.
+- [Anna University R2021 affiliated UG B.E./B.Tech. regulation](https://cac.annauniv.edu/aidetails/reg/UG%20R%202021.pdf): Clause 1 states applicability from academic year 2021-2022 onwards.
+
+The registry entry `AU_R2020_UG_UNVERIFIED` is retained only as a cohort-mapping record, points to `AU_R2017_UG`, and is not a separate regulation or calculation ruleset. Individual readmission, transfer, lateral-entry, autonomous-college or special-order cases still require their own evidence.
