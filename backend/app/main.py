@@ -234,28 +234,64 @@ def calculate_cumulative(payload: CalculateRequest):
 
 @app.post("/api/v1/extract")
 async def extract(file:UploadFile=File(...)):
-    try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
-    except ValueError as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
-    except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
+    filename=file.filename or "upload"
+    try:
+        data=await file.read(MAX_UPLOAD_BYTES+1)
+        result=extract_document(filename,data)
+    except ValueError as exc:
+        raise HTTPException(status_code=400,detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503,detail=str(exc)) from exc
+    finally:
+        await file.close()
     result["submission_audit"] = audit_submission(result.get("course_candidates", []))
     return result
+
+
 @app.post("/api/v1/extract/batch")
 async def extract_batch(files:list[UploadFile]=File(...)):
-    if not files: raise HTTPException(status_code=400,detail="Select at least one result file")
-    if len(files)>8: raise HTTPException(status_code=400,detail="A batch can contain at most 8 files")
-    total_bytes=0; results=[]; all_candidates=[]
-    for upload in files:
-        data=await upload.read(MAX_UPLOAD_BYTES+1); total_bytes+=len(data)
-        if total_bytes>48*1024*1024: raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
-        try:
-            result=extract_document(upload.filename or "upload",data)
-            for candidate in result.get("course_candidates",[]):
-                candidate["filename"]=upload.filename or "upload"
-                all_candidates.append(candidate)
-            results.append({"filename":upload.filename,"status":"extracted","result":result})
-        except (ValueError,RuntimeError) as exc:
-            results.append({"filename":upload.filename,"status":"error","error":str(exc)})
-    return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"submission_audit":audit_submission(all_candidates),"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
+    if not files:
+        raise HTTPException(status_code=400,detail="Select at least one result file")
+    if len(files)>8:
+        raise HTTPException(status_code=400,detail="A batch can contain at most 8 files")
+
+    total_bytes=0
+    results=[]
+    all_candidates=[]
+    try:
+        for upload in files:
+            filename=upload.filename or "upload"
+            try:
+                data=await upload.read(MAX_UPLOAD_BYTES+1)
+                total_bytes+=len(data)
+                if total_bytes>48*1024*1024:
+                    raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
+                result=extract_document(filename,data)
+                for candidate in result.get("course_candidates",[]):
+                    candidate["filename"]=filename
+                    all_candidates.append(candidate)
+                results.append({"filename":filename,"status":"extracted","result":result})
+            except HTTPException:
+                raise
+            except (ValueError,RuntimeError) as exc:
+                results.append({"filename":filename,"status":"error","error":str(exc)})
+            finally:
+                await upload.close()
+    finally:
+        # Close every upload, including files not reached after an early batch-limit failure.
+        for upload in files:
+            await upload.close()
+
+    return {
+        "file_count":len(files),
+        "successful_files":sum(item["status"]=="extracted" for item in results),
+        "candidate_count":len(all_candidates),
+        "review_required":True,
+        "files":results,
+        "course_candidates":all_candidates,
+        "submission_audit":audit_submission(all_candidates),
+        "warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue.",
+    }
 @app.get("/api/v1/catalogues")
 def catalogues(): return list_catalogues()
 @app.get("/api/v1/catalogues/{catalogue_id}/coverage")
