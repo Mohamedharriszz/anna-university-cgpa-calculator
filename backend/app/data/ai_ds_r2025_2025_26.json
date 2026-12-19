@@ -774,5 +774,8 @@
     }
   ],
   "effective_academic_year": "2025-2026",
-  "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices."
+  "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices.",
+  "source_verified": true,
+  "source_verification_status": "R2025 initial semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
 }
