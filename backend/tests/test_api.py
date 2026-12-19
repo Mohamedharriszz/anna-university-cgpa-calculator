@@ -6,10 +6,10 @@ def test_health():
 def test_registry_disabled():
     d=client.get("/api/v1/regulations").json(); assert d["rulesets"] and all(not x["enabled"] for x in d["rulesets"])
 def test_calculation_blocked():
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]}); assert r.status_code==422
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]}); assert r.status_code==422
 
 def test_cgpa_calculation_blocked_until_official_gates_are_enabled():
-    response=client.post("/api/v1/calculate/cgpa",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate/cgpa",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "Calculation is locked" in response.json()["detail"]
 def test_extract_pdf_text():
@@ -40,7 +40,7 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert "tbody tr[data-filename]" in response.text
     assert 'content:"Course code"' in response.text
 def test_client_cannot_submit_calculation_exclusion_flag():
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True,"academic_case":"regular"}]})
     assert r.status_code==422
 def test_catalogue_lookup_separates_source_verification_from_calculation_approval():
     r=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
@@ -78,7 +78,7 @@ def test_calculation_cannot_be_enabled_by_boolean_alone(monkeypatch):
     target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
     target["enabled"]=True
     monkeypatch.setattr(api,"load_registry",lambda:registry)
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
 
 def test_catalogue_registry_lists_distinct_curriculum_versions():
@@ -156,7 +156,7 @@ def test_calculation_requires_explicit_api_readiness_gate(monkeypatch):
     target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
     target.update({"enabled":True,"status":"approved_for_calculation","credit_catalogue":"verified","calculation_api_ready":False})
     monkeypatch.setattr(api,"load_registry",lambda:registry)
-    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"academic_case":"regular"}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
 
 def test_r2017_ai_ds_catalogue_is_extracted_draft_and_stays_disabled():
@@ -182,14 +182,14 @@ def _enable_test_r2021(monkeypatch):
 
 def test_enabled_calculation_still_checks_course_credit_and_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1}]})
+    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})
     assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
-    wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2}]})
+    wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2,"academic_case":"regular"}]})
     assert wrong_semester.status_code==422 and "semester does not match" in str(wrong_semester.json()["detail"])
 
 def test_enabled_calculation_rejects_unknown_course(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"FAKE999","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"FAKE999","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422 and "course code not found" in str(response.json()["detail"])
 
 def test_calculation_rejects_non_finite_credit_payloads_safely():
@@ -197,7 +197,7 @@ def test_calculation_rejects_non_finite_credit_payloads_safely():
     for token in ("NaN","Infinity","-Infinity"):
         payload=(
             '{"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021",'
-            '"courses":[{"course_code":"CS101","grade":"O","credits":'+token+'}]}'
+            '"courses":[{"course_code":"CS101","grade":"O","credits":'+token+',"academic_case":"regular"}]}'
         ).encode()
         response=client.post("/api/v1/calculate",content=payload,headers={"content-type":"application/json"})
         assert response.status_code==422
@@ -205,7 +205,7 @@ def test_calculation_rejects_non_finite_credit_payloads_safely():
 
 def test_enabled_calculation_accepts_fully_verified_course(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==200
     assert response.json()["gpa"]=="10.00"
     assert response.json()["catalogue_id"]=="r2021"
@@ -213,7 +213,7 @@ def test_enabled_calculation_accepts_fully_verified_course(monkeypatch):
 
 def test_enabled_calculation_requires_explicit_catalogue_version(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "Select a supported programme catalogue version" in response.json()["detail"]
 
@@ -222,7 +222,7 @@ def test_enabled_calculation_rejects_malformed_catalogue_semester(monkeypatch):
     api=_enable_test_r2021(monkeypatch)
     catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","catalogue_id":"r2021","courses":[{"course_code":"CS101","credits":"4","semester":"Semester One","source_section":"Semester I","eligible_for_gpa":True}]}
     monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "invalid semester" in str(response.json()["detail"])
 
@@ -263,7 +263,7 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
 
 def test_enabled_calculation_rejects_duplicate_course_attempts(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1},{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1,"academic_case":"regular"},{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "duplicate course record" in str(response.json()["detail"])
 
@@ -292,7 +292,7 @@ def test_end_to_end_synthetic_result_upload_review_lookup_and_calculation_lock()
     lookup=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
     assert lookup.status_code==200 and lookup.json()["source_verified"] is True
     assert lookup.json()["calculation_approved"] is False
-    calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1}]})
+    calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1,"academic_case":"regular"}]})
     assert calculation.status_code==422
     assert "locked" in calculation.json()["detail"]
 
@@ -329,7 +329,7 @@ def test_academic_case_endpoint_lists_supported_and_blocked_cases():
 
 def test_enabled_calculation_rejects_missing_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4}]})
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"academic_case":"regular"}]})
     assert response.status_code==422
     assert "semester is required" in str(response.json()["detail"])
 
@@ -384,8 +384,8 @@ def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_cre
         "ruleset_id":"AU_R2021_UG",
         "catalogue_id":"r2021",
         "courses":[
-            {"course_code":"CS101","grade":"O","credits":4,"semester":1},
-            {"course_code":"CS102","grade":"A","credits":2,"semester":2},
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2,"academic_case":"regular"},
         ],
     })
     assert response.status_code==200
@@ -413,8 +413,8 @@ def test_enabled_gpa_endpoint_rejects_multiple_semesters(monkeypatch):
         "ruleset_id":"AU_R2021_UG",
         "catalogue_id":"r2021",
         "courses":[
-            {"course_code":"CS101","grade":"O","credits":4,"semester":1},
-            {"course_code":"CS102","grade":"A","credits":2,"semester":2},
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2,"academic_case":"regular"},
         ],
     })
     assert response.status_code==422
@@ -427,8 +427,8 @@ def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeyp
         "ruleset_id":"AU_R2021_UG",
         "catalogue_id":"r2021",
         "courses":[
-            {"course_code":"CS101","grade":"U","credits":4,"semester":1},
-            {"course_code":" cs101 ","grade":"O","credits":4,"semester":1},
+            {"course_code":"CS101","grade":"U","credits":4,"semester":1,"academic_case":"regular"},
+            {"course_code":" cs101 ","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
         ],
     })
     assert response.status_code==422
@@ -448,7 +448,7 @@ def test_api_rejects_boolean_and_string_credits_before_calculation():
                     "grade": "O",
                     "credits": value,
                     "semester": 1,
-                }],
+                ,"academic_case":"regular"}],
             },
         )
         assert response.status_code == 422
@@ -464,7 +464,7 @@ def test_api_rejects_boolean_and_string_credits_before_calculation():
                 "grade": "O",
                 "credits": 10**1000,
                 "semester": 1,
-            }],
+            ,"academic_case":"regular"}],
         },
     )
     assert oversized.status_code == 422
@@ -482,7 +482,7 @@ def test_api_rejects_float_and_string_semester_values_without_coercion():
                     "grade": "O",
                     "credits": 4,
                     "semester": value,
-                }],
+                ,"academic_case":"regular"}],
             },
         )
         assert response.status_code == 422
@@ -500,7 +500,7 @@ def test_api_rejects_private_calculation_exclusion_flag_from_client():
                 "credits": 4,
                 "semester": 1,
                 "_exclude_from_gpa": True,
-            }],
+            ,"academic_case":"regular"}],
         },
     )
     assert response.status_code == 422
