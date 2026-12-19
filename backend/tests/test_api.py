@@ -296,3 +296,18 @@ def test_2020_21_non_autonomous_affiliated_cohort_maps_to_r2017_not_new_regulati
     assert mapping["admission_cohort"]=="2020-2021"
     assert mapping["enabled"] is False and mapping["calculation_api_ready"] is False
     assert "not a separate R2020 regulation" in mapping["scope"]
+
+def test_resolve_regulation_api_maps_2020_cohort_to_r2017_and_never_enables_calculation():
+    response=client.post("/api/v1/resolve-regulation",json={"admission_academic_year":"2020-21","institution_type":"non_autonomous_affiliated"})
+    assert response.status_code==200
+    data=response.json()
+    assert data["supported"] is True
+    assert data["ruleset_id"]=="AU_R2017_UG" and data["curriculum_id"]=="r2017"
+    assert data["calculation_enabled"] is False
+
+
+def test_resolve_regulation_api_rejects_autonomous_and_unknown_cohorts():
+    autonomous=client.post("/api/v1/resolve-regulation",json={"admission_academic_year":"2025-26","institution_type":"autonomous_affiliated"})
+    assert autonomous.status_code==200 and autonomous.json()["supported"] is False
+    unknown=client.post("/api/v1/resolve-regulation",json={"admission_academic_year":"2027-28","institution_type":"non_autonomous_affiliated"})
+    assert unknown.status_code==200 and unknown.json()["status"]=="cohort_not_verified"
