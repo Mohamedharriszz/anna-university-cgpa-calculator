@@ -94,3 +94,11 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - Clarified the R2021 catalogue admission-year metadata to 2021–2024. This is the ordinary cohort mapping only; readmission, transfer and special University orders still require individual checks.
 - This audit covers fixed semester-table codes and credits. It does not complete institution-specific open-elective verification or special academic-case policy validation. The R2021 catalogue remains disabled.
 
+### R2025 AI & DS semester-table audit
+
+- Compared the initial R2025 and Revision 1 semester-summary tables against the official Anna University PDFs.
+- Added exact course-code and credit assertions for the coded entries in Semesters I–IV for both curriculum versions.
+- The existing revision-delta test verifies the Semester I Makerspace split; all other extracted fixed rows remain identical between the two JSON catalogues.
+- Semesters V–VIII contain several title-only courses and elective slots without published course codes in the summary tables. They remain explicitly non-matchable by exact course code and cannot be used to infer a transcript course code.
+- This verifies the transcribed summary rows and credit values; stream-level Programme Elective options and individual student elective registrations remain separate verification work. Both R2025 catalogues remain disabled.
+
