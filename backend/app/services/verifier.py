@@ -73,6 +73,13 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
     if not entry:
         errors.append("course code not found in catalogue")
     else:
+        # A University-wide elective list proves syllabus availability, not that
+        # a college offered it or that this student registered it.
+        if entry.get("kind") == "elective_option":
+            if entry.get("institution_offering_verified") is not True:
+                errors.append("institution-specific elective offering is not verified")
+            if entry.get("student_registration_verified") is not True:
+                errors.append("student elective registration is not verified")
         if record.get("credits") is not None and not _same_credit(
             record["credits"], entry.get("credits")
         ):
