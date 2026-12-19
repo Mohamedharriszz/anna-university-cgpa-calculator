@@ -29,3 +29,20 @@ Every candidate remains marked for human review, even when the raw engine score 
 - 12 MB maximum per file, 48 MB per batch, 8 files per batch, 30 PDF pages, 9 megapixels per rendered PDF page, 30 megapixels per uploaded image.
 - Original images are processed in memory and are not stored by the application.
 - Review corrections can be exported as a JSON file in the user's browser. There is no server-side result-record database in this stage.
+
+
+## Reproducible labelled evaluation harness
+
+A standard-library evaluator is available at `backend/tools/evaluate_ocr.py`. It reports per-field exact-match accuracy, missing predictions, and course-code character error rate (CER). Dataset rows are JSON Lines with `expected` and `predicted` objects:
+
+```json
+{"expected":{"course_code":"MA3151","grade":"A+","semester":1},"predicted":{"course_code":"MA3151","grade":"A+","semester":1}}
+```
+
+Run it from the backend directory:
+
+```bash
+python -m tools.evaluate_ocr path/to/labelled-results.jsonl
+```
+
+The harness is tested using synthetic examples only. No real student-result corpus is bundled, and no real-world accuracy figure is claimed. Create a consented, de-identified dataset, manually label the expected fields, freeze a held-out test split, and report results separately by scan quality, image/PDF source, and regulation format before calibrating thresholds.
