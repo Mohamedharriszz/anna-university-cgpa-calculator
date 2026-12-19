@@ -182,3 +182,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Added docs/STAGE_8_DEPLOYMENT_READINESS.md with the container verification plan, operational controls, data-protection checks, academic approval gates and explicit deployment boundary.
 - Public deployment remains blocked: gateway rate limiting/timeouts/monitoring, OCR resource isolation, independent regulation approval, representative labelled OCR evaluation, privacy/retention review and physical Android verification remain outstanding.
 - No paid resource, hosting service, deployment, calculation activation or PR merge has been performed.
+
+## Stage 8 container CI verification (2026-12-20)
+
+- Added Docker image build validation to the GitHub Actions workflow; image is built in CI and is not published.
+- Backend CI run #281 (50542412973) passed on commit 4e1a06c2f3f5044355ad828367ec744bfa73ed60.
+- Container build passed; Chromium 7 passed; backend 218 passed with one non-blocking Starlette/httpx deprecation warning; Python compile and JavaScript syntax checks passed.
+- Stage 8 remains in deployment-preparation scope. No public hosting, paid resource, image publication or production deployment has occurred. Operational and academic approval gates remain outstanding.
