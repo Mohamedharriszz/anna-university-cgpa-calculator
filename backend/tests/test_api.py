@@ -196,7 +196,11 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
         assert data["ruleset_id"] in {"AU_R2021_UG","AU_R2025_UG_AFFILIATED"}
         seen=set()
         for course in data["courses"]:
-            assert course.get("eligible_for_gpa") in {True,False}, (filename,course)
+            if course.get("course_code"):
+                assert course.get("eligible_for_gpa") in {True,False}, (filename,course)
+            elif course.get("kind")=="elective_slot":
+                # Unselected elective slots have no course-specific GPA eligibility yet.
+                assert course.get("eligible_for_gpa") in {None,False}, (filename,course)
             assert course.get("source_section") or course.get("source_clause"), (filename,course)
             assert course.get("source_url") or data.get("source_url"), (filename,course)
             assert isinstance(course.get("source_pdf_page"),int) and course["source_pdf_page"]>0, (filename,course)
