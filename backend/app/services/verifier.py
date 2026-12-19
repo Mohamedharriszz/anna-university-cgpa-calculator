@@ -51,6 +51,7 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
                 if option is not None:
                     entry = {
                         **option,
+                        "kind": "elective_option",
                         "semester": group.get("semester"),
                         "source_section": group.get("slot"),
                         "source_pdf_page": group.get("source_pdf_page"),
