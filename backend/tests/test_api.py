@@ -150,5 +150,7 @@ def test_enabled_calculation_rejects_unknown_course(monkeypatch):
     assert response.status_code==422 and "course code not found" in str(response.json()["detail"])
 
 def test_calculation_rejects_non_finite_credit_payload():
-    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":float("nan")}]})
+    # Send raw JSON because httpx correctly refuses to serialize Python NaN.
+    payload=b'{"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":NaN}]}'
+    response=client.post("/api/v1/calculate",content=payload,headers={"content-type":"application/json"})
     assert response.status_code==422
