@@ -49,7 +49,7 @@ def calculate(payload:CalculateRequest):
         verified_courses.append(record)
     try: gpa=calculate_gpa(verified_courses,ruleset)
     except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
-    return {"ruleset_id":ruleset["id"],"catalogue_id":catalogue["catalogue_id"],"gpa":str(gpa),"verified":False,"warning":"Calculation is only available for an explicitly enabled, audited ruleset. Verify course credits and exclusions against the official catalogue."}
+    return {"ruleset_id":ruleset["id"],"catalogue_id":catalogue["catalogue_id"],"gpa":str(gpa),"verified":True,"verification":{"regulation":"approved","catalogue":"approved","submitted_courses":"matched"}}
 @app.post("/api/v1/extract")
 async def extract(file:UploadFile=File(...)):
     try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
