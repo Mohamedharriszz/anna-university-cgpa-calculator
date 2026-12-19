@@ -60,3 +60,12 @@ Stage 8 can progress through local container verification and deployment plannin
 - Backend suite: 218 passed, 1 non-blocking Starlette/httpx deprecation warning.
 - Python compilation and frontend JavaScript validation: passed.
 - This confirms the Dockerfile builds; it does not establish production runtime load, security, gateway or OCR resource readiness.
+
+
+## Container runtime verification
+
+- Fixed the Docker image's frontend copy location to match the FastAPI frontend path inside the container.
+- Added a CI runtime smoke test that starts the built image, retries transient socket-startup errors, checks GET /health, and fetches the AURA frontend route.
+- Backend CI run #286 (50542885303) passed on commit d57c293b7d87526748272c8e47b2075f0da7aa1e.
+- Container build: passed. Container runtime /health and frontend route: passed. Chromium: 7 passed. Backend: 218 passed with one non-blocking deprecation warning.
+- This verifies basic startup and routing only; it is not a load, penetration, resource-exhaustion or production gateway test.
