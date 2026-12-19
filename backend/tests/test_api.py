@@ -368,7 +368,7 @@ def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeyp
 
 
 def test_api_rejects_boolean_and_string_credits_before_calculation():
-    for value in (True, "4"):
+    for value in (True, "4", 10**1000):
         response = client.post(
             "/api/v1/calculate",
             json={
