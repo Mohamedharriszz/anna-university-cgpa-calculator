@@ -316,3 +316,11 @@ def test_resolve_regulation_api_rejects_autonomous_and_unknown_cohorts():
     assert autonomous.status_code==200 and autonomous.json()["supported"] is False
     unknown=client.post("/api/v1/resolve-regulation",json={"admission_academic_year":"2027-28","institution_type":"non_autonomous_affiliated"})
     assert unknown.status_code==200 and unknown.json()["status"]=="cohort_not_verified"
+
+def test_r2017_professional_and_open_elective_lookup():
+    pe=client.get("/api/v1/catalogue/ai-ds/r2017/AD8001")
+    oe=client.get("/api/v1/catalogue/ai-ds/r2017/OCE551")
+    assert pe.status_code==200 and pe.json()["elective_slot"]=="PE-I"
+    assert oe.status_code==200 and oe.json()["elective_slot"]=="OE-I"
+    assert pe.json()["usable_for_calculation"] is False
+    assert oe.json()["usable_for_calculation"] is False
