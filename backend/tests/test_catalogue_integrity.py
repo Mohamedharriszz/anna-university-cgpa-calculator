@@ -283,3 +283,33 @@ def test_r2017_ai_ds_fixed_course_codes_and_credits_match_official_tables():
             if row.get("semester") == semester and row.get("course_code")
         }
         assert actual_rows == expected_rows
+
+
+
+def test_r2017_ai_ds_open_elective_codes_match_official_oe_pdf():
+    catalogue = load("ai_ds_r2017_pending.json")
+    groups = {group["slot"]: group for group in catalogue["elective_catalogues"]}
+    expected = {
+        "OE-I": {
+            "OCE551", "OMD551", "OBT552", "OBM551", "OTL552", "OME551",
+            "OBT553", "OCE552", "OPY551", "OMD552", "OCH551", "OBT551",
+            "OME553", "OEI551", "OBM552", "OML552", "OBT554", "OMF551",
+            "OAN551", "OTL551", "OTL553", "OMD553", "OTL554", "OIM551",
+        },
+        "OE-II": {
+            "OAI751", "OEE751", "OBM751", "OGI751", "OPY751", "OEC751",
+            "OML752", "OCH752", "OCE751", "OGI752", "OEN751", "OBM752",
+            "OEE752", "OBT753", "OMF751", "OAN751", "OEC754", "OEC756",
+            "OBT752", "OCH751", "OIE751", "OEC753", "OME752", "OME753",
+            "OTL751", "OCY751",
+        },
+    }
+    for slot, expected_codes in expected.items():
+        actual_codes = {
+            item["course_code"].strip().upper()
+            for item in groups[slot]["options"]
+        }
+        assert actual_codes == expected_codes
+        assert all(item["credits"] == "3" for item in groups[slot]["options"] if item["course_code"] != "OEC753")
+    signals = next(item for item in groups["OE-II"]["options"] if item["course_code"] == "OEC753")
+    assert signals["credits"] == "4"
