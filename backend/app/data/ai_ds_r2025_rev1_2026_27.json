@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 Revision 1 (2026)",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "official curriculum extracted from semester summary; page-by-page reconciliation pending",
+  "source_status": "R2025 Revision 1 AI&DS semester-summary rows checked against the official revised PDF: coded course codes/credits, code-less titles/credits and the Semester I Makerspace split are pinned by regression tests. Programme-elective stream titles have no fixed course codes; transition applicability for continuing cohorts remains unresolved.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -19,10 +19,14 @@
     "8": 8
   },
   "notes": [
-    "This catalogue is distinct from the R2021 programme catalogue.",
-    "Several course titles and elective slots have no fixed code in the curriculum table; transcript-level code/title mapping remains pending.",
+    "This catalogue is distinct from the R2021 and initial R2025 programme catalogues.",
+    "Coded Semester I–IV entries and code-less curriculum titles/credits across Semesters II–VIII are source-checked. Code-less rows are not exact transcript course-code matches.",
+    "The Semester I Makerspace row is split into ME25C16 (Mechanical Engineering group, 1 credit) and EE25C11 (EEE & ECE group, 1 credit), replacing the initial curriculum's ME25C04 (2 credits).",
+    "Programme-elective streams are published as course titles without fixed course codes in the semester summary; use the actual registered transcript code and confirm local offering.",
+    "Registered curriculum PE/OE, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA merely because the summary row has no fixed code.",
+    "The official Revision 1 cover states effect from AY 2026–27 to all UG students. Do not assume it applies only to new admissions or infer continuing-cohort transitions without University/college instructions.",
     "Honours/Minor additional courses are conditional and require separate policy handling.",
-    "No calculations may use this catalogue until source reconciliation and regulation-specific rules are audited."
+    "The catalogue and calculation route remain disabled pending transition, institution-specific and transcript-matching validation."
   ],
   "courses": [
     {
