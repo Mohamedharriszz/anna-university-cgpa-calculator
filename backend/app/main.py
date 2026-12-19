@@ -8,7 +8,7 @@ from typing import Literal
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, calculate_cgpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
-from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
+from app.services.catalogue import lookup_course, list_catalogues, load_catalogue, catalogue_coverage_report
 from app.services.verifier import verify_course
 from app.services.submission_audit import audit_submission
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
@@ -258,6 +258,12 @@ async def extract_batch(files:list[UploadFile]=File(...)):
     return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"submission_audit":audit_submission(all_candidates),"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
 @app.get("/api/v1/catalogues")
 def catalogues(): return list_catalogues()
+@app.get("/api/v1/catalogues/{catalogue_id}/coverage")
+def catalogue_coverage(catalogue_id: str):
+    try:
+        return catalogue_coverage_report(catalogue_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Unknown catalogue version") from exc
 @app.get("/api/v1/catalogue/ai-ds/r2017/{course_code}")
 def course_lookup_r2017(course_code:str):
     course=lookup_course(course_code,include_unverified=True,catalogue_id="r2017")
