@@ -61,7 +61,8 @@ def evaluate_records(records: list[dict]) -> dict:
         reference_characters = 0
         for row in labelled:
             expected = _normalise(field, row["expected"].get(field))
-            predicted = _normalise(field, row.get("predicted", {}).get(field))
+            predicted_data = row.get("predicted")
+            predicted = _normalise(field, predicted_data.get(field) if isinstance(predicted_data, dict) else None)
             if predicted is None or predicted == "":
                 missing += 1
             if predicted == expected:
@@ -94,8 +95,26 @@ def load_jsonl(path: Path) -> list[dict]:
             row = json.loads(line)
         except json.JSONDecodeError as exc:
             raise ValueError(f"Invalid JSON on line {line_number}: {exc}") from exc
-        if not isinstance(row, dict) or not isinstance(row.get("expected"), dict):
-            raise ValueError(f"Line {line_number} must contain an expected object")
+        if not isinstance(row, dict) or set(row) - {"expected", "predicted"}:
+            raise ValueError(f"Line {line_number} must contain only expected and predicted objects")
+        expected = row.get("expected")
+        predicted = row.get("predicted")
+        if not isinstance(expected, dict) or (predicted is not None and not isinstance(predicted, dict)):
+            raise ValueError(f"Line {line_number} must contain an expected object and an optional predicted object")
+        if set(expected) - set(FIELDS) or (isinstance(predicted, dict) and set(predicted) - set(FIELDS)):
+            raise ValueError(f"Line {line_number} contains an unsupported OCR field")
+        if not any(value is not None for value in expected.values()):
+            raise ValueError(f"Line {line_number} must contain at least one expected field label")
+        for field, value in expected.items():
+            if value is None:
+                continue
+            if field in {"course_code", "grade"} and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"Line {line_number} expected {field} must be a non-empty string")
+            if field == "semester":
+                valid_integer = isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 8
+                valid_text = isinstance(value, str) and value.strip().isdigit() and 1 <= int(value.strip()) <= 8
+                if not (valid_integer or valid_text):
+                    raise ValueError(f"Line {line_number} expected semester must be an integer from 1 to 8")
         rows.append(row)
     return rows
 
