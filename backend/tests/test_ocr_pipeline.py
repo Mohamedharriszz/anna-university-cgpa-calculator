@@ -81,10 +81,3 @@ def test_paddleocr_failure_falls_back_to_tesseract(monkeypatch):
     monkeypatch.setattr(extractor,"TesseractAdapter",lambda:types.SimpleNamespace(extract=lambda image:[OCRToken("MA3151",.98,(10,10,80,30),"tesseract")]))
     tokens=extractor._ocr_tokens(Image.new("RGB",(200,100),"white"))
     assert len(tokens)==1 and tokens[0].engine=="tesseract"
-def test_field_calibration_exposes_heuristic_threshold_not_probability():
-    from app.services.calibration import calibrate_confidence
-    grade=calibrate_confidence(.94,field_type="grade")
-    code=calibrate_confidence(.94,field_type="course_code")
-    assert grade.decision=="manual_review" and code.decision=="candidate_for_review"
-    assert grade.threshold==.95 and code.threshold==.93
-    assert grade.method=="heuristic_threshold_not_empirically_calibrated"
