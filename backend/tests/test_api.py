@@ -221,3 +221,54 @@ def test_enabled_calculation_rejects_duplicate_course_attempts(monkeypatch):
     response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1},{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
     assert response.status_code==422
     assert "duplicate course record" in str(response.json()["detail"])
+
+def test_calculation_blocks_nonstandard_academic_cases(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    for case in ("arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"):
+        response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":case}]})
+        assert response.status_code==422, case
+        assert response.json()["detail"]["manual_review_required"] is True
+
+
+def test_end_to_end_synthetic_result_upload_review_lookup_and_calculation_lock():
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
+    stream=BytesIO()
+    pdf=canvas.Canvas(stream)
+    pdf.drawString(45,750,"SEMESTER I")
+    pdf.drawString(45,725,"MA3151 Matrices and Calculus A+ 4")
+    pdf.save()
+    extracted=client.post("/api/v1/extract",files={"file":("synthetic-result.pdf",stream.getvalue(),"application/pdf")})
+    assert extracted.status_code==200
+    candidate=extracted.json()["course_candidates"][0]
+    assert candidate["course_code_candidate"]=="MA3151"
+    assert candidate["grade_candidate"]=="A+"
+    assert candidate["semester_candidate"]==1
+    lookup=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
+    assert lookup.status_code==200 and lookup.json()["verified"] is False
+    calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1}]})
+    assert calculation.status_code==422
+    assert "locked" in calculation.json()["detail"]
+
+
+def test_supported_catalogues_reconcile_official_semester_credit_totals():
+    import json
+    from decimal import Decimal
+    from pathlib import Path
+    base=Path(__file__).resolve().parents[1]/"app"/"data"
+    files=("ai_ds_r2021_extracted.json","ai_ds_r2025_2025_26.json","ai_ds_r2025_rev1_2026_27.json")
+    for filename in files:
+        data=json.loads((base/filename).read_text())
+        observed={}
+        for course in data["courses"]:
+            semester=course.get("semester")
+            if semester is not None:
+                observed[str(semester)]=observed.get(str(semester),Decimal("0"))+Decimal(str(course["credits"]))
+        for key,expected in data["official_semester_credit_totals"].items():
+            if key=="7_or_8":
+                actual=observed.get("7",Decimal("0"))
+            elif key=="8_or_7":
+                actual=observed.get("8",Decimal("0"))
+            else:
+                actual=observed.get(key,Decimal("0"))
+            assert actual==Decimal(str(expected)), (filename,key,actual,expected)
