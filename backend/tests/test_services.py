@@ -213,3 +213,14 @@ def test_r2017_elective_code_lookup_returns_slot_and_provenance():
     assert oe["elective_slot"]=="OE-I" and oe["semester"]==5 and oe["credits"]=="3"
     assert pe["verified"] is False and pe["usable_for_calculation"] is False
     assert oe["source_url"].endswith("08.%20AIDS.pdf")
+
+def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
+    import json
+    from pathlib import Path
+    catalogue=json.loads((Path(__file__).resolve().parents[1]/"app"/"data"/"ai_ds_r2017_pending.json").read_text())
+    rules={"id":"AU_R2017_UG","enabled":True,"grade_points":{"O":"10"}}
+    valid=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":4},catalogue,rules)
+    wrong_semester=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":5},catalogue,rules)
+    assert valid.valid and any("not approved" in warning for warning in valid.warnings)
+    assert not wrong_semester.valid
+    assert "semester does not match the selected curriculum" in wrong_semester.errors
