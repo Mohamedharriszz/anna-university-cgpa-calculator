@@ -605,3 +605,26 @@ def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmatio
     })
     assert response.status_code == 422
     assert "academic_case must be explicitly confirmed" in str(response.json()["detail"])
+
+
+
+def test_batch_extract_reports_partial_file_failures_without_losing_successful_results():
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+    pdf.drawString(40, 750, "MA3151 Matrices and Calculus A+")
+    pdf.save()
+    files = [
+        ("files", ("valid.pdf", buffer.getvalue(), "application/pdf")),
+        ("files", ("unsupported.txt", b"not a supported result format", "text/plain")),
+    ]
+    response = client.post("/api/v1/extract/batch", files=files)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["successful_files"] == 1
+    assert body["file_count"] == 2
+    assert body["candidate_count"] == 1
+    assert [item["filename"] for item in body["files"] if item["status"] == "error"] == ["unsupported.txt"]
+    assert body["submission_audit"]["review_required"] is True
