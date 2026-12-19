@@ -1,16 +1,26 @@
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 @dataclass(frozen=True)
 class VerificationResult:
     valid: bool
     errors: tuple[str,...]
     warnings: tuple[str,...]
-def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationResult:
-    errors=[]; warnings=[]; code=str(record.get("course_code", "")).strip().upper(); entry=catalogue.get(code)
-    if not entry: errors.append("course code not found in verified catalogue")
+def _same_credit(left,right):
+    try: return Decimal(str(left))==Decimal(str(right))
+    except (InvalidOperation,TypeError,ValueError): return False
+def verify_course(record:dict,catalogue:dict,ruleset:dict)->VerificationResult:
+    errors=[]; warnings=[]; code=str(record.get('course_code','')).strip().upper()
+    if isinstance(catalogue.get('courses'),list):
+        entry=next((r for r in catalogue['courses'] if str(r.get('course_code','')).upper()==code),None)
+        source_url=catalogue.get('source_url'); source_clause=entry.get('source_section') if entry else None; cat_ruleset=catalogue.get('ruleset_id')
     else:
-        if record.get("credits") is not None and str(record["credits"])!=str(entry["credits"]): errors.append("supplied credits do not match verified catalogue")
-        if entry.get("ruleset_id")!=ruleset.get("id"): errors.append("course catalogue entry belongs to a different ruleset")
-        if not entry.get("source_url") or not entry.get("source_clause"): errors.append("course credit provenance is incomplete")
-    if str(record.get("grade", "")).strip().upper() not in (ruleset.get("grade_points") or {}): errors.append("grade is not defined by the selected verified ruleset")
-    if not ruleset.get("enabled"): errors.append("selected ruleset is disabled pending official verification")
+        entry=catalogue.get(code); source_url=entry.get('source_url') if entry else None; source_clause=entry.get('source_clause') if entry else None; cat_ruleset=entry.get('ruleset_id') if entry else None
+    if not entry: errors.append('course code not found in catalogue')
+    else:
+        if record.get('credits') is not None and not _same_credit(record['credits'],entry.get('credits')): errors.append('supplied credits do not match catalogue')
+        if cat_ruleset!=ruleset.get('id'): errors.append('course catalogue belongs to a different ruleset')
+        if not source_url or not source_clause: errors.append('course credit provenance is incomplete')
+        if catalogue.get('enabled_for_calculation') is False: warnings.append('catalogue is extracted but not approved for official calculations')
+    if str(record.get('grade','')).strip().upper() not in (ruleset.get('grade_points') or {}): errors.append('grade is not defined by the selected ruleset')
+    if not ruleset.get('enabled'): errors.append('selected ruleset is disabled pending official verification')
     return VerificationResult(not errors,tuple(errors),tuple(warnings))
