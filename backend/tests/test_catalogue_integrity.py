@@ -240,3 +240,46 @@ def test_r2025_ai_ds_fixed_course_codes_and_credits_match_official_tables(filena
             if row.get("semester") == semester and row.get("course_code")
         }
         assert actual_rows == expected_rows
+
+
+
+def test_r2017_ai_ds_fixed_course_codes_and_credits_match_official_tables():
+    catalogue = load("ai_ds_r2017_pending.json")
+    expected = {
+        1: {
+            "HS8151": "4", "MA8151": "4", "PH8151": "3", "CY8151": "3",
+            "GE8151": "3", "GE8152": "4", "GE8161": "2", "BS8161": "2",
+        },
+        2: {
+            "HS8251": "4", "MA8252": "4", "AD8251": "3", "GE8291": "3",
+            "BE8255": "3", "AD8252": "4", "GE8261": "2", "AD8261": "2",
+        },
+        3: {
+            "MA8351": "4", "AD8301": "4", "AD8302": "3", "CS8392": "3",
+            "AD8351": "4", "AD8311": "2", "CS8383": "2", "HS8381": "1",
+        },
+        4: {
+            "MA8391": "4", "AD8401": "3", "AD8402": "3", "AD8403": "3",
+            "AD8411": "2", "AD8412": "2", "AD8413": "2", "HS8461": "1",
+        },
+        5: {
+            "AD8501": "4", "CW8691": "4", "AD8502": "4", "AD8551": "3",
+            "AD8552": "3", "AD8511": "2", "AD8512": "2",
+        },
+        6: {
+            "AD8601": "3", "AD8602": "3", "IT8501": "3", "IT8511": "2",
+            "AD8611": "2", "HS8581": "1", "AD8612": "2",
+        },
+        7: {
+            "AD8701": "3", "AD8702": "3", "AD8703": "3", "AD8704": "4",
+            "AD8705": "4", "AD8711": "2", "AD8712": "2",
+        },
+        8: {"AD8811": "10"},
+    }
+    for semester, expected_rows in expected.items():
+        actual_rows = {
+            row["course_code"]: row["credits"]
+            for row in catalogue["courses"]
+            if row.get("semester") == semester and row.get("course_code")
+        }
+        assert actual_rows == expected_rows
