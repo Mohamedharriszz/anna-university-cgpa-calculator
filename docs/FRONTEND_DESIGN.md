@@ -40,15 +40,15 @@ Additional implementation references:
 - Preserve existing API routes and payload contracts.
 - Preserve upload limits, regulation resolution, human review, no server-side student-result persistence, and calculation fail-closed behavior.
 - No fabricated CGPA values, no synthetic student data presented as real, and no automatic calculation before policy approval.
-- Stage 6 is frontend implementation; Stage 7 will validate full end-to-end behavior. No production deployment in this stage.
+- Stage 6 implementation and automated Chromium browser verification are complete. Browser API responses are mocked for deterministic UI tests; Stage 7 continues full backend/API end-to-end release validation. Physical Android-device testing and production deployment are not claimed.
 
 ## Acceptance checklist
-- [ ] Desktop and narrow Android viewport layouts.
-- [ ] Drag/drop and multi-file picker.
-- [ ] Existing regulation resolver and catalogue lookup wiring.
-- [ ] OCR status/errors and candidate rendering.
-- [ ] Edit invalidates the row's reviewed checkbox.
-- [ ] Export/print enabled only when every row is reviewed.
-- [ ] Calculation lock remains explicit.
-- [ ] Keyboard focus, live status and reduced-motion handling.
-- [ ] HTML/JS syntax checks and backend regression suite.
+- [x] Desktop and narrow mobile viewport layouts — Chromium tested at 360, 390, 768 and 1365 CSS pixels; no physical handset claim.
+- [x] Drag/drop and multi-file picker — browser tested with synthetic files and batch-limit checks.
+- [x] Regulation resolver and catalogue lookup wiring — UI integration tested against deterministic API fixtures.
+- [x] OCR status/errors and candidate rendering — synthetic extraction response tested in Chromium; live OCR accuracy is outside this UI test.
+- [x] Editing a field invalidates the row's reviewed checkbox.
+- [x] Export and print are enabled only when every row is reviewed.
+- [x] Calculation lock remains explicit and unchanged.
+- [x] Keyboard focus, live status semantics and reduced-motion handling.
+- [x] HTML/JS syntax checks, four Chromium tests and 213 backend regression tests passed in CI (one non-blocking deprecation warning).
