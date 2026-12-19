@@ -189,3 +189,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Backend CI run #281 (50542412973) passed on commit 4e1a06c2f3f5044355ad828367ec744bfa73ed60.
 - Container build passed; Chromium 7 passed; backend 218 passed with one non-blocking Starlette/httpx deprecation warning; Python compile and JavaScript syntax checks passed.
 - Stage 8 remains in deployment-preparation scope. No public hosting, paid resource, image publication or production deployment has occurred. Operational and academic approval gates remain outstanding.
+
+## Stage 8 container runtime smoke test (2026-12-20)
+
+- Runtime validation exposed a Docker frontend path mismatch; corrected the Dockerfile to copy the frontend to the path resolved by FastAPI inside the image.
+- Added CI runtime smoke testing for container startup, GET /health and the AURA frontend route.
+- Backend CI run #286 (50542885303) passed on commit d57c293b7d87526748272c8e47b2075f0da7aa1e. Container build and runtime smoke test passed; Chromium 7 passed; backend 218 passed with one non-blocking Starlette/httpx deprecation warning.
+- This is a basic container startup/routing check, not production load/security validation. Public deployment remains blocked pending the Stage 8 operational and academic gates.
