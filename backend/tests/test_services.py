@@ -83,3 +83,14 @@ def test_result_parser_supports_r2025_course_code_format():
     codes=[x["course_code_candidate"] for x in parsed["course_candidates"]]
     assert codes==["MA25C01","CS25C01","AD25201"]
     assert parsed["course_candidates"][0]["grade_candidate"]=="S"
+
+@pytest.mark.parametrize("credits", ["NaN", "Infinity", "-Infinity"])
+def test_calculator_rejects_non_finite_credits(credits):
+    with pytest.raises(CalculationError):
+        calculate_gpa([{"grade":"O","credits":credits}],FIXTURE)
+
+@pytest.mark.parametrize("grade_point", ["NaN", "Infinity", "-1"])
+def test_calculator_rejects_invalid_grade_points(grade_point):
+    rules={"id":"INVALID_TEST","enabled":True,"grade_points":{"O":grade_point},"calculation_policy":{"excluded_grades":[]}}
+    with pytest.raises(CalculationError):
+        calculate_gpa([{"grade":"O","credits":3}],rules)
