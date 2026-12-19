@@ -19,7 +19,13 @@ def page_requires_ocr(native_text: str) -> bool:
     fallback catches those pages without needlessly rasterizing clean pages.
     """
     text = (native_text or "").strip()
-    return len(text) < 20 or parse_result_text(text).get("candidate_count", 0) == 0
+    parsed = parse_result_text(text)
+    # A row containing only a likely OCR-confused course code is not a clean
+    # native-text match; let OCR produce an independent review candidate.
+    return len(text) < 20 or not any(
+        candidate.get("course_code_status") == "pattern_match"
+        for candidate in parsed.get("course_candidates", [])
+    )
 def pdf_render_scale(width:float,height:float)->float:
     if width<=0 or height<=0 or max(width,height)>MAX_PDF_PAGE_DIMENSION:
         raise ValueError("PDF page dimensions exceed supported bounds")
