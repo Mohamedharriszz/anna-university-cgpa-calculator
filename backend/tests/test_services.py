@@ -47,3 +47,8 @@ def test_result_parser_candidates_are_review_only():
     parsed=parse_result_text("SEMESTER I\nMA3151 Matrices and Calculus A+ 4\nPH3151 Engineering Physics O 3")
     assert parsed["candidate_count"]==2 and parsed["course_candidates"][0]["grade_candidate"]=="A+"
     assert parsed["course_candidates"][0]["semester_candidate"]==1 and parsed["course_candidates"][0]["requires_manual_review"]
+def test_result_parser_roman_semester_detection_longest_first():
+    from app.services.result_parser import parse_result_text
+    parsed=parse_result_text("SEMESTER IV\nCS3591 Computer Networks A 4\nSEMESTER VII\nAD8701 Deep Learning O 3")
+    assert parsed["course_candidates"][0]["semester_candidate"]==4
+    assert parsed["course_candidates"][1]["semester_candidate"]==7

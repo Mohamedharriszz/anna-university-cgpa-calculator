@@ -1,7 +1,7 @@
 import re
 COURSE_CODE_RE = re.compile(r"\b[A-Z]{2,4}\d{3,5}[A-Z]?\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
-SEMESTER_RE = re.compile(r"\bSEMESTER\s*[-:]?\s*(I{1,3}|IV|V|VI|VII|VIII|[1-8])\b", re.IGNORECASE)
+SEMESTER_RE = re.compile(r"\bSEMESTER\s*[-:]?\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\b", re.IGNORECASE)
 ROMAN_TO_INT = {"I":1,"II":2,"III":3,"IV":4,"V":5,"VI":6,"VII":7,"VIII":8}
 def parse_result_text(raw_text: str) -> dict:
     candidates = []
