@@ -128,7 +128,7 @@ def test_r2025_revision_one_semester_one_makerspace_change_is_preserved():
     # Apart from the documented Semester I Makerspace split, the fixed
     # semester-summary rows in the two extracted catalogues must match.
     def normalized(catalogue):
-        return sorted(
+        rows = [
             (
                 row.get("semester"),
                 row.get("course_code"),
@@ -140,6 +140,10 @@ def test_r2025_revision_one_semester_one_makerspace_change_is_preserved():
             for row in catalogue["courses"]
             if row.get("course_code") != "ME25C04"
             and row.get("course_code") not in {"ME25C16", "EE25C11"}
+        ]
+        return sorted(
+            tuple("" if value is None else str(value) for value in row)
+            for row in rows
         )
 
     assert normalized(initial) == normalized(revised)
