@@ -4,11 +4,13 @@ from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
+from typing import Literal
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
+from app.services.special_cases import validate_academic_case
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 
 
@@ -37,6 +39,7 @@ class Course(BaseModel):
     grade:str=Field(min_length=1,max_length=8)
     credits:float=Field(gt=0,le=30,allow_inf_nan=False)
     semester:int|None=Field(default=None,ge=1,le=8)
+    academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]="regular"
 class CalculateRequest(BaseModel):
     ruleset_id:str
     catalogue_id:str|None=Field(default=None,min_length=1,max_length=100)
@@ -64,6 +67,9 @@ def calculate(payload:CalculateRequest):
     seen_course_codes=set()
     for course in payload.courses:
         record=course.model_dump()
+        case_result=validate_academic_case(record.get("academic_case"))
+        if not case_result.accepted:
+            raise HTTPException(status_code=422,detail={"course_code":record["course_code"],"academic_case":case_result.code,"errors":[case_result.message],"manual_review_required":True})
         normalized_code=record["course_code"].strip().upper()
         if normalized_code in seen_course_codes:
             raise HTTPException(
