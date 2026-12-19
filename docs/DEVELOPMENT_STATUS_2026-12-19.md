@@ -104,9 +104,9 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - [x] Stage 2 — Ordinary first-attempt GPA/CGPA calculation logic and deterministic policy invariants; unsupported special cases remain blocked.
 - [ ] Stage 3 — Regulation and catalogue verification; published rows are source-checked, but R2025 Revision 1 transition applicability and institution-specific offerings remain unresolved.
 - [ ] Stage 4 — OCR dataset and evaluation; synthetic Tesseract smoke tests pass, but no representative labelled student-result dataset is available.
-- [ ] Stage 5 — Backend/API hardening; strict input checks and separate GPA/CGPA routes are implemented, while completeness and final approval checks remain open.
+- [ ] Stage 5 — Backend/API hardening; strict input checks, separate GPA/CGPA routes and conservative duplicate/semester-gap upload audit are implemented, while institution-specific missing-course and final approval checks remain open.
 - [ ] Stage 6 — Mobile-first frontend; admission resolver and mobile review cards are implemented, but final browser/E2E review remains.
-- [ ] Stage 7 — End-to-end testing and release audit; automated tests pass, but full student-specific workflow validation remains.
+- [ ] Stage 7 — End-to-end testing and release audit; batch OCR upload, partial-file failure reporting and submission-audit tests are covered, but full student-specific workflow validation remains.
 - [ ] Stage 8 — Deployment and final handover; not started.
 
 ## Explicit first-attempt confirmation gate (2026-12-20)
