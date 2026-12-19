@@ -14,6 +14,16 @@
 - CI starts the image with explicit memory, CPU and PID limits and verifies the configured non-root identity and health check.
 - These are safer container defaults, not a substitute for production orchestration, isolation, threat modelling or load testing.
 
+## Static upload privacy and request-path audit
+
+- The current extraction path reads uploads into bounded in-memory byte buffers; the extractor uses in-memory BytesIO/PyMuPDF streams and does not create application-managed upload files or persist student documents to a database.
+- The single-file and batch endpoints close each UploadFile in finally; the PDF reader stream and PyMuPDF document are closed in the extractor cleanup path.
+- The inspected OCR and extraction modules do not explicitly log request bodies, OCR text, names, grades or candidate fields.
+- This is a source-level review of the current application path, not a deployed-runtime or infrastructure audit. Reverse proxies, platform request logs, crash dumps, swap, backups and host-level telemetry remain outside this repository-level guarantee.
+- The API currently has no CORS middleware. Keep frontend/API same-origin unless a narrowly scoped origin allowlist is designed and reviewed; do not enable wildcard credentialed CORS.
+- The API still accepts up to 50 MiB request bodies and 12 MiB per file; production ingress must enforce equivalent or stricter limits before buffering, and must configure request-body, idle, upstream and total processing timeouts.
+- Upload bytes and OCR output necessarily remain in process memory while a request is being processed. Production deployment must use ephemeral bounded storage if any dependency writes temporary data, disable core dumps where feasible, and define a documented retention/incident policy.
+
 ## Deployment blockers — do not bypass
 
 | Gate | Status | Required action |
