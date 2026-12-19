@@ -75,6 +75,19 @@ Implemented in the repository:
 - The container runs as UID/GID 10001 and includes a health check.
 - CI starts the container with 1 GiB memory, two CPUs and 128 PIDs.
 
+Example hardened local runtime shape (adapt paths/ports to the approved platform):
+
+```sh
+docker run --rm --init \\
+  --read-only \\
+  --tmpfs /tmp:rw,noexec,nosuid,size=128m \\
+  --memory=1g --cpus=2 --pids-limit=128 \\
+  --cap-drop=ALL --security-opt no-new-privileges:true \\
+  -p 8000:8000 anna-cgpa:release
+```
+
+This is a local hardening example, not a validated production sizing recommendation. Confirm OCR libraries work with the read-only root and bounded temporary mount before adopting it.
+
 Production requirements:
 - Set container memory/CPU/PID limits at the orchestrator level; Dockerfile defaults do not enforce host-level quotas.
 - Start with one application worker until representative load tests establish safe per-worker memory and CPU. Each worker has its own two-document OCR semaphore.
