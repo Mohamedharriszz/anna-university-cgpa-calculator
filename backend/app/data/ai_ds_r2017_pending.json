@@ -1269,5 +1269,8 @@
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
       "eligible_for_gpa": true
     }
-  ]
+  ],
+  "source_verified": true,
+  "source_verification_status": "fixed coded semester rows and PE/OE option code-credit lists checked against official R2017 PDFs",
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
 }
