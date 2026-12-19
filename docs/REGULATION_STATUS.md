@@ -33,3 +33,8 @@ These policies remain research-only and all calculation APIs stay disabled until
 
 ## R2017 AI & DS programme catalogue
 The official R2017 AI & DS syllabus reference has been located, but its complete semester course tables, elective lists and credit totals have not yet been extracted and reconciled. `ai_ds_r2017_pending.json` records this as pending. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
+
+
+## Special academic-case implementation status (fail-closed)
+
+The calculation request now accepts an explicit `academic_case` marker. Only `regular` first-attempt courses pass this gate. The following cases are explicitly rejected for manual review until the applicable regulation and student transcript evidence are implemented and tested: arrear/repeat, revaluation, withdrawal, readmission, skill-based PE/OE replacement, Honours/Minor additional courses, NCC, and value-added courses. This is a safety gate, not a completed policy implementation. Duplicate course-code rows are also rejected rather than guessed as repeat attempts.
