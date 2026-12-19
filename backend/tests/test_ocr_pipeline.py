@@ -1,4 +1,5 @@
 from io import BytesIO
+import types
 from PIL import Image
 from app.services.ocr import OCRToken,tokens_to_text,TesseractAdapter
 def test_tokens_reconstructed_into_rows():
@@ -46,6 +47,40 @@ def test_image_pixel_limit(monkeypatch):
     with pytest.raises(ValueError,match="30-megapixel"):
         ocr.validate_image(b.getvalue())
 
+def test_field_calibration_exposes_heuristic_threshold_not_probability():
+    from app.services.calibration import calibrate_confidence
+    grade=calibrate_confidence(.94,field_type="grade")
+    code=calibrate_confidence(.94,field_type="course_code")
+    assert grade.decision=="manual_review" and code.decision=="candidate_for_review"
+    assert grade.threshold==.95 and code.threshold==.93
+    assert grade.method=="heuristic_threshold_not_empirically_calibrated"
+
+def test_paddleocr_v3_result_adapter(monkeypatch):
+    import sys,types
+    from app.services.ocr import PaddleOCRAdapter
+    class Result:
+        json={"res":{"rec_texts":["MA3151","A+"],"rec_scores":[.98,.96],"rec_boxes":[[10,20,80,40],[90,20,120,40]]}}
+    class FakeEngine:
+        def predict(self,image): return [Result()]
+    monkeypatch.setitem(sys.modules,"paddleocr",types.SimpleNamespace(PaddleOCR=lambda **kwargs:FakeEngine()))
+    tokens=PaddleOCRAdapter().extract(Image.new("RGB",(200,100),"white"))
+    assert [t.text for t in tokens]==["MA3151","A+"]
+    assert tokens[0].box==(10,20,80,40) and tokens[0].confidence==.98
+def test_paddleocr_v2_result_adapter(monkeypatch):
+    import sys,types
+    from app.services.ocr import PaddleOCRAdapter
+    class FakeEngine:
+        def ocr(self,image,cls=True): return [[([[10,20],[80,20],[80,40],[10,40]],("MA3151",.97))]]
+    monkeypatch.setitem(sys.modules,"paddleocr",types.SimpleNamespace(PaddleOCR=lambda **kwargs:FakeEngine()))
+    tokens=PaddleOCRAdapter().extract(Image.new("RGB",(200,100),"white"))
+    assert len(tokens)==1 and tokens[0].text=="MA3151" and tokens[0].box==(10,20,80,40)
+def test_paddleocr_failure_falls_back_to_tesseract(monkeypatch):
+    import app.services.document_extractor as extractor
+    from app.services.ocr import OCREngineUnavailable,OCRToken
+    monkeypatch.setattr(extractor,"PaddleOCRAdapter",lambda:(_ for _ in ()).throw(OCREngineUnavailable("mock paddle unavailable")))
+    monkeypatch.setattr(extractor,"TesseractAdapter",lambda:types.SimpleNamespace(extract=lambda image:[OCRToken("MA3151",.98,(10,10,80,30),"tesseract")]))
+    tokens=extractor._ocr_tokens(Image.new("RGB",(200,100),"white"))
+    assert len(tokens)==1 and tokens[0].engine=="tesseract"
 def test_field_calibration_exposes_heuristic_threshold_not_probability():
     from app.services.calibration import calibrate_confidence
     grade=calibrate_confidence(.94,field_type="grade")
