@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 from reportlab.pdfgen import canvas
 
 from app.main import app
-from app.services.document_extractor import page_requires_ocr
+from app.services.document_extractor import page_requires_ocr, _annotate_pdf_candidates_by_page
+from app.services.ocr import OCRToken
 
 
 client = TestClient(app)
@@ -217,3 +218,41 @@ def test_pdf_ocr_fallback_skips_pages_with_parseable_course_rows():
 def test_pdf_ocr_fallback_detects_empty_or_short_native_text():
     assert page_requires_ocr("") is True
     assert page_requires_ocr("Page 1") is True
+
+
+
+def test_pdf_ocr_confidence_is_scoped_to_the_candidate_source_page():
+    parsed = {
+        "course_candidates": [
+            {
+                "course_code_candidate": "MA3151",
+                "grade_candidate": "A+",
+                "semester_candidate": 1,
+                "source_line_number": 1,
+            },
+            {
+                "course_code_candidate": "CS3591",
+                "grade_candidate": "O",
+                "semester_candidate": 2,
+                "source_line_number": 3,
+            },
+        ]
+    }
+    # The second page repeats MA3151 with a high OCR score. It must not lend
+    # that score to the MA3151 candidate found on the first page.
+    tokens_by_page = {
+        2: [
+            OCRToken("MA3151", 0.99, (10, 10, 70, 30), "tesseract"),
+            OCRToken("CS3591", 0.91, (10, 40, 70, 60), "tesseract"),
+            OCRToken("O", 0.95, (300, 40, 320, 60), "tesseract"),
+        ]
+    }
+    result = _annotate_pdf_candidates_by_page(
+        parsed,
+        ["MA3151 Matrices and Calculus A+", "Semester II", "CS3591 Operating Systems O"],
+        tokens_by_page,
+    )
+    first, second = result["course_candidates"]
+    assert "ocr_calibration" not in first
+    assert second["ocr_calibration"]["course_code"]["confidence"] == 0.91
+    assert second["ocr_calibration"]["grade"]["confidence"] == 0.95
