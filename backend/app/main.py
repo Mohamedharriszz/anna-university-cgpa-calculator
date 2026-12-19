@@ -10,7 +10,7 @@ from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
-from app.services.special_cases import validate_academic_case
+from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 
 
@@ -48,6 +48,18 @@ class CalculateRequest(BaseModel):
 def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.6.0"}
 @app.get("/api/v1/regulations")
 def regulations(): return load_registry()
+@app.get("/api/v1/academic-cases")
+def academic_cases():
+    return {
+        "supported": [{"code": "regular", "label": "Regular first attempt"}],
+        "manual_review_required": [
+            {"code": code, "reason": reason}
+            for code, reason in MANUAL_REVIEW_CASES.items()
+        ],
+        "warning": "Unsupported cases are blocked from calculation until regulation-specific handling is verified.",
+    }
+
+
 @app.post("/api/v1/calculate")
 def calculate(payload:CalculateRequest):
     registry=load_registry()
