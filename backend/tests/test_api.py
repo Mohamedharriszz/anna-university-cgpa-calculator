@@ -628,3 +628,20 @@ def test_batch_extract_reports_partial_file_failures_without_losing_successful_r
     assert body["candidate_count"] == 1
     assert [item["filename"] for item in body["files"] if item["status"] == "error"] == ["unsupported.txt"]
     assert body["submission_audit"]["review_required"] is True
+
+
+
+@pytest.mark.parametrize("catalogue_id", ["r2017", "r2021", "r2025_2025_26", "r2025_rev1_2026_27"])
+def test_catalogue_coverage_endpoint_reports_review_only_status(catalogue_id):
+    response = client.get(f"/api/v1/catalogues/{catalogue_id}/coverage")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["catalogue_id"]
+    assert body["coverage"]["course_rows"] > 0
+    assert body["review_required"] is True
+    assert body["calculation_enabled"] is False
+
+
+def test_catalogue_coverage_endpoint_rejects_unknown_catalogue():
+    response = client.get("/api/v1/catalogues/not-a-catalogue/coverage")
+    assert response.status_code == 404
