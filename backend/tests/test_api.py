@@ -211,3 +211,9 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
             if code:
                 assert code not in seen, (filename,code)
                 seen.add(code)
+
+def test_enabled_calculation_rejects_duplicate_course_attempts(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"U","credits":4,"semester":1},{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==422
+    assert "duplicate course record" in str(response.json()["detail"])
