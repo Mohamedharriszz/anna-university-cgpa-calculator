@@ -84,3 +84,13 @@ This closes the repository-side CI verification for that exact commit only. It d
 ### Documentation candidate re-verification — 2026-12-20
 
 The release-gate tracker update was also verified by GitHub Actions run #303 (`50545201125`) on commit `dc5e245c50b9680c2571395c6f1cb56946afa6f5`. The run passed: **220 backend tests**, **7 Chromium tests**, Python/JavaScript validation, Docker build, container security checks and runtime smoke test. This is the latest verified candidate before this documentation-only follow-up. The tracker records the verified commit and evidence. Any further commit must receive its own successful full CI run before it can be treated as a verified candidate.
+
+
+### Latest exact-candidate CI verification — 2026-12-20
+
+- GitHub Actions run #305 (`50545427532`) passed on `b0e5be6779656dbaefc65e96b6b910473a5ca38a`.
+- Backend regression suite: **220 passed**, with one non-blocking Starlette/httpx deprecation warning.
+- Chromium browser suite: **7 passed**.
+- Python compilation and frontend JavaScript validation: passed.
+- Docker build, container security-default verification and runtime smoke test: passed.
+- This supersedes the earlier #301/#303 evidence as the latest exact-candidate verification. It does not close external gates G2–G10.
