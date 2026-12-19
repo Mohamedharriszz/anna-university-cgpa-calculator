@@ -143,3 +143,14 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Added regression tests for mixed-validity batch uploads, oversized files, unknown nested request fields, whitespace and normalisation, declared and streamed request limits, and encrypted PDFs.
 - Added docs/API_SECURITY.md with enforced controls, error semantics, privacy boundaries and production gateway prerequisites.
 - The official calculation gates remain disabled. Stage 5 completion is an engineering hardening milestone, not approval to calculate or deploy.
+
+
+## Stage 6 frontend implementation update (2026-12-20)
+
+- Added a complete AURA-branded responsive workspace for the Anna University AI & DS CGPA project, with a desktop navigation rail, compact mobile layout, five-step workflow, academic profile setup, multi-file upload, AI extraction status, editable human-review table, evidence panel, and explicit calculation-lock panel.
+- Added drag-and-drop and mobile file-picker support, selected-file list, client-side upload limit prechecks, progress overview, responsive subject review cards, and live status feedback.
+- Preserved the FastAPI endpoints and existing regulation resolver, catalogue lookup, OCR extraction, human-review checkbox, reviewed JSON export, and print-to-PDF flow.
+- Preserved the privacy boundary: result files are not stored as student records. OCR remains a draft, and every row must be checked manually.
+- Calculation remains visibly locked; no CGPA values or simulated student data are presented.
+- Added docs/FRONTEND_DESIGN.md documenting the visual direction and ten design references (Linear, Stripe, Vercel, Notion, Raycast, Airbnb, Framer, Square UI, Shadcn Dashboard and Cloudflare's SaaS frontend skill).
+- Current state: implementation committed on feature/stage-6-mobile-first-ui. Desktop/mobile browser validation and GitHub CI are still pending; Stage 6 is therefore in progress, not marked complete.
