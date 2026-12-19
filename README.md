@@ -44,6 +44,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 - `GET /api/v1/catalogue/ai-ds/r2025/{curriculum_version}/{course_code}` — source-checked coded rows for `2025-26` or `2026-27-rev1`; calculation remains locked
 - `POST /api/v1/calculate` — single-semester GPA, fail-closed until an approved regulation and complete credit catalogue are available
 - `POST /api/v1/calculate/cgpa` — weighted cumulative CGPA across verified semesters; same fail-closed approval gates
+- Each submitted course must explicitly set `academic_case: "regular"` to confirm a regular first attempt; there is no implicit default. Unsupported cases are rejected for manual review.
 
 ## Academic correctness and safety
 - R2017/R2021/R2025 rules are for affiliated non-autonomous colleges; R2019 is a separate University Departments regulation.
