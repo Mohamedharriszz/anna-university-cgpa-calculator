@@ -9,12 +9,14 @@ def test_tesseract_adapter_keeps_boxes_and_confidence(monkeypatch):
     monkeypatch.setattr(pytesseract,"image_to_data",lambda *a,**k:{"text":["MA3151",""],"conf":["96.0","-1"],"left":[10,0],"top":[20,0],"width":[70,0],"height":[15,0]})
     tokens=TesseractAdapter().extract(Image.new("RGB",(100,100),"white"))
     assert len(tokens)==1 and tokens[0].box==(10,20,80,35) and tokens[0].confidence==.96
-def test_image_extraction_uses_line_layout(monkeypatch):
+def test_image_extraction_uses_line_layout_and_calibration(monkeypatch):
     import app.services.document_extractor as extractor
-    monkeypatch.setattr(extractor,"_ocr_tokens",lambda image:[OCRToken("SEMESTER",.99,(10,10,90,30),"mock"),OCRToken("I",.99,(100,10,110,30),"mock"),OCRToken("MA3151",.98,(10,50,80,70),"mock"),OCRToken("Matrices",.98,(90,50,170,70),"mock"),OCRToken("A+",.98,(180,50,205,70),"mock")])
+    monkeypatch.setattr(extractor,"_ocr_tokens",lambda image:[OCRToken("SEMESTER",.99,(10,10,90,30),"mock"),OCRToken("I",.99,(100,10,110,30),"mock"),OCRToken("MA3151",.98,(10,50,80,70),"mock"),OCRToken("Matrices",.98,(90,50,170,70),"mock"),OCRToken("A+",.96,(180,50,205,70),"mock")])
     b=BytesIO(); Image.new("RGB",(300,100),"white").save(b,format="PNG")
-    result=extractor.extract_document("result.png",b.getvalue())
-    assert result["candidate_count"]==1 and result["course_candidates"][0]["grade_candidate"]=="A+" and result["course_candidates"][0]["semester_candidate"]==1
+    result=extractor.extract_document("result.png",b.getvalue()); candidate=result["course_candidates"][0]
+    assert result["candidate_count"]==1 and candidate["grade_candidate"]=="A+" and candidate["semester_candidate"]==1
+    assert candidate["ocr_calibration"]["course_code"]["decision"]=="candidate_for_review"
+    assert candidate["ocr_calibration"]["grade"]["confidence"]==.96 and candidate["requires_manual_review"] is True
 def test_pdf_page_limit():
     from reportlab.pdfgen import canvas
     b=BytesIO(); c=canvas.Canvas(b)

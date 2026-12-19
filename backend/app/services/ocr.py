@@ -4,10 +4,10 @@ from typing import Any
 from PIL import Image
 @dataclass(frozen=True)
 class OCRToken:
-    text: str
-    confidence: float
-    box: tuple[int,int,int,int]|None=None
-    engine: str="unknown"
+    text:str
+    confidence:float
+    box:tuple[int,int,int,int]|None=None
+    engine:str="unknown"
 class OCREngineUnavailable(RuntimeError): pass
 def validate_image(data:bytes,max_bytes:int=12*1024*1024)->Image.Image:
     if not data or len(data)>max_bytes: raise ValueError("Image is empty or exceeds the 12 MB upload limit")
@@ -20,7 +20,6 @@ def preprocess_image(image:Image.Image)->Image.Image:
         scale=1600/max(image.size); image=image.resize((int(image.width*scale),int(image.height*scale)))
     return image
 class PaddleOCRAdapter:
-    """Optional PaddleOCR 3.x/2.x adapter; imported only when selected."""
     def __init__(self):
         try: from paddleocr import PaddleOCR
         except ImportError as exc: raise OCREngineUnavailable("PaddleOCR is not installed") from exc
@@ -46,10 +45,11 @@ class PaddleOCRAdapter:
                         score=float(scores[i]) if i<len(scores) else 0.0; box=None
                         if i<len(boxes):
                             try:
-                                coords=boxes[i]
-                                if hasattr(coords,"tolist"): coords=coords.tolist()
-                                flat=[int(v) for pair in coords for v in pair][:8]
-                                if len(flat)>=8: box=(min(flat[0::2]),min(flat[1::2]),max(flat[0::2]),max(flat[1::2]))
+                                coords=boxes[i].tolist() if hasattr(boxes[i],"tolist") else boxes[i]
+                                if len(coords)==4 and all(isinstance(v,(int,float)) for v in coords): box=tuple(int(v) for v in coords)
+                                else:
+                                    flat=[int(v) for pair in coords for v in pair][:8]
+                                    if len(flat)>=8: box=(min(flat[0::2]),min(flat[1::2]),max(flat[0::2]),max(flat[1::2]))
                             except (TypeError,ValueError): pass
                         tokens.append(OCRToken(text,max(0,min(1,score)),box,"paddleocr"))
                 return tokens
@@ -89,3 +89,6 @@ def tokens_to_text(tokens:list[OCRToken],line_tolerance:int=18)->str:
         if target is None: target={"centre":centre,"tokens":[]}; rows.append(target)
         target["tokens"].append(token); target["centre"]=sum((t.box[1]+t.box[3])/2 for t in target["tokens"])/len(target["tokens"])
     return "\n".join(" ".join(t.text for t in sorted(row["tokens"],key=lambda t:t.box[0])) for row in sorted(rows,key=lambda r:r["centre"]))
+def confidence_for_token(tokens:list[OCRToken],text:str)->float:
+    matches=[t.confidence for t in tokens if t.text.strip().casefold()==text.strip().casefold()]
+    return min(matches) if matches else 0.0
