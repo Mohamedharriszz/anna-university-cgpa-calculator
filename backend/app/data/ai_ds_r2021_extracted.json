@@ -6,7 +6,7 @@
   "curriculum_revision": "Revised R2021 curriculum including 27-07-2023 PE vertical amendment",
   "effective_admission_years": "2021-2024 (admission cohorts; individual admission/readmission orders must be checked)",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-  "source_status": "official curriculum extracted; page/table reconciliation still required",
+  "source_status": "Fixed semester course codes/credits across Semesters I–VIII and the published professional/management elective code sets checked against the official revised syllabus. Open-elective slots are selected from other programmes; local offerings and individual registration remain transcript-level checks.",
   "enabled_for_calculation": false,
   "total_programme_credits": 163,
   "official_semester_credit_totals": {
@@ -21,11 +21,11 @@
   },
   "notes": [
     "Semester VII and VIII may be interchanged when internship is taken in Semester VII.",
-    "NCC Credit Courses Levels 1-3 are recorded but excluded from CGPA.",
+    "NCC Credit Courses Levels 1–3 are recorded as excluded from CGPA and do not contribute to the official programme-credit totals.",
     "Mandatory Courses I and II are non-credit courses.",
-    "Professional electives and open electives are selected from separate approved lists; the catalogue includes the AI&DS vertical and management electives, but open-elective catalogues are incomplete.",
-    "All extracted credits are informational until independent audit.",
-    "NCC Credit Course Levels 1-3 have zero contribution to the official programme-credit totals and are excluded from CGPA; the curriculum semester totals reconcile only when these rows are not counted."
+    "Fixed semester course codes/credits, the 46 distinct professional-elective codes and six management-elective codes are pinned by source-backed regression tests.",
+    "Open Elective I–IV slots are selected from offerings by other programmes; no AI&DS-only open-elective code list is implied. Verify the actual institution offering and student registration.",
+    "All source-verified catalogue rows remain informational until the full regulation policy and college-specific applicability are approved."
   ],
   "courses": [
     {
