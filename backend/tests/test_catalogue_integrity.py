@@ -196,3 +196,47 @@ def test_r2021_ai_ds_fixed_course_codes_and_credits_match_official_semester_tabl
             if row.get("semester") == semester and row.get("course_code")
         }
         assert actual_rows == expected_rows
+
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_ai_ds_fixed_course_codes_and_credits_match_official_tables(filename):
+    catalogue = load(filename)
+    expected = {
+        1: {
+            "MA25C01": "4", "EN25C01": "2", "UC25H01": "1",
+            "PH25C01": "3", "CY25C01": "3", "CS25C01": "3",
+            "CS25C03": "3", "UC25A01": "1", "UC25A02": "1",
+        },
+        2: {
+            "MA25C02": "4", "EE25C01": "3", "CS25C06": "4",
+            "UC25H02": "1", "PH25C03": "3", "AD25201": "4",
+            "EN25C02": "2", "ME25C05": "2", "UC25A03": "1",
+            "UC25A04": "1",
+        },
+        3: {
+            "MA25C14": "4", "CS25C08": "5", "CS25C09": "5",
+            "AD25C01": "4", "CS25C11": "4", "EN25C03": "1",
+        },
+        4: {
+            "MA25C13": "4", "CS25C12": "3", "AD25401": "3",
+            "AD25402": "3", "AD25403": "1", "CS25C13": "5",
+            "EN25C04": "1",
+        },
+    }
+    if filename == "ai_ds_r2025_2025_26.json":
+        expected[1]["ME25C04"] = "2"
+    else:
+        expected[1]["ME25C16"] = "1"
+        expected[1]["EE25C11"] = "1"
+
+    for semester, expected_rows in expected.items():
+        actual_rows = {
+            row["course_code"]: row["credits"]
+            for row in catalogue["courses"]
+            if row.get("semester") == semester and row.get("course_code")
+        }
+        assert actual_rows == expected_rows
