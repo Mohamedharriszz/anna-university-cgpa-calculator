@@ -34,130 +34,180 @@
       "slot": "PE-I",
       "semester": 4,
       "options": [
-        [
-          "EC8691",
-          "Microprocessors and Microcontrollers"
-        ],
-        [
-          "AD8001",
-          "Software Development Processes"
-        ],
-        [
-          "AD8002",
-          "Health Care Analytics"
-        ],
-        [
-          "AD8003",
-          "Mobile Applications Development"
-        ],
-        [
-          "AD8004",
-          "Parallel Computing"
-        ]
+        {
+          "course_code": "EC8691",
+          "title": "Microprocessors and Microcontrollers",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8001",
+          "title": "Software Development Processes",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8002",
+          "title": "Health Care Analytics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8003",
+          "title": "Mobile Applications Development",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8004",
+          "title": "Parallel Computing",
+          "credits": "3",
+          "category": "PE"
+        }
       ]
     },
     {
       "slot": "PE-II",
       "semester": 6,
       "options": [
-        [
-          "AD8005",
-          "Embedded Systems and Programming"
-        ],
-        [
-          "CW8591",
-          "Software Architecture"
-        ],
-        [
-          "AD8006",
-          "Engineering Predictive Analytics"
-        ],
-        [
-          "CS8603",
-          "Distributed Systems"
-        ],
-        [
-          "CS8072",
-          "Agile Methodologies"
-        ]
+        {
+          "course_code": "AD8005",
+          "title": "Embedded Systems and Programming",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "CW8591",
+          "title": "Software Architecture",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8006",
+          "title": "Engineering Predictive Analytics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "CS8603",
+          "title": "Distributed Systems",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "CS8072",
+          "title": "Agile Methodologies",
+          "credits": "3",
+          "category": "PE"
+        }
       ]
     },
     {
       "slot": "PE-III",
       "semester": 6,
       "options": [
-        [
-          "CS8081",
-          "Internet of Things"
-        ],
-        [
-          "AD8007",
-          "Software Testing and Quality Assurance"
-        ],
-        [
-          "CS8791",
-          "Cloud Computing"
-        ],
-        [
-          "CS8085",
-          "Social Network Analytics"
-        ],
-        [
-          "AD8008",
-          "Web Services and API Design"
-        ]
+        {
+          "course_code": "CS8081",
+          "title": "Internet of Things",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8007",
+          "title": "Software Testing and Quality Assurance",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "CS8791",
+          "title": "Cloud Computing",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "CS8085",
+          "title": "Social Network Analytics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8008",
+          "title": "Web Services and API Design",
+          "credits": "3",
+          "category": "PE"
+        }
       ]
     },
     {
       "slot": "PE-IV",
       "semester": 8,
       "options": [
-        [
-          "AD8009",
-          "Operations and Supply Chain Management"
-        ],
-        [
-          "AD8010",
-          "Speech Processing and Analytics"
-        ],
-        [
-          "AD8011",
-          "Cyber Security"
-        ],
-        [
-          "AD8012",
-          "Nonlinear Optimization"
-        ],
-        [
-          "AD8013",
-          "Ethics Of Artificial Intelligence"
-        ]
+        {
+          "course_code": "AD8009",
+          "title": "Operations and Supply Chain Management",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8010",
+          "title": "Speech Processing and Analytics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8011",
+          "title": "Cyber Security",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8012",
+          "title": "Nonlinear Optimization",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8013",
+          "title": "Ethics Of Artificial Intelligence",
+          "credits": "3",
+          "category": "PE"
+        }
       ]
     },
     {
       "slot": "PE-V",
       "semester": 8,
       "options": [
-        [
-          "AD8014",
-          "Engineering Economics"
-        ],
-        [
-          "AD8081",
-          "Cognitive Science and Analytics"
-        ],
-        [
-          "MG8591",
-          "Principles of Management"
-        ],
-        [
-          "AD8015",
-          "Bio-inspired Optimization Techniques"
-        ],
-        [
-          "AD8016",
-          "Information Extraction and Retrieval"
-        ]
+        {
+          "course_code": "AD8014",
+          "title": "Engineering Economics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8081",
+          "title": "Cognitive Science and Analytics",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "MG8591",
+          "title": "Principles of Management",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8015",
+          "title": "Bio-inspired Optimization Techniques",
+          "credits": "3",
+          "category": "PE"
+        },
+        {
+          "course_code": "AD8016",
+          "title": "Information Extraction and Retrieval",
+          "credits": "3",
+          "category": "PE"
+        }
       ]
     },
     {
