@@ -194,3 +194,13 @@ def test_r2017_ai_ds_draft_catalogue_semester_totals_and_safety_gate():
     assert len(elective_groups["OE-II"]["options"])==26
     oe2={row["course_code"]:row for row in elective_groups["OE-II"]["options"]}
     assert oe2["OEC753"]["credits"]=="4"
+    assert all(len(elective_groups[slot]["options"])==5 for slot in ("PE-I","PE-II","PE-III","PE-IV","PE-V"))
+    elective_codes=[]
+    for group in catalogue["elective_catalogues"]:
+        assert group["source_url"].startswith("https://")
+        assert group["source_pdf_page"]>0
+        for option in group["options"]:
+            assert option["course_code"] and option["title"]
+            assert Decimal(option["credits"])>0
+            elective_codes.append(option["course_code"])
+    assert len(elective_codes)==len(set(elective_codes))
