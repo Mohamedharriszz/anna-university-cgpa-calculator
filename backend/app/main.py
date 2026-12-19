@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
-from app.services.catalogue import lookup_course, list_catalogues
+from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
+from app.services.verifier import verify_course
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 FRONTEND_FILE=Path(__file__).resolve().parents[2]/"frontend"/"index.html"
 @app.get("/",include_in_schema=False)
@@ -14,7 +15,8 @@ class Course(BaseModel):
     model_config=ConfigDict(extra="forbid")
     course_code:str=Field(min_length=1,max_length=32)
     grade:str=Field(min_length=1,max_length=8)
-    credits:float=Field(gt=0,le=30)
+    credits:float=Field(gt=0,le=30,allow_inf_nan=False)
+    semester:int|None=Field(default=None,ge=1,le=8)
 class CalculateRequest(BaseModel):
     ruleset_id:str
     courses:list[Course]=Field(min_length=1,max_length=100)
@@ -29,7 +31,21 @@ def calculate(payload:CalculateRequest):
     if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
     if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified" or ruleset.get("calculation_api_ready") is not True:
         raise HTTPException(status_code=422,detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification")
-    try: gpa=calculate_gpa([c.model_dump() for c in payload.courses],ruleset)
+    catalogue_ids={"AU_R2021_UG":"r2021","AU_R2025_UG_AFFILIATED":"r2025_rev1_2026_27"}
+    catalogue_id=catalogue_ids.get(ruleset["id"])
+    if catalogue_id is None:
+        raise HTTPException(status_code=422,detail="No independently audited programme catalogue is registered for this regulation")
+    catalogue=load_catalogue(catalogue_id)
+    if catalogue.get("ruleset_id")!=ruleset["id"] or catalogue.get("enabled_for_calculation") is not True:
+        raise HTTPException(status_code=422,detail="Programme catalogue is not approved for this regulation")
+    verified_courses=[]
+    for course in payload.courses:
+        record=course.model_dump()
+        result=verify_course(record,catalogue,ruleset)
+        if not result.valid or result.warnings:
+            raise HTTPException(status_code=422,detail={"course_code":record["course_code"],"errors":list(result.errors),"warnings":list(result.warnings)})
+        verified_courses.append(record)
+    try: gpa=calculate_gpa(verified_courses,ruleset)
     except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
     return {"ruleset_id":ruleset["id"],"gpa":str(gpa),"verified":False,"warning":"Calculation is only available for an explicitly enabled, audited ruleset. Verify course credits and exclusions against the official catalogue."}
 @app.post("/api/v1/extract")
