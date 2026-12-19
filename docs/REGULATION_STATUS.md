@@ -102,3 +102,10 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - Semesters V–VIII contain several title-only courses and elective slots without published course codes in the summary tables. They remain explicitly non-matchable by exact course code and cannot be used to infer a transcript course code.
 - This verifies the transcribed summary rows and credit values; stream-level Programme Elective options and individual student elective registrations remain separate verification work. Both R2025 catalogues remain disabled.
 
+### R2017 AI & DS fixed-course table audit
+
+- Compared the fixed coded courses and credit values in Semesters I–VIII against the official R2017 AI & DS curriculum tables (printed pages 3–7).
+- Added exact code-to-credit regression assertions for every fixed coded semester entry, including the 1-credit HS8381 and 10-credit AD8811 project.
+- Professional Elective I–V option codes are separately pinned by the earlier PE-group audit. The semester IV/V/VI/VII/VIII elective slots remain code-less until a student's actual elective registration is available.
+- This verifies the fixed semester-summary rows and listed PE option codes, not local college elective offerings, all open-elective alternatives, or the special skill-course replacement route. The R2017 catalogue remains disabled.
+
