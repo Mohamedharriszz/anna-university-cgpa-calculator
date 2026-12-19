@@ -36,6 +36,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 - `GET /health`
 - `GET /api/v1/regulations`
 - `GET /api/v1/catalogues` — reports source-verification and calculation-approval states separately
+- `GET /api/v1/catalogues/{catalogue_id}/coverage` — reports coded/code-less rows, semester coverage, elective option counts and provenance gaps; review-only, never calculation approval
 - `GET /api/v1/academic-cases` — supported regular attempts and special cases blocked for manual policy review
 - `POST /api/v1/resolve-regulation` — maps a supported admission cohort and institution type to a candidate regulation; never enables calculations
 - `POST /api/v1/extract` — one PDF/image
