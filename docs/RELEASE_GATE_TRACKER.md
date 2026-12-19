@@ -2,7 +2,7 @@
 
 **Snapshot:** 2026-12-20  
 **Release posture:** BLOCKED — engineering CI is green, but external operational, academic, privacy, OCR and physical-device evidence is not yet available.  
-**Current release candidate:** `feature/stage-6-mobile-first-ui` at `dc5e245c50b9680c2571395c6f1cb56946afa6f5`.  
+**Current verified candidate:** `feature/stage-6-mobile-first-ui` at `b0e5be6779656dbaefc65e96b6b910473a5ca38a`.  
 **Hard safety rule:** Keep all official calculation rulesets/catalogues disabled. Do not process real student records in production, provision paid infrastructure, publish a service, or merge the draft PR without the required approvals.
 
 This tracker is deliberately evidence-driven. A gate changes to PASS only when the named evidence is attached or referenced and independently checked. A template, synthetic test, source-code inspection or plan is not proof of external completion.
@@ -11,7 +11,7 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 
 | ID | Gate | Current state | Closure authority / evidence |
 |---|---|---|---|
-| G1 | Exact-commit CI | PASS | GitHub Actions run #301 on the release-candidate SHA |
+| G1 | Exact-commit CI | PASS | GitHub Actions run #305 on the exact verified candidate SHA |
 | G2 | Production gateway and abuse controls | BLOCKED — not provisioned | Hosting/operator evidence, config review and live 413/429/timeout tests |
 | G3 | Production resource isolation and OCR load | BLOCKED — not run | Approved environment, reproducible load report and resource telemetry |
 | G4 | Privacy, logging, retention and processor review | BLOCKED — source review only | Infrastructure configuration review and signed data-protection decision |
@@ -24,8 +24,8 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 
 ## G1 — exact-commit CI (PASS)
 
-- Commit: `dc5e245c50b9680c2571395c6f1cb56946afa6f5` (documentation-only release-gate tracking update; prior application code unchanged)
-- Workflow run: [#303](https://github.com/Mohamedharriszz/anna-university-cgpa-calculator/actions/runs/50545201125)
+- Commit: `b0e5be6779656dbaefc65e96b6b910473a5ca38a` (documentation-only release-gate evidence update; application code unchanged)
+- Workflow run: [#305](https://github.com/Mohamedharriszz/anna-university-cgpa-calculator/actions/runs/50545427532)
 - Result: successful.
 - Backend: 220 passed, one non-blocking Starlette/httpx deprecation warning.
 - Chromium: 7 passed.
@@ -142,5 +142,5 @@ Deployment is a separate, explicit decision after G1–G9 are evidenced. Approva
 
 | Date | Gate | Evidence reference | Reviewer | Decision |
 |---|---|---|---|---|
-| 2026-12-20 | G1 | CI run #303, commit `dc5e245c50b9680c2571395c6f1cb56946afa6f5` | Automated CI | PASS |
+| 2026-12-20 | G1 | CI run #305, commit `b0e5be6779656dbaefc65e96b6b910473a5ca38a` | Automated CI | PASS |
 | — | G2–G10 | Not yet supplied | — | BLOCKED |
