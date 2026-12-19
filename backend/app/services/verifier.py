@@ -18,6 +18,11 @@ def _same_credit(left, right):
 
 
 def _valid_semester(value):
+    # Reject booleans and fractional floats instead of silently coercing them.
+    if isinstance(value, bool) or isinstance(value, float):
+        return None
+    if isinstance(value, str) and not value.strip().isdigit():
+        return None
     try:
         semester = int(value)
         return semester if 1 <= semester <= 8 else None
@@ -37,7 +42,7 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
             None,
         )
         source_url = catalogue.get("source_url")
-        source_section = entry.get("source_section") if entry else None
+        source_section = (entry.get("source_section") or entry.get("source_clause")) if entry else None
         cat_ruleset = catalogue.get("ruleset_id")
     else:
         entry = catalogue.get(code)
@@ -66,6 +71,12 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
 
         supplied_semester = record.get("semester")
         catalogue_semester = entry.get("semester")
+        eligible = entry.get("eligible_semesters")
+        if catalogue_semester is None and not eligible:
+            errors.append("catalogue semester metadata is incomplete")
+        if supplied_semester is None:
+            if catalogue_semester is not None or eligible:
+                errors.append("semester is required to verify the course against the selected curriculum")
         if catalogue_semester is not None:
             expected = _valid_semester(catalogue_semester)
             if expected is None:
@@ -73,12 +84,11 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
             elif supplied_semester is not None and expected != supplied_semester:
                 errors.append("semester does not match the selected curriculum")
 
-        eligible = entry.get("eligible_semesters")
-        if eligible and supplied_semester is not None:
+        if eligible:
             allowed = [_valid_semester(value) for value in eligible]
             if None in allowed:
                 errors.append("catalogue contains an invalid eligible semester")
-            elif supplied_semester not in allowed:
+            elif supplied_semester is not None and supplied_semester not in allowed:
                 errors.append("course is not listed for the supplied semester")
 
         if catalogue.get("enabled_for_calculation") is False:
