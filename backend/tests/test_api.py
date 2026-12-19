@@ -572,7 +572,8 @@ def test_frontend_requires_explicit_admission_year_and_institution_selection():
 
 
 
-def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmation(monkeypatch):
+@pytest.mark.parametrize("endpoint", ["/api/v1/calculate", "/api/v1/calculate/cgpa"])
+def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmation(monkeypatch, endpoint):
     api = _enable_test_r2021(monkeypatch)
     catalogue = {
         "ruleset_id": "AU_R2021_UG",
@@ -585,7 +586,7 @@ def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmatio
         }],
     }
     monkeypatch.setattr(api, "load_catalogue", lambda catalogue_id: catalogue)
-    response = client.post("/api/v1/calculate", json={
+    response = client.post(endpoint, json={
         "ruleset_id": "AU_R2021_UG",
         "catalogue_id": "r2021",
         "courses": [{
