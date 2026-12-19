@@ -57,3 +57,13 @@ The registry entry `AU_R2020_UG_UNVERIFIED` is retained only as a cohort-mapping
 - This is a transcription milestone, not independent verification. The R2017 catalogue and calculation route remain disabled.
 
 The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf. The extracted options remain draft data pending independent review and local availability confirmation.
+
+## Catalogue integrity audit (2026-12-20)
+
+A structural audit reconciled semester credit totals by summing every curriculum row, including elective slots and non-credit entries, rather than only rows with course codes. Results:
+- R2017 AI & DS: 183 credits; semester totals 25, 25, 23, 23, 25, 22, 24, 16.
+- R2021 AI & DS: 163 credits; semester totals 22, 26, 26, 24, 22, 19, 14, 10. The official summary labels the final two totals as VII/VIII interchangeable internship placements.
+- R2025 initial AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
+- R2025 Revision 1 AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
+
+This is an arithmetic reconciliation of the current extracted JSON against its recorded official summary, not independent verification of each course row against the source PDF. Rows without course codes are explicit curriculum slots or title-only entries and cannot be used as exact transcript course-code matches. The R2017 elective option groups remain draft transcriptions; R2021 open-elective coverage and institution-specific offerings remain incomplete. The new catalogue integrity tests enforce semester totals, code uniqueness, source metadata shape, R2017 option counts and disabled calculation gates. All catalogues remain disabled.
