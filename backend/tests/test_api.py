@@ -122,11 +122,15 @@ def test_calculation_requires_explicit_api_readiness_gate(monkeypatch):
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
 
-def test_r2017_ai_ds_catalogue_is_explicitly_pending():
+def test_r2017_ai_ds_catalogue_is_extracted_draft_and_stays_disabled():
     response=client.get("/api/v1/catalogues")
-    entry=next(x for x in response.json() if x["catalogue_id"]=="AU_BTECH_AIDS_R2017_PENDING")
-    assert entry["enabled_for_calculation"] is False and entry["total_programme_credits"] is None
-    assert client.get("/api/v1/catalogue/ai-ds/r2017/MA3151").status_code==404
+    entry=next(x for x in response.json() if x["catalogue_id"]=="AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT")
+    assert entry["enabled_for_calculation"] is False and entry["total_programme_credits"]==183
+    lookup=client.get("/api/v1/catalogue/ai-ds/r2017/MA8151")
+    assert lookup.status_code==200
+    assert lookup.json()["credits"]=="4"
+    assert lookup.json()["verified"] is False
+    assert lookup.json()["usable_for_calculation"] is False
 
 def _enable_test_r2021(monkeypatch):
     import app.main as api
