@@ -10,6 +10,7 @@ from app.services.calculator import calculate_gpa, calculate_cgpa, CalculationEr
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
+from app.services.submission_audit import audit_submission
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
 from app.services.regulation_resolver import resolve_affiliated_cohort
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
@@ -236,6 +237,7 @@ async def extract(file:UploadFile=File(...)):
     try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
     except ValueError as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
     except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
+    result["submission_audit"] = audit_submission(result.get("course_candidates", []))
     return result
 @app.post("/api/v1/extract/batch")
 async def extract_batch(files:list[UploadFile]=File(...)):
@@ -253,7 +255,7 @@ async def extract_batch(files:list[UploadFile]=File(...)):
             results.append({"filename":upload.filename,"status":"extracted","result":result})
         except (ValueError,RuntimeError) as exc:
             results.append({"filename":upload.filename,"status":"error","error":str(exc)})
-    return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
+    return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"submission_audit":audit_submission(all_candidates),"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
 @app.get("/api/v1/catalogues")
 def catalogues(): return list_catalogues()
 @app.get("/api/v1/catalogue/ai-ds/r2017/{course_code}")
