@@ -254,3 +254,43 @@ def test_chromium_drag_drop_and_reduced_motion(browser_page):
     assert motion["scrollBehavior"] == "auto"
     assert motion["transitionDuration"] == "0s"
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+@pytest.mark.parametrize("width,height", [(360, 800), (390, 844), (768, 1024)])
+def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height):
+    """Exercise real Chromium mobile emulation, not only desktop viewport resizing."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        context = browser.new_context(
+            viewport={"width": width, "height": height},
+            device_scale_factor=2,
+            is_mobile=True,
+            has_touch=True,
+        )
+        page = context.new_page()
+        page.goto(app_url, wait_until="domcontentloaded")
+
+        assert page.locator(".mobile-nav").is_visible()
+        assert page.locator(".sidebar").is_hidden()
+        assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
+        assert page.locator("#status").get_attribute("role") == "status"
+        assert page.locator("#status").get_attribute("aria-live") == "polite"
+
+        dimensions = page.evaluate(
+            "() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})"
+        )
+        assert dimensions["document"] <= dimensions["viewport"], (
+            f"Mobile document overflow at {width}px: {dimensions}"
+        )
+
+        nav = page.locator(".mobile-nav")
+        assert nav.get_by_role("link", name="Upload results").is_visible()
+        nav.get_by_role("link", name="Upload results").click()
+        assert page.url.endswith("#uploadPanel")
+
+        page.locator("#admissionYear").focus()
+        assert page.evaluate("document.activeElement.id") == "admissionYear"
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.id") == "institutionType"
+
+        context.close()
+        browser.close()
