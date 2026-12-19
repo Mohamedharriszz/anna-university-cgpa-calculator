@@ -119,3 +119,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Single and batch OCR responses now include a submission_audit summary that detects duplicate normalized course codes, missing intermediate semester numbers, unresolved semester rows, missing course codes and empty extraction results.
 - The mobile review screen displays these warnings after upload. A clean audit is still marked review_required; it does not prove that all required courses or semesters are present and does not approve a calculation.
 - This is a conservative warning layer only. Full missing-course detection remains blocked until each student's actual curriculum/elective registration can be verified against a complete institution-specific catalogue.
+
+## Catalogue coverage API (2026-12-20)
+
+- Added `GET /api/v1/catalogues/{catalogue_id}/coverage` for all four AI & DS catalogue versions.
+- Reports coded/code-less course rows, unique fixed codes, per-semester row and credit totals, elective option-group counts, and missing source provenance.
+- Endpoint is review-only and always returns `review_required: true`; it never approves calculation or claims institution-specific transcript completeness.
+- Added service and API regression tests for all four catalogues and unknown catalogue IDs. CI verification is running for the latest changes.
