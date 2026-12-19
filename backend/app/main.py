@@ -27,7 +27,7 @@ def calculate(payload:CalculateRequest):
     registry=load_registry()
     ruleset=next((r for r in registry["rulesets"] if r["id"]==payload.ruleset_id),None)
     if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
-    if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified":
+    if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified" or ruleset.get("calculation_api_ready") is not True:
         raise HTTPException(status_code=422,detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification")
     try: gpa=calculate_gpa([c.model_dump() for c in payload.courses],ruleset)
     except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc

@@ -66,3 +66,13 @@ def test_course_verifier_rejects_ncc_and_wrong_semester():
     assert not ncc.valid and any("excluded from GPA" in e for e in ncc.errors)
     wrong=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":2},catalogue,rules)
     assert not wrong.valid and "semester does not match the selected curriculum" in wrong.errors
+
+def test_r2017_exclusion_and_zero_point_grade_policy():
+    rules={"id":"R2017_TEST","enabled":True,"grade_points":{"O":"10","RA":"0","SA":"0","W":"0"},"calculation_policy":{"excluded_grades":["RA","SA"]}}
+    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"RA","credits":2},{"grade":"SA","credits":2},{"grade":"W","credits":2}],rules)==Decimal("6.67")
+def test_r2021_excludes_u_and_sa_but_keeps_wd_zero_point():
+    rules={"id":"R2021_TEST","enabled":True,"grade_points":{"O":"10","U":"0","SA":"0","WD":"0"},"calculation_policy":{"excluded_grades":["U","SA"]}}
+    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"U","credits":2},{"grade":"SA","credits":2},{"grade":"WD","credits":2}],rules)==Decimal("6.67")
+def test_r2025_zero_point_grades_remain_in_registered_course_average():
+    rules={"id":"R2025_TEST","enabled":True,"grade_points":{"S":"10","U":"0","SA":"0","WC":"0"},"calculation_policy":{"excluded_grades":[]}}
+    assert calculate_gpa([{"grade":"S","credits":4},{"grade":"U","credits":2},{"grade":"SA","credits":2},{"grade":"WC","credits":2}],rules)==Decimal("4.00")

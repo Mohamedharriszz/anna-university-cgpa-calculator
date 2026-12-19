@@ -35,17 +35,27 @@
       "calculation_policy": {
         "excluded_grades": [
           "RA",
-          "W"
+          "SA"
         ],
         "rounding": "two_decimal_places",
         "formula": "weighted_average_grade_points_by_credits",
         "special_cases": [
           "skill_based_courses_may_replace_PE_OE_courses; dropped_course_grade_point_must_be_computed_per_clause_4.11",
           "readmitted_students_may_be_governed_by_regulations_in_force_at_rejoining_per_clause_18.3",
-          "value_added_courses_are_over_and_above_programme_credit_requirement"
+          "value_added_courses_are_over_and_above_programme_credit_requirement",
+          "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry."
+        ],
+        "zero_point_grades": [
+          "W"
+        ],
+        "excluded_course_kinds": [
+          "value_added",
+          "additional_course_not_required",
+          "NCC"
         ]
       },
-      "credit_catalogue": "not_verified"
+      "credit_catalogue": "not_verified",
+      "calculation_api_ready": false
     },
     {
       "id": "AU_R2021_UG",
@@ -88,7 +98,8 @@
       },
       "calculation_policy": {
         "excluded_grades": [
-          "U"
+          "U",
+          "SA"
         ],
         "rounding": "two_decimal_places",
         "formula": "weighted_average_grade_points_by_credits",
@@ -97,10 +108,20 @@
           "additional_courses_excluded_except_six_Honours_or_Minor_courses_clause_4.10_and_15.5",
           "NCC_credit_courses_excluded_from_CGPA_where_curriculum_note_applies",
           "skill_based_courses_may_replace_PE_OE_courses_with_special_grade_point_calculation_clause_4.12",
-          "relative_grading_applies_when_passed_cohort_exceeds_30; absolute_grading_applies_when_30_or_fewer_and_for_lab_project"
+          "relative_grading_applies_when_passed_cohort_exceeds_30; absolute_grading_applies_when_30_or_fewer_and_for_lab_project",
+          "U grades are explicitly excluded from GPA/CGPA under Clause 15.5; SA appears only in the result sheet and not the grade sheet; WD is a zero-point grade in the grade table."
+        ],
+        "zero_point_grades": [
+          "WD"
+        ],
+        "excluded_course_kinds": [
+          "value_added",
+          "additional_course_not_required",
+          "NCC"
         ]
       },
-      "credit_catalogue": "not_verified"
+      "credit_catalogue": "not_verified",
+      "calculation_api_ready": false
     },
     {
       "id": "AU_R2025_UG_AFFILIATED",
@@ -151,10 +172,21 @@
           "Honours_additional_courses_included_after_successful_completion_clause_21.5",
           "Minor_additional_courses_included_after_successful_completion_clause_21.6",
           "Value_Added_Course_credits_not_considered_for_CGPA_clause_17.19_xi",
-          "NPTEL_SWAYAM_grade_ranges_differ_from_regular_grade_table_14_use_table_15"
+          "NPTEL_SWAYAM_grade_ranges_differ_from_regular_grade_table_14_use_table_15",
+          "Clauses 21.2 and 21.4 calculate using registered courses and exclude non-mandatory additional courses; U, SA and WC have zero grade points and are not listed as explicit GPA exclusions in Clause 21."
+        ],
+        "zero_point_grades": [
+          "U",
+          "SA",
+          "WC"
+        ],
+        "excluded_course_kinds": [
+          "value_added",
+          "additional_course_not_required"
         ]
       },
-      "credit_catalogue": "not_verified"
+      "credit_catalogue": "not_verified",
+      "calculation_api_ready": false
     },
     {
       "id": "AU_R2020_UG_UNVERIFIED",
@@ -229,7 +261,8 @@
           "withdrawal_and_reappearance_grade_symbols_differ_by_applicable_table"
         ]
       },
-      "credit_catalogue": "not_verified"
+      "credit_catalogue": "not_verified",
+      "calculation_api_ready": false
     }
   ]
 }

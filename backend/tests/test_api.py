@@ -100,3 +100,14 @@ def test_r2025_catalogue_semester_totals_reconcile():
         for sem,total in data["official_semester_credit_totals"].items():
             calculated=sum((Decimal(c["credits"]) for c in data["courses"] if str(c.get("semester"))==sem),Decimal("0"))
             assert calculated==Decimal(str(total)), (filename,sem,calculated,total)
+
+def test_regulation_grade_exclusion_policies_are_distinct():
+    registry=client.get("/api/v1/regulations").json()
+    rules={x["id"]:x for x in registry["rulesets"]}
+    assert rules["AU_R2017_UG"]["calculation_policy"]["excluded_grades"]==["RA","SA"]
+    assert rules["AU_R2017_UG"]["calculation_policy"]["zero_point_grades"]==["W"]
+    assert rules["AU_R2021_UG"]["calculation_policy"]["excluded_grades"]==["U","SA"]
+    assert rules["AU_R2021_UG"]["calculation_policy"]["zero_point_grades"]==["WD"]
+    assert rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["excluded_grades"]==[]
+    assert set(rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["zero_point_grades"])=={"U","SA","WC"}
+    assert all(x.get("calculation_api_ready") is False for x in rules.values())

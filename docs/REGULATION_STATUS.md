@@ -23,3 +23,9 @@ All catalogues and regulation rulesets remain disabled for official calculation.
 The R2019 B.E./B.Tech. regulation PDF explicitly scopes itself to Anna University University Departments (not non-autonomous affiliated colleges). Its grade tables differ by applicable grading route/cohort: one table contains O/A+/A/B+/B/RA/SA/W, while another contains O/A+/A/B+/B/C/U/SA/WD. Clauses 13.1/13.1a distinguish curricular and additional courses; Clause 13.2 excludes value-added credits; Clause 4.13 defines skill-based courses and replacement of PE/OE slots with special grade-point computations. R2019 remains disabled until the grade-table route and cohort amendments are fully resolved.
 
 A student's admission year must never be used to invent an R2020 ruleset. For 2020-21 cohorts, institution type and applicable official transition record are required: non-autonomous affiliated-college and University Department pathways differ.
+
+## GPA grade-symbol exclusions (verified clause interpretation)
+- R2017: RA is explicitly excluded from GPA/CGPA; SA is result-sheet-only and not a grade-sheet GPA entry; W carries zero grade points and is not listed as an explicit exclusion.
+- R2021: U is explicitly excluded under Clause 15.5; SA is result-sheet-only and not a grade-sheet GPA entry; WD carries zero grade points and is not listed as an explicit exclusion.
+- R2025: Clauses 21.2 and 21.4 use registered courses and do not list U, SA or WC as excluded; those symbols carry zero grade points. Additional non-mandatory courses are excluded, with Hons./Minor completion exceptions under Clauses 21.5–21.6.
+These policies remain research-only and all calculation APIs stay disabled until the complete course-verification and special-case engine is approved.
