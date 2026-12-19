@@ -325,3 +325,42 @@ def test_r2017_professional_and_open_elective_lookup():
     assert oe.status_code==200 and oe.json()["elective_slot"]=="OE-I"
     assert pe.json()["usable_for_calculation"] is False
     assert oe.json()["usable_for_calculation"] is False
+
+def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_credits(monkeypatch):
+    api=_enable_test_r2021(monkeypatch)
+    catalogue={
+        "ruleset_id":"AU_R2021_UG",
+        "enabled_for_calculation":True,
+        "source_url":"https://example.edu/verified-curriculum.pdf",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True},
+            {"course_code":"CS102","credits":"2","semester":2,"source_section":"Semester II","eligible_for_gpa":True},
+        ],
+    }
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    response=client.post("/api/v1/calculate",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2},
+        ],
+    })
+    assert response.status_code==200
+    # (10*4 + 8*2) / (4+2) = 9.33; not an unweighted semester mean.
+    assert response.json()["gpa"]=="9.33"
+
+
+def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"U","credits":4,"semester":1},
+            {"course_code":" cs101 ","grade":"O","credits":4,"semester":1},
+        ],
+    })
+    assert response.status_code==422
+    assert "duplicate course record" in str(response.json()["detail"])
