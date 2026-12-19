@@ -64,6 +64,7 @@ def test_r2025_revision_one_curriculum_course_lookup():
     assert r.json()["verified"] is False
 def test_r2021_full_catalogue_has_all_semesters_and_summary_totals():
     import json
+    from decimal import Decimal
     from pathlib import Path
     path=Path(__file__).resolve().parents[1]/"app"/"data"/"ai_ds_r2021_extracted.json"
     data=json.loads(path.read_text())
@@ -79,3 +80,23 @@ def test_r2019_university_department_scope_stays_disabled():
     assert rules["enabled"] is False
     assert "University Departments only" in rules["scope"]
     assert rules["grade_points"]["C"]=="5"
+
+def test_r2021_catalogue_semester_credit_totals_reconcile():
+    import json
+    from decimal import Decimal
+    from pathlib import Path
+    data=json.loads((Path(__file__).resolve().parents[1]/"app"/"data"/"ai_ds_r2021_extracted.json").read_text())
+    for sem in range(1,7):
+        total=sum((Decimal(c["credits"]) for c in data["courses"] if c.get("semester")==sem),Decimal("0"))
+        assert total==Decimal(str(data["official_semester_credit_totals"][str(sem)])), (sem,total)
+    assert all(c["credits"]=="0" for c in data["courses"] if c["kind"]=="ncc_excluded")
+def test_r2025_catalogue_semester_totals_reconcile():
+    import json
+    from decimal import Decimal
+    from pathlib import Path
+    base=Path(__file__).resolve().parents[1]/"app"/"data"
+    for filename in ("ai_ds_r2025_2025_26.json","ai_ds_r2025_rev1_2026_27.json"):
+        data=json.loads((base/filename).read_text())
+        for sem,total in data["official_semester_credit_totals"].items():
+            calculated=sum((Decimal(c["credits"]) for c in data["courses"] if str(c.get("semester"))==sem),Decimal("0"))
+            assert calculated==Decimal(str(total)), (filename,sem,calculated,total)

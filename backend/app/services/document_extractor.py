@@ -26,9 +26,14 @@ def _annotate_candidates(parsed:dict,tokens:list):
         grade_conf=confidence_for_token(tokens,grade) if grade else 0.0
         code_decision=calibrate_confidence(code_conf,field_type="course_code")
         grade_decision=calibrate_confidence(grade_conf,field_type="grade")
+        semester=candidate.get("semester_candidate")
+        roman={1:"I",2:"II",3:"III",4:"IV",5:"V",6:"VI",7:"VII",8:"VIII"}
+        semester_token=roman.get(semester,str(semester)) if semester is not None else ""
+        semester_conf=confidence_for_token(tokens,semester_token) if semester_token else 0.0
+        semester_decision=calibrate_confidence(semester_conf,field_type="semester")
         candidate["ocr_calibration"]={
-            "course_code":{"confidence":code_conf,"decision":code_decision.decision,"reasons":list(code_decision.reasons)},
-            "grade":{"confidence":grade_conf,"decision":grade_decision.decision,"reasons":list(grade_decision.reasons)}
+            "course_code":{"confidence":code_conf,"decision":code_decision.decision,"threshold":code_decision.threshold,"method":code_decision.method,"reasons":list(code_decision.reasons)},
+            "grade":{"confidence":grade_conf,"decision":grade_decision.decision,"threshold":grade_decision.threshold,"method":grade_decision.method,"reasons":list(grade_decision.reasons)},"semester":{"confidence":semester_conf,"decision":semester_decision.decision,"threshold":semester_decision.threshold,"method":semester_decision.method,"reasons":list(semester_decision.reasons)}
         }
         candidate["requires_manual_review"]=True
     return parsed

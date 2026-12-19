@@ -52,3 +52,17 @@ def test_result_parser_roman_semester_detection_longest_first():
     parsed=parse_result_text("SEMESTER IV\nCS3591 Computer Networks A 4\nSEMESTER VII\nAD8701 Deep Learning O 3")
     assert parsed["course_candidates"][0]["semester_candidate"]==4
     assert parsed["course_candidates"][1]["semester_candidate"]==7
+
+def test_field_specific_heuristic_thresholds():
+    assert calibrate_confidence(.94,field_type="course_code").decision=="candidate_for_review"
+    assert calibrate_confidence(.94,field_type="grade").decision=="manual_review"
+    assert calibrate_confidence(.97,field_type="grade").decision=="candidate_for_review"
+    assert calibrate_confidence(.97,field_type="credit").decision=="manual_review"
+    assert calibrate_confidence(.97,field_type="grade").method=="heuristic_threshold_not_empirically_calibrated"
+def test_course_verifier_rejects_ncc_and_wrong_semester():
+    rules={**FIXTURE,"enabled":True}
+    catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","enabled_for_calculation":True,"courses":[{"course_code":"NCC01","credits":"0","source_section":"Semester II","semester":2,"eligible_for_gpa":False},{"course_code":"CS101","credits":"4","source_section":"Semester I","semester":1,"eligible_for_gpa":True}]}
+    ncc=verify_course({"course_code":"NCC01","grade":"O","credits":0,"semester":2},catalogue,rules)
+    assert not ncc.valid and any("excluded from GPA" in e for e in ncc.errors)
+    wrong=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":2},catalogue,rules)
+    assert not wrong.valid and "semester does not match the selected curriculum" in wrong.errors

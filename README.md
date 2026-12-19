@@ -7,7 +7,7 @@ A mobile-friendly, regulation-aware result extraction and CGPA project for Anna 
 - PDF embedded-text extraction and scanned-PDF rasterisation/OCR using PyMuPDF.
 - Optional PaddleOCR 3.x/2.x adapter with Tesseract fallback.
 - OCR token geometry, reading-line reconstruction and per-field confidence calibration.
-- Editable browser review table for course code, grade and semester.
+- Editable browser review table for course code, grade and semester, with a client-side JSON review export. No student result data is persisted on the server.
 - Versioned AI & DS course catalogues: R2021 full eight-semester extraction, R2025 initial curriculum, and R2025 Revision 1 effective AY 2026-27.
 - Separate R2019 University Department ruleset entry; it is not used for affiliated non-autonomous colleges.
 - Deterministic Decimal GPA/CGPA engine, calibration and course-verification services.

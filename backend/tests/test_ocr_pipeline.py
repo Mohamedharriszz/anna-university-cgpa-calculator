@@ -45,3 +45,11 @@ def test_image_pixel_limit(monkeypatch):
     b=BytesIO(); Image.new("RGB",(20,20),"white").save(b,format="PNG")
     with pytest.raises(ValueError,match="30-megapixel"):
         ocr.validate_image(b.getvalue())
+
+def test_field_calibration_exposes_heuristic_threshold_not_probability():
+    from app.services.calibration import calibrate_confidence
+    grade=calibrate_confidence(.94,field_type="grade")
+    code=calibrate_confidence(.94,field_type="course_code")
+    assert grade.decision=="manual_review" and code.decision=="candidate_for_review"
+    assert grade.threshold==.95 and code.threshold==.93
+    assert grade.method=="heuristic_threshold_not_empirically_calibrated"
