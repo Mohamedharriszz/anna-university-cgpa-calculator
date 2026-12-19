@@ -11,6 +11,7 @@ from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
+from app.services.regulation_resolver import resolve_affiliated_cohort
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 
 
@@ -40,6 +41,12 @@ class Course(BaseModel):
     credits:float=Field(gt=0,le=30,allow_inf_nan=False)
     semester:int|None=Field(default=None,ge=1,le=8)
     academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]="regular"
+class ResolveRegulationRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    admission_academic_year:str=Field(min_length=7,max_length=7,pattern=r"^20[0-9]{2}-[0-9]{2}$")
+    institution_type:Literal["non_autonomous_affiliated","autonomous_affiliated","university_department"]
+    programme:Literal["AI_DS"]="AI_DS"
+
 class CalculateRequest(BaseModel):
     ruleset_id:str
     catalogue_id:str|None=Field(default=None,min_length=1,max_length=100)
@@ -48,6 +55,23 @@ class CalculateRequest(BaseModel):
 def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.6.0"}
 @app.get("/api/v1/regulations")
 def regulations(): return load_registry()
+@app.post("/api/v1/resolve-regulation")
+def resolve_regulation(payload: ResolveRegulationRequest):
+    result = resolve_affiliated_cohort(
+        payload.admission_academic_year,
+        payload.institution_type,
+        payload.programme,
+    )
+    return {
+        "supported": result.supported,
+        "ruleset_id": result.ruleset_id,
+        "curriculum_id": result.curriculum_id,
+        "status": result.status,
+        "reason": result.reason,
+        "calculation_enabled": False,
+    }
+
+
 @app.get("/api/v1/academic-cases")
 def academic_cases():
     return {
