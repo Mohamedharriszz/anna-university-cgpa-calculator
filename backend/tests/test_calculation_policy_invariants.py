@@ -151,3 +151,40 @@ def test_cgpa_uses_all_attempted_semester_course_credits_not_mean_of_semester_gp
 
     # Credit-weighted result is 8.20, not the unweighted semester mean of 9.00.
     assert calculate_cgpa(semesters, ruleset) == Decimal("8.20")
+
+
+
+def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
+    rulesets = _rulesets()
+    expected = {
+        "AU_R2017_UG": {
+            "grade_points": {
+                "O": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6", "RA": "0", "SA": "0", "W": "0",
+            },
+            "excluded": {"RA", "SA"},
+            "zero_point": {"W"},
+        },
+        "AU_R2021_UG": {
+            "grade_points": {
+                "O": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6", "C": "5", "U": "0", "SA": "0", "WD": "0",
+            },
+            "excluded": {"U", "SA"},
+            "zero_point": {"WD"},
+        },
+        "AU_R2025_UG_AFFILIATED": {
+            "grade_points": {
+                "S": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6.5", "C+": "6", "C": "5",
+                "U": "0", "SA": "0", "WC": "0",
+            },
+            "excluded": set(),
+            "zero_point": {"U", "SA", "WC"},
+        },
+    }
+    for ruleset_id, policy in expected.items():
+        ruleset = rulesets[ruleset_id]
+        assert ruleset["grade_points"] == policy["grade_points"]
+        assert set(ruleset["calculation_policy"]["excluded_grades"]) == policy["excluded"]
+        assert set(ruleset["calculation_policy"]["zero_point_grades"]) == policy["zero_point"]
