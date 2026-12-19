@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 from app.core.config import load_registry
-from app.services.calculator import calculate_gpa, CalculationError
+from app.services.calculator import calculate_gpa, calculate_cgpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
@@ -98,29 +98,53 @@ def academic_cases():
     }
 
 
-@app.post("/api/v1/calculate")
-def calculate(payload:CalculateRequest):
-    registry=load_registry()
-    ruleset=next((r for r in registry["rulesets"] if r["id"]==payload.ruleset_id),None)
-    if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
-    if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified" or ruleset.get("calculation_api_ready") is not True:
-        raise HTTPException(status_code=422,detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification")
-    catalogue_ids={"AU_R2017_UG":{"r2017"},"AU_R2021_UG":{"r2021"},"AU_R2025_UG_AFFILIATED":{"r2025_2025_26","r2025_rev1_2026_27"}}
-    allowed_catalogues=catalogue_ids.get(ruleset["id"],set())
-    catalogue_id=payload.catalogue_id
-    if catalogue_id not in allowed_catalogues:
-        raise HTTPException(status_code=422,detail="Select a supported programme catalogue version for the chosen regulation")
-    catalogue=load_catalogue(catalogue_id)
-    if catalogue.get("ruleset_id")!=ruleset["id"] or catalogue.get("enabled_for_calculation") is not True:
-        raise HTTPException(status_code=422,detail="Programme catalogue is not approved for this regulation")
-    verified_courses=[]
-    seen_course_codes=set()
+def _verify_calculation_payload(payload: CalculateRequest):
+    registry = load_registry()
+    ruleset = next((item for item in registry["rulesets"] if item["id"] == payload.ruleset_id), None)
+    if ruleset is None:
+        raise HTTPException(status_code=404, detail="Unknown regulation")
+    if (
+        not ruleset.get("enabled")
+        or ruleset.get("status") != "approved_for_calculation"
+        or ruleset.get("credit_catalogue") != "verified"
+        or ruleset.get("calculation_api_ready") is not True
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification",
+        )
+
+    catalogue_ids = {
+        "AU_R2017_UG": {"r2017"},
+        "AU_R2021_UG": {"r2021"},
+        "AU_R2025_UG_AFFILIATED": {"r2025_2025_26", "r2025_rev1_2026_27"},
+    }
+    catalogue_id = payload.catalogue_id
+    if catalogue_id not in catalogue_ids.get(ruleset["id"], set()):
+        raise HTTPException(
+            status_code=422,
+            detail="Select a supported programme catalogue version for the chosen regulation",
+        )
+    catalogue = load_catalogue(catalogue_id)
+    if catalogue.get("ruleset_id") != ruleset["id"] or catalogue.get("enabled_for_calculation") is not True:
+        raise HTTPException(status_code=422, detail="Programme catalogue is not approved for this regulation")
+
+    verified_courses = []
+    seen_course_codes = set()
     for course in payload.courses:
-        record=course.model_dump()
-        case_result=validate_academic_case(record.get("academic_case"))
+        record = course.model_dump()
+        case_result = validate_academic_case(record.get("academic_case"))
         if not case_result.accepted:
-            raise HTTPException(status_code=422,detail={"course_code":record["course_code"],"academic_case":case_result.code,"errors":[case_result.message],"manual_review_required":True})
-        normalized_code=record["course_code"].strip().upper()
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "course_code": record["course_code"],
+                    "academic_case": case_result.code,
+                    "errors": [case_result.message],
+                    "manual_review_required": True,
+                },
+            )
+        normalized_code = record["course_code"].strip().upper()
         if normalized_code in seen_course_codes:
             raise HTTPException(
                 status_code=422,
@@ -131,13 +155,73 @@ def calculate(payload:CalculateRequest):
                 },
             )
         seen_course_codes.add(normalized_code)
-        result=verify_course(record,catalogue,ruleset)
+        result = verify_course(record, catalogue, ruleset)
         if not result.valid or result.warnings:
-            raise HTTPException(status_code=422,detail={"course_code":record["course_code"],"errors":list(result.errors),"warnings":list(result.warnings)})
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "course_code": record["course_code"],
+                    "errors": list(result.errors),
+                    "warnings": list(result.warnings),
+                },
+            )
         verified_courses.append(record)
-    try: gpa=calculate_gpa(verified_courses,ruleset)
-    except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
-    return {"ruleset_id":ruleset["id"],"catalogue_id":catalogue["catalogue_id"],"gpa":str(gpa),"verified":True,"verification":{"regulation":"approved","catalogue":"approved","submitted_courses":"matched"}}
+    return ruleset, catalogue, verified_courses
+
+
+@app.post("/api/v1/calculate")
+def calculate(payload: CalculateRequest):
+    ruleset, catalogue, verified_courses = _verify_calculation_payload(payload)
+    semesters = {course["semester"] for course in verified_courses}
+    if len(semesters) != 1:
+        raise HTTPException(
+            status_code=422,
+            detail="Multiple semesters detected. Use /api/v1/calculate/cgpa for cumulative calculation.",
+        )
+    try:
+        gpa = calculate_gpa(verified_courses, ruleset)
+    except CalculationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "ruleset_id": ruleset["id"],
+        "catalogue_id": catalogue["catalogue_id"],
+        "semester": next(iter(semesters)),
+        "gpa": str(gpa),
+        "verified": True,
+        "verification": {
+            "regulation": "approved",
+            "catalogue": "approved",
+            "submitted_courses": "matched",
+        },
+    }
+
+
+@app.post("/api/v1/calculate/cgpa")
+def calculate_cumulative(payload: CalculateRequest):
+    ruleset, catalogue, verified_courses = _verify_calculation_payload(payload)
+    semester_groups = {}
+    for course in verified_courses:
+        semester_groups.setdefault(course["semester"], []).append(course)
+    try:
+        cgpa = calculate_cgpa(semester_groups.values(), ruleset)
+    except CalculationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "ruleset_id": ruleset["id"],
+        "catalogue_id": catalogue["catalogue_id"],
+        "cgpa": str(cgpa),
+        "semester_count": len(semester_groups),
+        "semesters": sorted(semester_groups),
+        "course_count": len(verified_courses),
+        "verified": True,
+        "verification": {
+            "regulation": "approved",
+            "catalogue": "approved",
+            "submitted_courses": "matched",
+        },
+    }
+
+
 @app.post("/api/v1/extract")
 async def extract(file:UploadFile=File(...)):
     try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
