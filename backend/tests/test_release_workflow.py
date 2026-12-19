@@ -265,7 +265,7 @@ def test_ocr_preprocessing_expands_low_contrast_scan_without_binarizing():
     draw.text((20, 75), "MA3151 A+", fill=(185, 185, 185))
     processed = preprocess_image(image)
     assert processed.mode == "L"
-    assert processed.size == (1600, 900)
+    assert processed.size == (2844, 1600)
     low, high = processed.getextrema()
     assert high - low > 150
     # Preserve grayscale information instead of hard-thresholding to black/white.
