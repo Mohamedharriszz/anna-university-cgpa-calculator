@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
+import math
 from PIL import Image
 @dataclass(frozen=True)
 class OCRToken:
@@ -21,7 +22,11 @@ def validate_image(data:bytes,max_bytes:int=12*1024*1024)->Image.Image:
 def preprocess_image(image:Image.Image)->Image.Image:
     image=image.convert("L")
     if max(image.size)<1600:
-        scale=1600/max(image.size); image=image.resize((int(image.width*scale),int(image.height*scale)))
+        requested_scale=1600/min(image.size)
+        pixel_budget_scale=math.sqrt(MAX_IMAGE_PIXELS/(image.width*image.height))
+        scale=min(requested_scale,pixel_budget_scale)
+        if scale>1:
+            image=image.resize((max(1,int(image.width*scale)),max(1,int(image.height*scale))))
     return image
 class PaddleOCRAdapter:
     def __init__(self):
