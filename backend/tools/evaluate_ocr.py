@@ -1,0 +1,105 @@
+"""Evaluate OCR extraction against a manually labelled JSONL dataset.
+
+Each line:
+{"expected":{"course_code":"MA3151","grade":"A+","semester":1},
+ "predicted":{"course_code":"MA3151","grade":"A+","semester":1}}
+
+No sample student data is bundled. Use consented, de-identified local samples.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+
+FIELDS = ("course_code", "grade", "semester")
+
+
+def _normalise(field: str, value):
+    if value is None:
+        return None
+    if field == "semester":
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return str(value).strip().upper()
+    return str(value).strip().upper()
+
+
+def levenshtein(left: str, right: str) -> int:
+    previous = list(range(len(right) + 1))
+    for i, a in enumerate(left, start=1):
+        current = [i]
+        for j, b in enumerate(right, start=1):
+            current.append(min(
+                current[-1] + 1,
+                previous[j] + 1,
+                previous[j - 1] + (a != b),
+            ))
+        previous = current
+    return previous[-1]
+
+
+def evaluate_records(records: list[dict]) -> dict:
+    metrics = {}
+    for field in FIELDS:
+        labelled = [
+            row for row in records
+            if row.get("expected", {}).get(field) is not None
+        ]
+        correct = 0
+        missing = 0
+        edit_distance = 0
+        reference_characters = 0
+        for row in labelled:
+            expected = _normalise(field, row["expected"].get(field))
+            predicted = _normalise(field, row.get("predicted", {}).get(field))
+            if predicted is None or predicted == "":
+                missing += 1
+            if predicted == expected:
+                correct += 1
+            if field == "course_code":
+                reference = str(expected)
+                hypothesis = "" if predicted is None else str(predicted)
+                edit_distance += levenshtein(reference, hypothesis)
+                reference_characters += len(reference)
+        metrics[field] = {
+            "labelled_count": len(labelled),
+            "exact_matches": correct,
+            "missing_predictions": missing,
+            "exact_accuracy": (correct / len(labelled)) if labelled else None,
+        }
+        if field == "course_code":
+            metrics[field]["character_error_rate"] = (
+                edit_distance / reference_characters if reference_characters else None
+            )
+    metrics["document_count"] = len(records)
+    return metrics
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    rows = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON on line {line_number}: {exc}") from exc
+        if not isinstance(row, dict) or not isinstance(row.get("expected"), dict):
+            raise ValueError(f"Line {line_number} must contain an expected object")
+        rows.append(row)
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dataset", type=Path, help="Path to labelled OCR JSONL file")
+    args = parser.parse_args()
+    records = load_jsonl(args.dataset)
+    print(json.dumps(evaluate_records(records), indent=2))
+
+
+if __name__ == "__main__":
+    main()
