@@ -190,14 +190,28 @@
     },
     {
       "id": "AU_R2020_UG_UNVERIFIED",
-      "name": "Unverified 2020 candidate",
-      "status": "unverified_candidate",
+      "name": "Academic-year 2020-2021 cohort mapping (R2017)",
+      "status": "verified_applicability_mapping",
       "enabled": false,
-      "source": null,
+      "source": {
+        "url": "https://cac.annauniv.edu/AC%20Minutes/30th%20AC%20Minutes.pdf",
+        "clauses": [
+          "VC 30.21",
+          "R2017 applicability clause 1"
+        ],
+        "pages": [
+          42,
+          1
+        ]
+      },
       "grade_points": {},
       "calculation_policy": null,
       "credit_catalogue": "not_verified",
-      "calculation_api_ready": false
+      "calculation_api_ready": false,
+      "scope": "This is not a separate R2020 regulation. For full-time B.E./B.Tech. students in non-autonomous affiliated colleges admitted in AY 2020-2021, use AU_R2017_UG unless an individual institutional transition/order says otherwise. Autonomous colleges are outside this mapping.",
+      "mapped_ruleset_id": "AU_R2017_UG",
+      "admission_cohort": "2020-2021",
+      "mapping_basis": "R2017 is applicable from AY 2017-2018 onwards; R2021 starts from AY 2021-2022 onwards. Anna University 30th Academic Council minutes VC 30.21 explicitly refer to 2020-2021 non-autonomous affiliated-college students under R-2017."
     },
     {
       "id": "AU_R2019_UD",
