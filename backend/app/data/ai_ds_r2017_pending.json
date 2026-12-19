@@ -1,0 +1,16 @@
+{
+  "catalogue_id": "AU_BTECH_AIDS_R2017_PENDING",
+  "programme": "B.Tech. Artificial Intelligence and Data Science",
+  "institution_scope": "Anna University affiliated non-autonomous institutions",
+  "ruleset_id": "AU_R2017_UG",
+  "curriculum_revision": "R2017 programme syllabus located; course extraction not yet completed",
+  "source_url": "https://cac.annauniv.edu/aidetails/afug_2017/CSIE/08.B.Tech.AIDS.pdf",
+  "source_status": "official syllabus reference located; complete course tables and credit totals not extracted or reconciled",
+  "enabled_for_calculation": false,
+  "total_programme_credits": null,
+  "courses": [],
+  "notes": [
+    "Do not infer credits from the R2021 or R2025 AI & DS curricula.",
+    "R2017 CGPA calculations remain unavailable for AI & DS until all eight semester course tables, elective catalogues and credit totals are extracted and independently checked."
+  ]
+}

@@ -120,3 +120,9 @@ def test_calculation_requires_explicit_api_readiness_gate(monkeypatch):
     monkeypatch.setattr(api,"load_registry",lambda:registry)
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
+
+def test_r2017_ai_ds_catalogue_is_explicitly_pending():
+    response=client.get("/api/v1/catalogues")
+    entry=next(x for x in response.json() if x["catalogue_id"]=="AU_BTECH_AIDS_R2017_PENDING")
+    assert entry["enabled_for_calculation"] is False and entry["total_programme_credits"] is None
+    assert client.get("/api/v1/catalogue/ai-ds/r2017/MA3151").status_code==404

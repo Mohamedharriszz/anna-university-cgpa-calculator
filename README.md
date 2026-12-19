@@ -34,6 +34,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 - `GET /api/v1/catalogues`
 - `POST /api/v1/extract` — one PDF/image
 - `POST /api/v1/extract/batch` — up to 8 files
+- `GET /api/v1/catalogue/ai-ds/r2017/{course_code}` — currently returns pending status until R2017 course-credit extraction is completed
 - `GET /api/v1/catalogue/ai-ds/r2021/{course_code}` — unverified lookup
 - `GET /api/v1/catalogue/ai-ds/r2025/{curriculum_version}/{course_code}` — `2025-26` or `2026-27-rev1`
 - `POST /api/v1/calculate` — intentionally locked until an approved regulation and credit catalogue are available

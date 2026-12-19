@@ -57,6 +57,11 @@ async def extract_batch(files:list[UploadFile]=File(...)):
     return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
 @app.get("/api/v1/catalogues")
 def catalogues(): return list_catalogues()
+@app.get("/api/v1/catalogue/ai-ds/r2017/{course_code}")
+def course_lookup_r2017(course_code:str):
+    course=lookup_course(course_code,include_unverified=True,catalogue_id="r2017")
+    if course is None: raise HTTPException(status_code=404,detail="R2017 AI & DS course catalogue extraction is pending; do not use R2021/R2025 credits as substitutes")
+    return course
 @app.get("/api/v1/catalogue/ai-ds/r2021/{course_code}")
 def course_lookup(course_code:str):
     course=lookup_course(course_code,include_unverified=True)

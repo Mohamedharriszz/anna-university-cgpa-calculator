@@ -29,3 +29,7 @@ A student's admission year must never be used to invent an R2020 ruleset. For 20
 - R2021: U is explicitly excluded under Clause 15.5; SA is result-sheet-only and not a grade-sheet GPA entry; WD carries zero grade points and is not listed as an explicit exclusion.
 - R2025: Clauses 21.2 and 21.4 use registered courses and do not list U, SA or WC as excluded; those symbols carry zero grade points. Additional non-mandatory courses are excluded, with Hons./Minor completion exceptions under Clauses 21.5–21.6.
 These policies remain research-only and all calculation APIs stay disabled until the complete course-verification and special-case engine is approved.
+
+
+## R2017 AI & DS programme catalogue
+The official R2017 AI & DS syllabus reference has been located, but its complete semester course tables, elective lists and credit totals have not yet been extracted and reconciled. `ai_ds_r2017_pending.json` records this as pending. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.

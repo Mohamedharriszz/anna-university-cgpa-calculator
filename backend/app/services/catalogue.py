@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 DATA_DIR=Path(__file__).resolve().parents[1]/"data"
-CATALOGUE_FILES={"r2021":"ai_ds_r2021_extracted.json","r2025_2025_26":"ai_ds_r2025_2025_26.json","r2025_rev1_2026_27":"ai_ds_r2025_rev1_2026_27.json"}
+CATALOGUE_FILES={"r2017":"ai_ds_r2017_pending.json","r2021":"ai_ds_r2021_extracted.json","r2025_2025_26":"ai_ds_r2025_2025_26.json","r2025_rev1_2026_27":"ai_ds_r2025_rev1_2026_27.json"}
 def load_catalogue(catalogue_id:str="r2021")->dict:
     filename=CATALOGUE_FILES.get(catalogue_id)
     if filename is None: raise KeyError(f"Unknown catalogue version: {catalogue_id}")
