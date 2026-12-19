@@ -44,7 +44,7 @@ class Course(BaseModel):
     grade:str=Field(min_length=1,max_length=8)
     credits:float=Field(gt=0,le=30,allow_inf_nan=False)
     semester:int|None=Field(default=None,ge=1,le=8,strict=True)
-    academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]="regular"
+    academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]|None=None
 
     @field_validator("credits", mode="before")
     @classmethod
@@ -133,6 +133,15 @@ def _verify_calculation_payload(payload: CalculateRequest):
     seen_course_codes = set()
     for course in payload.courses:
         record = course.model_dump()
+        if record.get("academic_case") is None:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "course_code": record["course_code"],
+                    "errors": ["academic_case must be explicitly confirmed as regular first attempt; no default is assumed"],
+                    "manual_review_required": True,
+                },
+            )
         case_result = validate_academic_case(record.get("academic_case"))
         if not case_result.accepted:
             raise HTTPException(
