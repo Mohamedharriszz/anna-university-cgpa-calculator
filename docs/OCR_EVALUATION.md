@@ -54,3 +54,5 @@ A live Tesseract smoke test now generates a synthetic high-contrast result-like 
 ## Upload-set audit
 
 The single-file and batch extraction APIs attach a conservative submission audit. It detects duplicate normalized course codes, missing semester numbers between the detected minimum and maximum, unresolved semester fields, rows without course codes, and empty extraction results. These are warnings for manual review only. A clean audit does not prove that all required courses, elective registrations or semester records are present; full completeness checking requires the student's actual institution-specific curriculum and registration.
+
+The JSONL loader validates the annotation schema before scoring: expected labels must use supported fields, expected semesters must be integers or digit-only strings from 1 to 8, malformed prediction objects are rejected, and unexpected top-level metadata is rejected to reduce accidental inclusion of personal information. Missing predictions remain valid evaluation outcomes and are counted as misses.
