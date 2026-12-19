@@ -10,7 +10,8 @@ from reportlab.pdfgen import canvas
 
 from app.main import app
 from app.services.document_extractor import page_requires_ocr, _annotate_pdf_candidates_by_page
-from app.services.ocr import OCRToken
+from app.services.ocr import OCRToken, preprocess_image, MAX_IMAGE_PIXELS
+from PIL import Image, ImageDraw
 
 
 client = TestClient(app)
@@ -256,3 +257,21 @@ def test_pdf_ocr_confidence_is_scoped_to_the_candidate_source_page():
     assert "ocr_calibration" not in first
     assert second["ocr_calibration"]["course_code"]["confidence"] == 0.91
     assert second["ocr_calibration"]["grade"]["confidence"] == 0.95
+
+def test_ocr_preprocessing_expands_low_contrast_scan_without_binarizing():
+    image = Image.new("RGB", (320, 180), (205, 205, 205))
+    draw = ImageDraw.Draw(image)
+    draw.text((20, 60), "MA3151 A+", fill=(185, 185, 185))
+    processed = preprocess_image(image)
+    assert processed.mode == "L"
+    assert processed.size == (1600, 900)
+    low, high = processed.getextrema()
+    assert high - low > 150
+    # Preserve grayscale information instead of hard-thresholding to black/white.
+    assert len(processed.getcolors(maxcolors=256 * 256) or []) > 2
+
+
+def test_ocr_preprocessing_never_exceeds_image_pixel_budget():
+    image = Image.new("RGB", (6000, 5000), (220, 220, 220))
+    processed = preprocess_image(image)
+    assert processed.width * processed.height <= MAX_IMAGE_PIXELS
