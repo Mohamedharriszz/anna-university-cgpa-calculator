@@ -23,3 +23,15 @@ def test_image_preprocess():
  out=preprocess_image(Image.new("RGB",(400,300),"white")); assert out.mode=="L" and max(out.size)>=1600
 def test_image_validation():
  b=BytesIO(); Image.new("RGB",(10,10)).save(b,format="PNG"); assert validate_image(b.getvalue()).mode=="RGB"
+def test_r2025_fractional_grade_point():
+ rules={"id":"R2025_TEST","enabled":True,"grade_points":{"B":"6.5","S":"10"},"calculation_policy":{"excluded_grades":[]}}
+ assert calculate_gpa([{"grade":"B","credits":2},{"grade":"S","credits":2}],rules)==Decimal('8.25')
+def test_official_registry_maps_present_but_disabled():
+ import json
+ from pathlib import Path
+ registry=json.loads((Path(__file__).resolve().parents[1]/'app'/'regulations'/'registry.json').read_text())
+ by_id={r['id']:r for r in registry['rulesets']}
+ assert by_id['AU_R2017_UG']['grade_points']['O']=='10'
+ assert by_id['AU_R2021_UG']['grade_points']['C']=='5'
+ assert by_id['AU_R2025_UG_AFFILIATED']['grade_points']['B']=='6.5'
+ assert all(not r['enabled'] for r in registry['rulesets'])
