@@ -1,6 +1,8 @@
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, UploadFile, File
-from fastapi.responses import FileResponse
+import math
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
@@ -8,6 +10,24 @@ from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course, list_catalogues, load_catalogue
 from app.services.verifier import verify_course
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
+
+
+def _json_safe_validation_value(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(key): _json_safe_validation_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe_validation_value(item) for item in value]
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        status_code=422,
+        content={"detail": _json_safe_validation_value(exc.errors())},
+    )
 FRONTEND_FILE=Path(__file__).resolve().parents[2]/"frontend"/"index.html"
 @app.get("/",include_in_schema=False)
 def home(): return FileResponse(FRONTEND_FILE)
