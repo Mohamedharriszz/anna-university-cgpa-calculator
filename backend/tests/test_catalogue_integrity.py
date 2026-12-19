@@ -345,3 +345,17 @@ def test_r2021_ai_ds_professional_and_management_electives_match_official_lists(
         if row.get("kind") == "management_elective"
     }
     assert management == {"GE3751", "GE3752", "GE3753", "GE3754", "GE3755", "GE3792"}
+
+
+
+def test_curriculum_elective_slots_are_not_misclassified_as_excluded_courses():
+    for filename in (
+        "ai_ds_r2017_pending.json",
+        "ai_ds_r2021_extracted.json",
+        "ai_ds_r2025_2025_26.json",
+        "ai_ds_r2025_rev1_2026_27.json",
+    ):
+        catalogue = load(filename)
+        slots = [row for row in catalogue["courses"] if row.get("kind") == "elective_slot"]
+        assert slots, filename
+        assert all(row.get("eligible_for_gpa") is True for row in slots), filename
