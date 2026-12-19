@@ -20,6 +20,9 @@ def test_extract_pdf_text():
     r=client.post("/api/v1/extract",files={"file":("result.pdf",b.getvalue(),"application/pdf")})
     assert r.status_code==200 and "MA3151" in r.json()["raw_text"] and r.json()["review_required"] is True
     assert r.json()["candidate_count"]==1 and r.json()["course_candidates"][0]["grade_candidate"]=="A+"
+    assert r.json()["submission_audit"]["missing_course_code_count"]==0
+    assert r.json()["submission_audit"]["unresolved_semester_count"]==1
+    assert r.json()["submission_audit"]["review_required"] is True
 def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
     assert "Print review report / Save as PDF" in r.text and "window.print()" in r.text
@@ -68,6 +71,9 @@ def test_batch_extract_multiple_files():
     r=client.post("/api/v1/extract/batch",files=files)
     assert r.status_code==200 and r.json()["file_count"]==2 and r.json()["candidate_count"]==2
     assert {x["filename"] for x in r.json()["course_candidates"]}=={"sem1.pdf","sem2.pdf"}
+    assert r.json()["submission_audit"]["candidate_count"]==2
+    assert r.json()["submission_audit"]["unresolved_semester_count"]==2
+    assert r.json()["submission_audit"]["review_required"] is True
 def test_batch_limit():
     files=[("files",(f"{i}.txt",b"not supported","text/plain")) for i in range(9)]
     r=client.post("/api/v1/extract/batch",files=files)
