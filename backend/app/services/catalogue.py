@@ -17,5 +17,20 @@ def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:st
     if not data.get("enabled_for_calculation") and not include_unverified: return None
     key=course_code.strip().upper()
     row=next((item for item in data["courses"] if item.get("course_code") and item["course_code"].upper()==key),None)
+    if row is None:
+        for group in data.get("elective_catalogues",[]):
+            option=next((item for item in group.get("options",[]) if item.get("course_code") and item["course_code"].upper()==key),None)
+            if option is not None:
+                row={
+                    **option,
+                    "semester":group.get("semester"),
+                    "kind":"elective_option",
+                    "elective_slot":group.get("slot"),
+                    "source_section":group.get("slot"),
+                    "source_pdf_page":group.get("source_pdf_page"),
+                    "source_url":group.get("source_url") or data["source_url"],
+                    "eligible_for_gpa":True,
+                }
+                break
     if row is None: return None
-    return {**row,"catalogue_id":data["catalogue_id"],"ruleset_id":data["ruleset_id"],"source_url":data["source_url"],"verified":bool(data.get("enabled_for_calculation")),"usable_for_calculation":bool(data.get("enabled_for_calculation"))}
+    return {**row,"catalogue_id":data["catalogue_id"],"ruleset_id":data["ruleset_id"],"source_url":row.get("source_url") or data["source_url"],"verified":bool(data.get("enabled_for_calculation")),"usable_for_calculation":bool(data.get("enabled_for_calculation"))}
