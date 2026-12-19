@@ -164,3 +164,28 @@ def test_affiliated_cohort_regulation_resolver():
     assert not resolve_affiliated_cohort("2027-28","non_autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","university_department").supported
+
+
+def test_r2017_ai_ds_draft_catalogue_semester_totals_and_safety_gate():
+    import json
+    from pathlib import Path
+    from decimal import Decimal
+    path=Path(__file__).resolve().parents[1]/"app"/"data"/"ai_ds_r2017_pending.json"
+    catalogue=json.loads(path.read_text(encoding="utf-8"))
+    assert catalogue["ruleset_id"]=="AU_R2017_UG"
+    assert catalogue["enabled_for_calculation"] is False
+    assert catalogue["total_programme_credits"]==183
+    totals={str(semester):Decimal("0") for semester in range(1,9)}
+    codes=[]
+    for row in catalogue["courses"]:
+        assert row["semester"] in range(1,9)
+        assert row["source_pdf_page"] in range(3,7)
+        assert row["source_url"]==catalogue["source_url"]
+        assert type(row["eligible_for_gpa"]) is bool
+        totals[str(row["semester"])]+=Decimal(row["credits"])
+        if row["course_code"]:
+            codes.append(row["course_code"])
+    assert len(codes)==len(set(codes))
+    assert totals=={str(k):Decimal(str(v)) for k,v in catalogue["official_semester_credit_totals"].items()}
+    assert sum(totals.values())==Decimal("183")
+    assert len(catalogue["elective_catalogues"])==5
