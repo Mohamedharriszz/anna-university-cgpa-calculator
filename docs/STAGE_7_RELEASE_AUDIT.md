@@ -1,6 +1,6 @@
 # Stage 7 — End-to-end testing and release audit
 
-**Status:** In progress — automated release-path coverage expanded; CI verification is pending for this revision.  
+**Status:** Automated Stage 7 acceptance passed on 2026-12-20. This is an engineering release audit, not approval to activate official calculation or deploy.  
 **Scope:** Synthetic fixtures only. No real student result data, official calculation activation, PR merge or production deployment.
 
 ## Verified release path
@@ -53,6 +53,16 @@ The release smoke suite exercises the application through its FastAPI test clien
 - No student result upload is persisted as a student record.
 - No production deployment or PR merge is performed as part of this stage.
 
-## Acceptance criteria
+## Final CI evidence
 
-Stage 7 can be marked complete only after the new release-path tests pass in GitHub Actions and the complete backend + Chromium suites pass on the same commit. Any CI failure must be investigated and fixed without weakening calculation, privacy or upload safeguards.
+- Workflow: Backend CI, run #277 (`50542206010`).
+- Head commit: `43a37987e33ac873f12813cef4489290d1802e94`.
+- Workflow conclusion: **success**.
+- Chromium browser suite: **7 passed**.
+- Backend suite: **218 passed, 1 non-blocking Starlette/httpx deprecation warning**.
+- Python compilation and frontend JavaScript validation: passed.
+- An initial test assertion expected wording not present in the actual frontend. The test was corrected to assert the real locked-state copy (`Accuracy before a number.` and `LOCKED`); application behavior was not changed.
+
+## Stage 7 acceptance result
+
+Stage 7 automated end-to-end and release-audit acceptance is **complete** for the current test scope. The following remain explicit Stage 8 / pre-production gates: independent regulation and policy approval, representative labelled OCR evaluation, production gateway controls (rate limiting, timeouts, connection limits and monitoring), and physical Android handset validation. These gaps do not justify enabling official calculation. Any CI regression must be fixed without weakening calculation, privacy or upload safeguards.
