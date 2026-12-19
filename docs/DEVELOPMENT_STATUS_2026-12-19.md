@@ -126,3 +126,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Reports coded/code-less course rows, unique fixed codes, per-semester row and credit totals, elective option-group counts, and missing source provenance.
 - Endpoint is review-only and always returns `review_required: true`; it never approves calculation or claims institution-specific transcript completeness.
 - Added service and API regression tests for all four catalogues and unknown catalogue IDs. Latest GitHub Actions CI passed: 192 tests, 1 non-blocking warning.
+
+## OCR evaluation dataset guardrails (2026-12-20)
+
+- The labelled JSONL evaluator now rejects unexpected top-level metadata (reducing accidental PII inclusion), unsupported field names, malformed prediction objects, empty expected labels, and invalid expected semester labels.
+- Missing predictions remain valid and are counted as OCR misses; the evaluator does not coerce malformed expected semester values into valid labels.
+- Added schema regression tests. Latest CI on the evaluator change passed: 199 tests, 1 non-blocking warning.
+- Real-world Anna University OCR evaluation remains blocked on a consented, de-identified labelled result-sheet corpus; no accuracy claim is made.
