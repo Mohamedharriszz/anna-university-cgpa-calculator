@@ -216,6 +216,17 @@ def test_pdf_ocr_fallback_skips_pages_with_parseable_course_rows():
     assert page_requires_ocr("MA3151 Matrices and Calculus A+") is False
 
 
+def test_course_code_ocr_confusions_are_flagged_without_silent_correction():
+    from app.services.result_parser import parse_result_text
+
+    result = parse_result_text("MA3I51 Matrices and Calculus A+")
+    candidate = result["course_candidates"][0]
+    assert candidate["course_code_candidate"] == "MA3I51"
+    assert candidate["course_code_status"] == "ambiguous_ocr_characters"
+    assert candidate["possible_course_code_corrections"] == ["MA3151"]
+    assert candidate["requires_manual_review"] is True
+
+
 def test_pdf_ocr_fallback_detects_empty_or_short_native_text():
     assert page_requires_ocr("") is True
     assert page_requires_ocr("Page 1") is True
