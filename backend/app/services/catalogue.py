@@ -41,7 +41,9 @@ def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:st
         "ruleset_id": data["ruleset_id"],
         "source_url": row.get("source_url") or data["source_url"],
         "source_verified": source_verified,
+        "source_verification_status": data.get("source_verification_status"),
         "verified": source_verified,
         "calculation_approved": calculation_approved,
+        "calculation_approval_status": data.get("calculation_approval_status"),
         "usable_for_calculation": calculation_approved,
     }
