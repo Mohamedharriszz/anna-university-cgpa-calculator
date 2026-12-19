@@ -52,3 +52,20 @@ def test_jsonl_loader_requires_expected_object(tmp_path):
     path.write_text('{"predicted":{"grade":"O"}}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="must contain an expected object"):
         load_jsonl(path)
+
+
+
+def test_evaluator_does_not_coerce_float_semesters_to_integer_labels():
+    result = evaluate_records([
+        {
+            "expected": {"semester": 1.0},
+            "predicted": {"semester": 1},
+        },
+        {
+            "expected": {"semester": 1.5},
+            "predicted": {"semester": 1},
+        },
+    ])
+    assert result["semester"]["labelled_count"] == 2
+    assert result["semester"]["exact_matches"] == 0
+    assert result["semester"]["exact_accuracy"] == 0
