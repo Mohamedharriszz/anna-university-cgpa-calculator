@@ -273,3 +273,11 @@ def test_supported_catalogues_reconcile_official_semester_credit_totals():
             else:
                 actual=observed.get(key,Decimal("0"))
             assert actual==Decimal(str(expected)), (filename,key,actual,expected)
+
+def test_academic_case_endpoint_lists_supported_and_blocked_cases():
+    response=client.get("/api/v1/academic-cases")
+    assert response.status_code==200
+    data=response.json()
+    assert [row["code"] for row in data["supported"]]==["regular"]
+    blocked={row["code"] for row in data["manual_review_required"]}
+    assert {"arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"}<=blocked
