@@ -1,6 +1,6 @@
 # Anna University CGPA Calculator
 
-A mobile-friendly, regulation-aware result extraction and CGPA project for Anna University affiliated non-autonomous B.E./B.Tech. programmes, with separate scope for University Department regulations.
+A mobile-friendly, regulation-aware result extraction and CGPA project scoped to full-time B.E./B.Tech. Artificial Intelligence and Data Science students in Anna University affiliated non-autonomous colleges. University Department and autonomous-college rules are not resolved by this app.
 
 ## Current implementation
 - FastAPI backend with single-file and batch upload (up to 8 files, 48 MB combined).
@@ -34,7 +34,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 ## API
 - `GET /health`
 - `GET /api/v1/regulations`
-- `GET /api/v1/catalogues`
+- `GET /api/v1/catalogues` — reports source-verification and calculation-approval states separately
 - `GET /api/v1/academic-cases` — supported regular attempts and special cases blocked for manual policy review
 - `POST /api/v1/resolve-regulation` — maps a supported admission cohort and institution type to a candidate regulation; never enables calculations
 - `POST /api/v1/extract` — one PDF/image
