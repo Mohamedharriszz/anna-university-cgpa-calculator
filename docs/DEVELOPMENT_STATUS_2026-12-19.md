@@ -78,3 +78,9 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Split semester GPA and cumulative CGPA into separate routes: POST /api/v1/calculate accepts courses from exactly one semester; POST /api/v1/calculate/cgpa accepts verified courses across multiple semesters and reports the weighted cumulative result.
 - Both routes share the same regulation/catalogue gates, course provenance, semester, credit, grade and academic-case validation. Multi-semester payloads sent to the GPA route are rejected rather than mislabeled as GPA.
 - The CGPA route remains locked while production regulation/catalogue gates are disabled.
+
+## Scope and upload-boundary regression coverage (2026-12-20)
+
+- Added exhaustive API regression coverage for every currently mapped admission cohort from AY 2017–18 through AY 2026–27, asserting that the resolver never enables calculation.
+- Added explicit rejection tests for unsupported programme and institution types, and for frontend use without selecting both academic year and institution type.
+- Added upload-boundary tests for empty and oversized files, unsupported extensions, corrupt PDFs, oversized image dimensions, and extreme PDF page dimensions. These exercise existing safety limits without downloading or extracting external datasets.
