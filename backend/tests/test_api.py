@@ -177,3 +177,28 @@ def test_enabled_calculation_rejects_malformed_catalogue_semester(monkeypatch):
     response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":1}]})
     assert response.status_code==422
     assert "invalid semester" in str(response.json()["detail"])
+
+def test_supported_catalogue_rows_have_complete_audit_metadata():
+    import json
+    from decimal import Decimal
+    from pathlib import Path
+
+    base=Path(__file__).resolve().parents[1]/"app"/"data"
+    filenames=("ai_ds_r2021_extracted.json","ai_ds_r2025_2025_26.json","ai_ds_r2025_rev1_2026_27.json")
+    for filename in filenames:
+        data=json.loads((base/filename).read_text())
+        assert data["source_url"].startswith("https://")
+        assert data["ruleset_id"] in {"AU_R2021_UG","AU_R2025_UG_AFFILIATED"}
+        seen=set()
+        for course in data["courses"]:
+            assert course.get("eligible_for_gpa") in {True,False}, (filename,course)
+            assert course.get("source_section") or course.get("source_clause"), (filename,course)
+            assert course.get("source_url") or data.get("source_url"), (filename,course)
+            assert isinstance(course.get("source_pdf_page"),int) and course["source_pdf_page"]>0, (filename,course)
+            assert 1<=int(course["semester"])<=8, (filename,course)
+            credits=Decimal(str(course["credits"]))
+            assert credits.is_finite() and Decimal("0")<=credits<=Decimal("30"), (filename,course)
+            code=course.get("course_code")
+            if code:
+                assert code not in seen, (filename,code)
+                seen.add(code)
