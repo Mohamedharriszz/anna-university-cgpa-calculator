@@ -31,7 +31,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path("frontend/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
           if not scripts:
               raise SystemExit("No inline frontend script found")
           Path("/tmp/anna-cgpa-frontend.js").write_text(scripts[-1], encoding="utf-8")
@@ -39,9 +39,13 @@ jobs:
           node --check /tmp/anna-cgpa-frontend.js
       - name: Build deployment container image
         run: docker build -f backend/Dockerfile -t anna-cgpa:ci .
+      - name: Verify container security defaults
+        run: |
+          test "$(docker image inspect anna-cgpa:ci --format '{{.Config.User}}')" = "10001:10001"
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Healthcheck}}' | grep -q '127.0.0.1:8000/health'
       - name: Smoke-test deployment container runtime
         run: |
-          docker run -d --name anna-cgpa-ci -p 8000:8000 anna-cgpa:ci
+          docker run -d --name anna-cgpa-ci --memory=1g --cpus=2 --pids-limit=128 -p 8000:8000 anna-cgpa:ci
           trap 'docker logs anna-cgpa-ci || true; docker rm -f anna-cgpa-ci >/dev/null 2>&1 || true' EXIT
           python - <<'PY'
           import time
@@ -66,7 +70,7 @@ jobs:
               html = response.read().decode("utf-8")
               assert response.status == 200
               assert "AURA" in html
-          print("Container /health and AURA frontend route: PASS")
+          print("Non-root container, bounded CI runtime, /health and AURA route: PASS")
           PY
       - name: Install Chromium browser test runtime
         run: |
