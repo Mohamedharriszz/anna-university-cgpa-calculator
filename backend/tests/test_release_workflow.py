@@ -125,3 +125,78 @@ def test_release_smoke_catalogue_coverage_is_review_only():
     assert payload["source_verified"] is True
     assert payload["calculation_enabled"] is False
     assert payload["review_required"] is True
+
+def test_release_smoke_cumulative_calculation_also_fails_closed():
+    response = client.post(
+        "/api/v1/calculate/cgpa",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [
+                {
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": 1,
+                    "academic_case": "regular",
+                },
+                {
+                    "course_code": "CS3591",
+                    "grade": "A+",
+                    "credits": 3,
+                    "semester": 2,
+                    "academic_case": "regular",
+                },
+            ],
+        },
+    )
+    assert response.status_code == 422
+    assert "Calculation is locked" in response.json()["detail"]
+
+
+def test_release_smoke_unknown_catalogue_coverage_is_controlled_404():
+    response = client.get("/api/v1/catalogues/not-a-real-catalogue/coverage")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Unknown catalogue version"
+
+
+def test_release_smoke_empty_batch_is_rejected_without_partial_success():
+    response = client.post("/api/v1/extract/batch", files=[])
+    assert response.status_code in {400, 422}
+    if response.status_code == 400:
+        assert "at least one result file" in response.json()["detail"].lower()
+
+
+def test_release_smoke_academic_case_discovery_keeps_exceptions_manual_review_only():
+    response = client.get("/api/v1/academic-cases")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["supported"] == [
+        {"code": "regular", "label": "Regular first attempt"}
+    ]
+    blocked = {item["code"] for item in payload["manual_review_required"]}
+    assert {
+        "arrear_repeat",
+        "revaluation",
+        "withdrawal",
+        "readmission",
+        "skill_replacement",
+        "honours_minor",
+        "ncc",
+        "value_added",
+    }.issubset(blocked)
+
+
+def test_release_smoke_frontend_served_by_same_application_exposes_locked_flow():
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.text
+    for marker in (
+        'id="admissionYear"',
+        'id="institutionType"',
+        'id="files"',
+        'id="review"',
+        'id="calculationPanel"',
+        "Calculation remains locked",
+    ):
+        assert marker in html
