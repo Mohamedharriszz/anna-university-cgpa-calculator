@@ -89,3 +89,9 @@ def test_pdf_render_scale_is_bounded():
     assert pdf_render_scale(2000,2000)==1.5
     with pytest.raises(ValueError,match="dimensions exceed"):
         pdf_render_scale(12000,8000)
+
+def test_pdf_render_scale_respects_pixel_budget_for_extreme_aspect_ratio():
+    from app.services.document_extractor import MAX_PDF_RENDER_PIXELS, pdf_render_scale
+    width, height = 10000, 100
+    scale = pdf_render_scale(width, height)
+    assert width * height * scale * scale <= MAX_PDF_RENDER_PIXELS
