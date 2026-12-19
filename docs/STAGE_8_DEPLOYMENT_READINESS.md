@@ -28,11 +28,11 @@
 
 | Gate | Status | Required action |
 |---|---|---|
-| Production gateway rate limiting | Not configured | Configure gateway/reverse-proxy rate limits and abuse thresholds |
-| Request/connection timeouts | Partially addressed in app server | Set bounded gateway, upstream and connection timeouts |
-| Monitoring and alerting | Not configured | Add health, latency, error, resource and abuse monitoring |
+| Production gateway rate limiting | Template documented; not provisioned | Apply and validate the reviewed gateway configuration in the approved hosting environment |
+| Request/connection timeouts | App-server defaults and gateway template documented | Apply and validate gateway/upstream timeouts in the selected environment |
+| Monitoring and alerting | Requirements and alert candidates documented; not provisioned | Select monitoring provider, configure dashboards and alert routing after hosting approval |
 | Log privacy review | Required | Confirm request bodies, OCR text and student data are never logged |
-| OCR resource isolation | Partially addressed in CI only | Establish production worker concurrency, CPU/memory quotas and worst-case PDF/OCR load tests |
+| OCR resource isolation | Application concurrency and request limits implemented; production quotas/load tests outstanding | Configure orchestrator CPU/memory/PID limits and run representative worst-case load tests |
 | Independent academic regulation audit | Outstanding | Verify regulation interpretation, transitions, grade mappings, GPA exclusions and special cases |
 | Representative labelled OCR evaluation | Outstanding | Evaluate on a consented, representative grade-sheet corpus; report field-level accuracy and error rates |
 | Data protection and retention review | Required | Confirm upload lifecycle, temporary file cleanup, storage, access and retention behavior |
