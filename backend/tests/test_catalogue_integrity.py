@@ -81,11 +81,20 @@ def test_r2017_elective_groups_have_unique_codes_and_expected_slot_counts():
     groups = {group["slot"]: group for group in catalogue["elective_catalogues"]}
     assert set(groups) == {"PE-I", "PE-II", "PE-III", "PE-IV", "PE-V", "OE-I", "OE-II"}
     expected = {"PE-I": 5, "PE-II": 5, "PE-III": 5, "PE-IV": 5, "PE-V": 5, "OE-I": 24, "OE-II": 26}
+    expected_pe_codes = {
+        "PE-I": {"EC8691", "AD8001", "AD8002", "AD8003", "AD8004"},
+        "PE-II": {"AD8005", "CW8591", "AD8006", "CS8603", "CS8072"},
+        "PE-III": {"CS8081", "AD8007", "CS8791", "CS8085", "AD8008"},
+        "PE-IV": {"AD8009", "AD8010", "AD8011", "AD8012", "AD8013"},
+        "PE-V": {"AD8014", "AD8081", "MG8591", "AD8015", "AD8016"},
+    }
     for slot, count in expected.items():
         options = groups[slot]["options"]
         assert len(options) == count
         codes = [item["course_code"].strip().upper() for item in options]
         assert len(codes) == len(set(codes))
+        if slot in expected_pe_codes:
+            assert set(codes) == expected_pe_codes[slot]
         assert all(item["credits"] for item in options)
 
     signals = next(item for item in groups["OE-II"]["options"] if item["course_code"] == "OEC753")
