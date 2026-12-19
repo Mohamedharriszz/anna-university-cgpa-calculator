@@ -21,22 +21,23 @@ def audit_submission(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     missing_course_code_count = 0
 
     for candidate in candidates:
+        raw_semester = candidate.get("semester")
+        if raw_semester is None:
+            raw_semester = candidate.get("semester_candidate")
+        semester = _normalise_semester(raw_semester)
+
         raw_code = candidate.get("course_code")
         if raw_code is None:
             raw_code = candidate.get("course_code_candidate")
         code = "".join(str(raw_code).upper().split()) if raw_code is not None else ""
         if code:
             code_occurrences[code].append({
-                "semester": _normalise_semester(candidate.get("semester")),
+                "semester": semester,
                 "filename": candidate.get("filename"),
             })
         else:
             missing_course_code_count += 1
 
-        raw_semester = candidate.get("semester")
-        if raw_semester is None:
-            raw_semester = candidate.get("semester_candidate")
-        semester = _normalise_semester(raw_semester)
         if semester is None:
             unresolved_semester_count += 1
         else:
