@@ -3,7 +3,7 @@ import math
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
@@ -39,8 +39,17 @@ class Course(BaseModel):
     course_code:str=Field(min_length=1,max_length=32)
     grade:str=Field(min_length=1,max_length=8)
     credits:float=Field(gt=0,le=30,allow_inf_nan=False)
-    semester:int|None=Field(default=None,ge=1,le=8)
+    semester:int|None=Field(default=None,ge=1,le=8,strict=True)
     academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]="regular"
+
+    @field_validator("credits", mode="before")
+    @classmethod
+    def reject_boolean_or_string_credits(cls, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("credits must be supplied as a JSON number")
+        if not math.isfinite(value):
+            raise ValueError("credits must be finite")
+        return value
 class ResolveRegulationRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
     admission_academic_year:str=Field(min_length=7,max_length=7,pattern=r"^20[0-9]{2}-[0-9]{2}$")
@@ -48,6 +57,7 @@ class ResolveRegulationRequest(BaseModel):
     programme:Literal["AI_DS"]="AI_DS"
 
 class CalculateRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
     ruleset_id:str
     catalogue_id:str|None=Field(default=None,min_length=1,max_length=100)
     courses:list[Course]=Field(min_length=1,max_length=100)
