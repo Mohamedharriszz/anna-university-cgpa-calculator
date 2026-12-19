@@ -146,8 +146,17 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
         "buffer": b"%PDF-1.4 synthetic browser fixture",
     })
     page.locator("#extract").click()
-    page.locator("#review tr[data-filename]").wait_for()
-    row = page.locator("#review tr[data-filename]").first
+    row_locator = page.locator("#review tr[data-filename]")
+    try:
+        row_locator.wait_for(timeout=8000)
+    except Exception as error:
+        raise AssertionError(
+            "Synthetic extraction did not render a review row. "
+            f"Status={page.locator('#status').inner_text()!r}; "
+            f"files={page.locator('#fileList').inner_text()!r}; "
+            f"browser_errors={page_errors!r}"
+        ) from error
+    row = row_locator.first
     assert row.locator('input[type="text"]').first.input_value() == "MA3151"
     assert "MA3151 Matrices and Calculus A+" in page.locator("#raw").inner_text()
 
