@@ -17,19 +17,61 @@ app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
 
 
-@app.middleware("http")
-async def enforce_request_body_limit(request: Request, call_next):
-    content_length = request.headers.get("content-length")
-    if content_length is not None:
+class RequestBodyTooLarge(Exception):
+    pass
+
+
+class RequestBodyLimitMiddleware:
+    """Bound request bytes even when clients omit Content-Length or stream chunked bodies."""
+
+    def __init__(self, application, max_bytes: int):
+        self.application = application
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("method") not in {"POST", "PUT", "PATCH"}:
+            await self.application(scope, receive, send)
+            return
+
+        headers = {key.lower(): value for key, value in scope.get("headers", [])}
+        raw_length = headers.get(b"content-length")
+        if raw_length is not None:
+            try:
+                declared_length = int(raw_length)
+            except (TypeError, ValueError):
+                await self._reject(send, 400, "Invalid Content-Length header")
+                return
+            if declared_length < 0:
+                await self._reject(send, 400, "Invalid Content-Length header")
+                return
+            if declared_length > self.max_bytes:
+                await self._reject(send, 413, "Request body exceeds the 50 MB API limit")
+                return
+
+        received = 0
+
+        async def limited_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.max_bytes:
+                    raise RequestBodyTooLarge
+            return message
+
         try:
-            declared_length = int(content_length)
-        except ValueError:
-            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
-        if declared_length < 0:
-            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
-        if declared_length > MAX_REQUEST_BODY_BYTES:
-            return JSONResponse(status_code=413, content={"detail": "Request body exceeds the 50 MB API limit"})
-    return await call_next(request)
+            await self.application(scope, limited_receive, send)
+        except RequestBodyTooLarge:
+            await self._reject(send, 413, "Request body exceeds the 50 MB API limit")
+
+    @staticmethod
+    async def _reject(send, status_code: int, detail: str):
+        body = ('{"detail":"' + detail + '"}').encode("utf-8")
+        await send({"type": "http.response.start", "status": status_code, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
 
 
 def _json_safe_validation_value(value):
