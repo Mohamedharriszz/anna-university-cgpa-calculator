@@ -64,3 +64,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Semester input now uses strict integer validation, rejecting booleans, floats (including integral floats), and numeric strings rather than silently coercing them.
 - The calculation request and course models reject unknown fields, including the private _exclude_from_gpa switch; only trusted server-side verification may determine GPA exclusion.
 - Added API regression tests for these cases, including an oversized integer credit payload. Official calculation gates remain disabled.
+
+## Frontend regulation-resolution update (2026-12-20)
+
+- The upload/review page now asks for admission academic year and institution type before enabling course-catalogue lookup.
+- It calls the cohort-resolution API and locks the catalogue selector to the returned AI & DS curriculum mapping. Autonomous colleges and University Departments are rejected by the resolver.
+- The page warns that lateral entry, readmission, transfers and special University orders require manual review, and that the R2025 Revision 1 transition wording remains unresolved for continuing cohorts.
+- Calculation remains visibly locked. CI now extracts the inline frontend script and runs Node syntax validation before the backend test suite.
