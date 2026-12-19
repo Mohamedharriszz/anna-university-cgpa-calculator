@@ -196,7 +196,8 @@
       "source": null,
       "grade_points": {},
       "calculation_policy": null,
-      "credit_catalogue": "not_verified"
+      "credit_catalogue": "not_verified",
+      "calculation_api_ready": false
     },
     {
       "id": "AU_R2019_UD",

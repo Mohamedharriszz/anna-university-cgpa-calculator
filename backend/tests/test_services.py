@@ -76,3 +76,10 @@ def test_r2021_excludes_u_and_sa_but_keeps_wd_zero_point():
 def test_r2025_zero_point_grades_remain_in_registered_course_average():
     rules={"id":"R2025_TEST","enabled":True,"grade_points":{"S":"10","U":"0","SA":"0","WC":"0"},"calculation_policy":{"excluded_grades":[]}}
     assert calculate_gpa([{"grade":"S","credits":4},{"grade":"U","credits":2},{"grade":"SA","credits":2},{"grade":"WC","credits":2}],rules)==Decimal("4.00")
+
+def test_result_parser_supports_r2025_course_code_format():
+    from app.services.result_parser import parse_result_text
+    parsed=parse_result_text("SEMESTER I\nMA25C01 Applied Calculus S 4\nCS25C01 Computer Programming C 3\nAD25201 Python for Data Science A+ 4")
+    codes=[x["course_code_candidate"] for x in parsed["course_candidates"]]
+    assert codes==["MA25C01","CS25C01","AD25201"]
+    assert parsed["course_candidates"][0]["grade_candidate"]=="S"
