@@ -57,8 +57,8 @@ class Course(BaseModel):
 class ResolveRegulationRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
     admission_academic_year:str=Field(min_length=7,max_length=7,pattern=r"^20[0-9]{2}-[0-9]{2}$")
-    institution_type:Literal["non_autonomous_affiliated","autonomous_affiliated","university_department"]
-    programme:Literal["AI_DS"]="AI_DS"
+    institution_type:str=Field(min_length=1,max_length=64)
+    programme:str=Field(default="AI_DS",min_length=1,max_length=64)
 
 class CalculateRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
