@@ -107,3 +107,15 @@ def test_unknown_academic_case_requires_manual_review():
     from app.services.special_cases import validate_academic_case
     result=validate_academic_case("invented_case")
     assert not result.accepted and result.code=="unknown"
+
+def test_ocr_evaluation_harness_reports_field_accuracy_and_course_code_cer():
+    from app.tools.evaluate_ocr import evaluate_records, levenshtein
+    assert levenshtein("MA3151","MA315I")==1
+    metrics=evaluate_records([
+        {"expected":{"course_code":"MA3151","grade":"A+","semester":1},"predicted":{"course_code":"MA3151","grade":"A+","semester":1}},
+        {"expected":{"course_code":"PH3151","grade":"O","semester":2},"predicted":{"course_code":"PH315I","grade":"A","semester":None}},
+    ])
+    assert metrics["course_code"]["exact_accuracy"]==0.5
+    assert metrics["grade"]["exact_accuracy"]==0.5
+    assert metrics["semester"]["missing_predictions"]==1
+    assert metrics["course_code"]["character_error_rate"]>0
