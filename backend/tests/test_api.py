@@ -281,3 +281,9 @@ def test_academic_case_endpoint_lists_supported_and_blocked_cases():
     assert [row["code"] for row in data["supported"]]==["regular"]
     blocked={row["code"] for row in data["manual_review_required"]}
     assert {"arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"}<=blocked
+
+def test_enabled_calculation_rejects_missing_semester(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4}]})
+    assert response.status_code==422
+    assert "semester is required" in str(response.json()["detail"])
