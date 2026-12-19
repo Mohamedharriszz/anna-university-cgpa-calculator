@@ -124,3 +124,38 @@ def test_password_protected_pdf_is_rejected():
     )
     assert response.status_code == 400
     assert "Password-protected PDFs" in response.json()["detail"]
+
+def test_streaming_request_limit_rejects_chunked_body_without_content_length():
+    import asyncio
+    from app.main import RequestBodyLimitMiddleware
+
+    async def app(scope, receive, send):
+        while True:
+            message = await receive()
+            if not message.get("more_body", False):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    messages = [
+        {"type": "http.request", "body": b"123", "more_body": True},
+        {"type": "http.request", "body": b"456", "more_body": False},
+    ]
+    sent = []
+
+    async def receive():
+        return messages.pop(0)
+
+    async def send(message):
+        sent.append(message)
+
+    async def run():
+        middleware = RequestBodyLimitMiddleware(app, max_bytes=5)
+        await middleware(
+            {"type": "http", "method": "POST", "headers": []},
+            receive,
+            send,
+        )
+
+    asyncio.run(run())
+    assert sent[0]["status"] == 413
