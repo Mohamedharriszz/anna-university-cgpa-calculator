@@ -52,7 +52,7 @@ def test_release_smoke_cohort_to_catalogue_to_upload_to_locked_calculation():
     # 3. Check catalogue provenance independently from calculation approval.
     catalogue = client.get("/api/v1/catalogues")
     assert catalogue.status_code == 200
-    r2021 = next(item for item in catalogue.json() if item["catalogue_id"] == "r2021")
+    r2021 = next(item for item in catalogue.json() if item["catalogue_id"] == "AU_BTECH_AIDS_R2021_REVISED_CURRENT")
     assert r2021["source_verified"] is True
     assert r2021["enabled_for_calculation"] is False
 
