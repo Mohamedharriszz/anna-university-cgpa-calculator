@@ -64,10 +64,13 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
             errors.append("course catalogue belongs to a different ruleset")
         if not source_url or not source_section:
             errors.append("course credit provenance is incomplete")
-        if entry.get("eligible_for_gpa") is False:
+        eligibility = entry.get("eligible_for_gpa")
+        if eligibility is False:
             errors.append("course is excluded from GPA/CGPA by the programme curriculum")
-        if entry.get("eligible_for_gpa") is None:
+        elif eligibility is None:
             warnings.append("course is an elective slot or has no confirmed GPA eligibility")
+        elif eligibility is not True:
+            errors.append("course GPA eligibility metadata must be an explicit boolean")
 
         supplied_semester = record.get("semester")
         catalogue_semester = entry.get("semester")
