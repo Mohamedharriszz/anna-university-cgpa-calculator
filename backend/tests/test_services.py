@@ -188,4 +188,9 @@ def test_r2017_ai_ds_draft_catalogue_semester_totals_and_safety_gate():
     assert len(codes)==len(set(codes))
     assert totals=={str(k):Decimal(str(v)) for k,v in catalogue["official_semester_credit_totals"].items()}
     assert sum(totals.values())==Decimal("183")
-    assert len(catalogue["elective_catalogues"])==5
+    assert len(catalogue["elective_catalogues"])==7
+    elective_groups={group["slot"]:group for group in catalogue["elective_catalogues"]}
+    assert len(elective_groups["OE-I"]["options"])==24
+    assert len(elective_groups["OE-II"]["options"])==26
+    oe2={row["course_code"]:row for row in elective_groups["OE-II"]["options"]}
+    assert oe2["OEC753"]["credits"]=="4"
