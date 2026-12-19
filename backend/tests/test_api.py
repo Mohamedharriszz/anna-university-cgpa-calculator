@@ -126,3 +126,29 @@ def test_r2017_ai_ds_catalogue_is_explicitly_pending():
     entry=next(x for x in response.json() if x["catalogue_id"]=="AU_BTECH_AIDS_R2017_PENDING")
     assert entry["enabled_for_calculation"] is False and entry["total_programme_credits"] is None
     assert client.get("/api/v1/catalogue/ai-ds/r2017/MA3151").status_code==404
+
+def _enable_test_r2021(monkeypatch):
+    import app.main as api
+    registry=api.load_registry()
+    target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
+    target.update({"enabled":True,"status":"approved_for_calculation","credit_catalogue":"verified","calculation_api_ready":True})
+    catalogue={"ruleset_id":"AU_R2021_UG","enabled_for_calculation":True,"source_url":"https://example.edu/verified-curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True}]}
+    monkeypatch.setattr(api,"load_registry",lambda:registry)
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    return api
+
+def test_enabled_calculation_still_checks_course_credit_and_semester(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1}]})
+    assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
+    wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2}]})
+    assert wrong_semester.status_code==422 and "semester does not match" in str(wrong_semester.json()["detail"])
+
+def test_enabled_calculation_rejects_unknown_course(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"FAKE999","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==422 and "course code not found" in str(response.json()["detail"])
+
+def test_calculation_rejects_non_finite_credit_payload():
+    response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"CS101","grade":"O","credits":float("nan")}]})
+    assert response.status_code==422
