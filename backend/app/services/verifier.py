@@ -41,7 +41,24 @@ def verify_course(record: dict, catalogue: dict, ruleset: dict) -> VerificationR
              if str(row.get("course_code") or "").strip().upper() == code),
             None,
         )
-        source_url = catalogue.get("source_url")
+        if entry is None:
+            for group in catalogue.get("elective_catalogues", []):
+                option = next(
+                    (row for row in group.get("options", [])
+                     if str(row.get("course_code") or "").strip().upper() == code),
+                    None,
+                )
+                if option is not None:
+                    entry = {
+                        **option,
+                        "semester": group.get("semester"),
+                        "source_section": group.get("slot"),
+                        "source_pdf_page": group.get("source_pdf_page"),
+                        "source_url": group.get("source_url") or catalogue.get("source_url"),
+                        "eligible_for_gpa": True,
+                    }
+                    break
+        source_url = (entry.get("source_url") or catalogue.get("source_url")) if entry else catalogue.get("source_url")
         source_section = (entry.get("source_section") or entry.get("source_clause")) if entry else None
         cat_ruleset = catalogue.get("ruleset_id")
     else:
