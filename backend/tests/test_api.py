@@ -527,9 +527,11 @@ def test_regulation_resolver_rejects_unverified_programme_and_institution_scope(
             "programme": "CSE",
         },
     )
-    assert invalid_programme.status_code == 422
+    assert invalid_programme.status_code == 200
+    assert invalid_programme.json()["supported"] is False
+    assert invalid_programme.json()["calculation_enabled"] is False
 
-    for institution_type in ("university_department", "autonomous_affiliated"):
+    for institution_type in ("university_department", "autonomous_affiliated", "other"):
         response = client.post(
             "/api/v1/resolve-regulation",
             json={
