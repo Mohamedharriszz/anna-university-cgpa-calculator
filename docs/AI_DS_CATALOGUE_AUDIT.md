@@ -17,3 +17,16 @@ The official document heading says effective from AY 2026–27 to all students o
 
 ## Data safety
 All course records retain source URL, section and PDF page where extracted. Courses with no fixed code are represented as title/slot rows and cannot be looked up by course code. Electives, honours/minor, skill courses, internships and self-learning require student-specific policy handling. All catalogues remain disabled until a second-person source audit is complete.
+
+
+## Automated structural audit snapshot
+
+The repository's CI now checks that every catalogue row has a source PDF page, a source section/clause, a valid credit value, a valid fixed or eligible semester range, and no duplicate non-empty course code. It also reconciles the semester credit sums against the official totals recorded in each catalogue.
+
+| Curriculum | Rows | Course-code rows | Title-only rows | Elective-slot rows |
+|---|---:|---:|---:|---:|
+| R2021 AI & DS | 114 | 98 | 0 | 11 |
+| R2025 initial (2025-26) | 61 | 33 | 13 | 13 |
+| R2025 Revision 1 (2026-27) | 62 | 34 | 13 | 13 |
+
+The 2025 catalogues have substantial code-less title-only and elective-slot entries. They cannot be treated as a complete transcript-to-course-code mapping. The R2021 catalogue still has partial open-elective coverage and student-specific PE/OE selection. These are structural checks against the stored extraction and declared official totals, not an independent second-person audit of the source PDFs; all catalogues remain disabled.
