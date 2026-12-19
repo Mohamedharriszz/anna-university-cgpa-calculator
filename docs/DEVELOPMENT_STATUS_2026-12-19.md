@@ -71,3 +71,4 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - It calls the cohort-resolution API and locks the catalogue selector to the returned AI & DS curriculum mapping. Autonomous colleges and University Departments are rejected by the resolver.
 - The page warns that lateral entry, readmission, transfers and special University orders require manual review, and that the R2025 Revision 1 transition wording remains unresolved for continuing cohorts.
 - Calculation remains visibly locked. CI now extracts the inline frontend script and runs Node syntax validation before the backend test suite.
+- The review table switches to stacked record cards on narrow screens, and a static regression test rejects duplicate HTML element IDs. The admission-year and institution-type controls require explicit selections before resolving.
