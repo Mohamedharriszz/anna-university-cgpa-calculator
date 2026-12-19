@@ -58,3 +58,16 @@ def test_submission_audit_handles_empty_candidate_list():
     assert result["status"] == "review_required"
     assert result["detected_semesters"] == []
     assert result["warnings"] == []
+
+
+
+def test_submission_audit_accepts_parser_candidate_field_names():
+    result = audit_submission([
+        {"course_code_candidate": "MA3151", "semester_candidate": 1, "filename": "sem1.pdf"},
+        {"course_code_candidate": "CS3591", "semester_candidate": 3, "filename": "sem3.pdf"},
+    ])
+    assert result["missing_course_code_count"] == 0
+    assert result["unresolved_semester_count"] == 0
+    assert result["detected_semesters"] == [1, 3]
+    assert result["missing_intermediate_semesters"] == [2]
+    assert result["duplicate_course_codes"] == []
