@@ -448,7 +448,7 @@ def test_api_rejects_boolean_and_string_credits_before_calculation():
                     "grade": "O",
                     "credits": value,
                     "semester": 1,
-                ,"academic_case":"regular"}],
+                "academic_case":"regular"}],
             },
         )
         assert response.status_code == 422
@@ -464,7 +464,7 @@ def test_api_rejects_boolean_and_string_credits_before_calculation():
                 "grade": "O",
                 "credits": 10**1000,
                 "semester": 1,
-            ,"academic_case":"regular"}],
+            "academic_case":"regular"}],
         },
     )
     assert oversized.status_code == 422
@@ -482,7 +482,7 @@ def test_api_rejects_float_and_string_semester_values_without_coercion():
                     "grade": "O",
                     "credits": 4,
                     "semester": value,
-                ,"academic_case":"regular"}],
+                "academic_case":"regular"}],
             },
         )
         assert response.status_code == 422
@@ -500,7 +500,7 @@ def test_api_rejects_private_calculation_exclusion_flag_from_client():
                 "credits": 4,
                 "semester": 1,
                 "_exclude_from_gpa": True,
-            ,"academic_case":"regular"}],
+            "academic_case":"regular"}],
         },
     )
     assert response.status_code == 422
