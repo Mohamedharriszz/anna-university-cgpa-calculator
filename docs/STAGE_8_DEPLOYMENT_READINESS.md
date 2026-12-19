@@ -34,11 +34,12 @@
 1. Build from repository root: `docker build -f backend/Dockerfile -t anna-cgpa .`.
 2. Verify image runs as UID/GID 10001 and has a health check.
 3. Start with explicit memory, CPU and PID limits; verify `GET /health` and the AURA frontend route.
-4. Run synthetic PDF extraction and unsupported-file rejection tests.
-5. Confirm uploads are not persisted and temporary resources are closed.
-6. Run the full CI suite on the exact release commit.
-7. Review public exposure, CORS, gateway controls, logs, dependency updates and resource limits.
-8. Obtain explicit approval before creating or deploying any public service.
+4. Confirm OCR requests execute in the thread pool with a per-process concurrency cap of two; size the number of server workers against total memory and CPU.
+5. Run synthetic PDF extraction and unsupported-file rejection tests.
+6. Confirm uploads are not persisted and temporary resources are closed.
+7. Run the full CI suite on the exact release commit.
+8. Review public exposure, CORS, gateway controls, logs, dependency updates and resource limits.
+9. Obtain explicit approval before creating or deploying any public service.
 
 ## Academic calculation prohibition
 
@@ -48,7 +49,8 @@ Every official ruleset and catalogue remains disabled. The service must not pres
 
 - Stage 7 automated engineering acceptance: passed.
 - Container build/runtime smoke test: passed in CI on the previously verified code commit.
-- Non-root container and health-check configuration: added; CI verification is pending.
+- Non-root container and health-check configuration: verified by CI on the latest hardening commit.
+- OCR admission control and event-loop isolation: implemented; synthetic regression tests pending CI.
 - Public service: not deployed.
 - Production gateway: not configured.
 - Official CGPA calculation: locked.
