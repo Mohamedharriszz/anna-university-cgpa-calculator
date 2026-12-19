@@ -7,9 +7,13 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,6 +47,8 @@ jobs:
         run: |
           test "$(docker image inspect anna-cgpa:ci --format '{{.Config.User}}')" = "10001:10001"
           docker image inspect anna-cgpa:ci --format '{{json .Config.Healthcheck}}' | grep -q '127.0.0.1:8000/health'
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Env}}' | grep -q 'UVICORN_LIMIT_CONCURRENCY=32'
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Cmd}}' | grep -q -- '--limit-concurrency'
       - name: Smoke-test deployment container runtime
         run: |
           docker run -d --name anna-cgpa-ci --memory=1g --cpus=2 --pids-limit=128 -p 8000:8000 anna-cgpa:ci
