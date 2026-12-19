@@ -207,3 +207,43 @@ def test_chromium_upload_batch_limit(browser_page):
     page.locator("#extract").click()
     assert "Maximum 8 files per batch" in page.locator("#status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_drag_drop_and_reduced_motion(browser_page):
+    page, page_errors = browser_page
+    added = page.evaluate(
+        """() => {
+            const transfer = new DataTransfer();
+            transfer.items.add(new File(
+                [new Uint8Array([37, 80, 68, 70])],
+                "dragged-semester.pdf",
+                {type: "application/pdf"}
+            ));
+            const zone = document.querySelector("#dropZone");
+            zone.dispatchEvent(new DragEvent("dragover", {
+                bubbles: true, cancelable: true, dataTransfer: transfer
+            }));
+            const dragClassApplied = zone.classList.contains("drag");
+            zone.dispatchEvent(new DragEvent("drop", {
+                bubbles: true, cancelable: true, dataTransfer: transfer
+            }));
+            return {
+                count: document.querySelector("#files").files.length,
+                fileList: document.querySelector("#fileList").innerText,
+                dragClassApplied
+            };
+        }"""
+    )
+    assert added["count"] == 1
+    assert "dragged-semester.pdf" in added["fileList"]
+    assert added["dragClassApplied"] is True
+
+    page.emulate_media(reduced_motion="reduce")
+    motion = page.evaluate(
+        """() => ({
+            scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+            transitionDuration: getComputedStyle(document.querySelector(".btn")).transitionDuration
+        })"""
+    )
+    assert motion["scrollBehavior"] == "auto"
+    assert motion["transitionDuration"] == "0s"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
