@@ -197,6 +197,7 @@ def test_release_smoke_frontend_served_by_same_application_exposes_locked_flow()
         'id="files"',
         'id="review"',
         'id="calculationPanel"',
-        "Calculation remains locked",
+        "Accuracy before a number.",
+        "LOCKED",
     ):
         assert marker in html
