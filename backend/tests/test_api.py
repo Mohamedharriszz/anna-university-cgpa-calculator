@@ -519,24 +519,25 @@ def test_regulation_resolver_covers_all_verified_admission_cohorts():
 
 
 def test_regulation_resolver_rejects_unverified_programme_and_institution_scope():
-    for payload in (
-        {
+    invalid_programme = client.post(
+        "/api/v1/resolve-regulation",
+        json={
             "admission_academic_year": "2025-26",
             "institution_type": "non_autonomous_affiliated",
             "programme": "CSE",
         },
-        {
-            "admission_academic_year": "2025-26",
-            "institution_type": "university_department",
-            "programme": "AI_DS",
-        },
-        {
-            "admission_academic_year": "2025-26",
-            "institution_type": "autonomous_affiliated",
-            "programme": "AI_DS",
-        },
-    ):
-        response = client.post("/api/v1/resolve-regulation", json=payload)
+    )
+    assert invalid_programme.status_code == 422
+
+    for institution_type in ("university_department", "autonomous_affiliated"):
+        response = client.post(
+            "/api/v1/resolve-regulation",
+            json={
+                "admission_academic_year": "2025-26",
+                "institution_type": institution_type,
+                "programme": "AI_DS",
+            },
+        )
         assert response.status_code == 200
         assert response.json()["supported"] is False
         assert response.json()["calculation_enabled"] is False
