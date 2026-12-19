@@ -11,7 +11,7 @@ This project supports Anna University programmes only when the exact institution
 - **R2025 Revision 1 (2026)**: B.Tech. AI & DS curriculum for the 2026-2027 batch; total programme credits 167. Semester I makerspace structure differs from the initial R2025 curriculum. Do not merge the two catalogues.
 
 ## Programme catalogues
-- `ai_ds_r2021_extracted.json`: full fixed-course and slot extraction for all eight semesters plus identified PE vertical and management elective codes. Open elective catalogue is still partial; elective registration and skill-course substitutions need student-specific review.
+- `ai_ds_r2021_extracted.json`: fixed course codes/credits checked across all eight semesters; the 46 distinct professional-elective codes and six management-elective codes are pinned against the official syllabus. Open-elective slots are supplied by other programmes, so college offerings and student registration still require transcript-level review.
 - `ai_ds_r2025_2025_26.json`: initial R2025 AI & DS course structure and curriculum version.
 - `ai_ds_r2025_rev1_2026_27.json`: R2025 Revision 1 AI & DS course structure and curriculum version.
 
@@ -32,7 +32,7 @@ These policies remain research-only and all calculation APIs stay disabled until
 
 
 ## R2017 AI & DS programme catalogue
-The official R2017 AI & DS syllabus is available from Anna University. An initial transcription has now been added to `ai_ds_r2017_pending.json`: all eight semester summary tables, 183 total credits, and the five professional-elective option groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft: independent row-by-row verification, institution-specific elective availability, transcript mapping, and special PE/OE substitution rules remain incomplete. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
+The official R2017 AI & DS syllabus transcription in `ai_ds_r2017_pending.json` now has exact course-code/credit assertions for the fixed coded rows in all eight semesters, all five PE groups, and both OE groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft because college-specific elective availability, student transcript mapping, and the special skill-based PE/OE substitution calculation are not implemented. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
 
 
 ## Special academic-case implementation status (fail-closed)
@@ -54,9 +54,9 @@ The registry entry `AU_R2020_UG_UNVERIFIED` is retained only as a cohort-mapping
 - Official Anna University R2017 AI & DS curriculum PDF: https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf
 - The syllabus summary states 183 total credits and publishes eight semester totals; the extracted draft records those totals and the fixed courses/elective slots.
 - The official syllabus separately lists PE-I through PE-V option groups. The AI & DS-specific R2017 open-elective PDF has also been transcribed: OE-I has 24 options and OE-II has 26 options (including one four-credit option).
-- This is a transcription milestone, not independent verification. The R2017 catalogue and calculation route remain disabled.
+- Fixed semester-table course codes/credits and PE/OE option-code sets have now been checked against the official syllabus PDFs with regression tests. The R2017 catalogue and calculation route remain disabled pending institution-specific availability and special-case handling.
 
-The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf. The extracted options remain draft data pending independent review and local availability confirmation.
+The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf.
 
 ## Catalogue integrity audit (2026-12-20)
 
@@ -66,7 +66,7 @@ A structural audit reconciled semester credit totals by summing every curriculum
 - R2025 initial AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
 - R2025 Revision 1 AI & DS: 167 credits; semester totals 23, 26, 25, 22, 25, 23, 15, 8.
 
-This is an arithmetic reconciliation of the current extracted JSON against its recorded official summary, not independent verification of each course row against the source PDF. Rows without course codes are explicit curriculum slots or title-only entries and cannot be used as exact transcript course-code matches. The R2017 elective option groups remain draft transcriptions; R2021 open-elective coverage and institution-specific offerings remain incomplete. The new catalogue integrity tests enforce semester totals, code uniqueness, source metadata shape, R2017 option counts and disabled calculation gates. All catalogues remain disabled.
+This arithmetic reconciliation is now supplemented by source-backed code/credit assertions for fixed R2017 and R2021 semester rows, R2017 PE/OE/management elective lists, and R2025 coded Semester I–IV rows. Rows without course codes are explicit curriculum slots or title-only entries and cannot be used as exact transcript course-code matches. R2021 open-elective offerings and all institution-specific registrations remain transcript-level checks. Catalogue integrity tests enforce semester totals, code uniqueness, source metadata shape, verified elective-code sets and disabled calculation gates. All catalogues remain disabled.
 
 ## R2025 Revision 1 transition applicability — unresolved gate
 
@@ -84,7 +84,7 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 
 - The five R2017 Professional Elective groups (PE-I through PE-V) were checked against the official AI & DS syllabus elective tables (printed pages 5–6).
 - The integrity test now asserts the exact five course codes in each PE group, not only the option count and uniqueness.
-- The 24 OE-I and 26 OE-II options remain extracted draft lists; their complete row-by-row verification and institution-specific offering checks remain open. The R2017 catalogue remains disabled.
+- The exact code sets for all 24 OE-I and 26 OE-II options are now pinned against the official Open Electives PDF. College-specific offerings and the student's actual registration remain open checks. The R2017 catalogue remains disabled.
 
 ### R2021 AI & DS semester-table audit
 
