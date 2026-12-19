@@ -39,7 +39,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 - `POST /api/v1/resolve-regulation` — maps a supported admission cohort and institution type to a candidate regulation; never enables calculations
 - `POST /api/v1/extract` — one PDF/image
 - `POST /api/v1/extract/batch` — up to 8 files
-- `GET /api/v1/catalogue/ai-ds/r2017/{course_code}` — currently returns pending status until R2017 course-credit extraction is completed
+- `GET /api/v1/catalogue/ai-ds/r2017/{course_code}` — returns extracted R2017 AI & DS fixed-course/elective draft records with provenance; all results remain unverified and unusable for official calculation
 - `GET /api/v1/catalogue/ai-ds/r2021/{course_code}` — unverified lookup
 - `GET /api/v1/catalogue/ai-ds/r2025/{curriculum_version}/{course_code}` — `2025-26` or `2026-27-rev1`
 - `POST /api/v1/calculate` — intentionally locked until an approved regulation and credit catalogue are available
