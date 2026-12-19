@@ -34,10 +34,15 @@
    - It is clearly a reviewed OCR extraction, not an official transcript or CGPA report.
    - Existing JSON export remains available.
 
+## Additional work completed after the five workstreams
+
+- Hardened course verification so semester evidence is mandatory whenever a course has a fixed or eligible semester in the catalogue.
+- Rejected malformed catalogue semester values such as fractional numbers, booleans and out-of-range values.
+- Resolved the 2020-2021 non-autonomous affiliated-college cohort mapping to R2017 using the official R2017 applicability clause and the 30th Academic Council minutes (VC 30.21). The registry retains this as a mapping record, not a standalone R2020 regulation.
+
 ## Explicitly not completed
 
 - Independent second-person verification of all official regulation clauses and catalogue rows.
-- Resolution of the 2020 admission-cohort transition path.
 - Complete R2017 AI & DS course-credit extraction and reconciliation.
 - Complete open-elective / student-specific PE-OE / Honours-Minor / internship policy implementation.
 - Actual repeat/arrear and revaluation calculation logic.
