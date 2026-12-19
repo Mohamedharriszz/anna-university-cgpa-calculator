@@ -29,6 +29,8 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert '/api/v1/resolve-regulation' in response.text
     assert 'id="catalogueVersion" disabled' in response.text
     assert "Resolve the regulation first." in response.text
+    assert "tbody tr[data-filename]" in response.text
+    assert 'content:"Course code"' in response.text
 def test_client_cannot_submit_calculation_exclusion_flag():
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True}]})
     assert r.status_code==422
