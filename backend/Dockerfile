@@ -4,7 +4,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    TMPDIR=/tmp
+    TMPDIR=/tmp \
+    UVICORN_LIMIT_CONCURRENCY=32
 
 WORKDIR /workspace
 
@@ -28,4 +29,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
     CMD ["python", "-c", "from urllib.request import urlopen; r=urlopen('http://127.0.0.1:8000/health', timeout=2); assert r.status == 200"]
 
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --timeout-keep-alive 5 --timeout-graceful-shutdown 20"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --timeout-keep-alive 5 --timeout-graceful-shutdown 20 --limit-concurrency ${UVICORN_LIMIT_CONCURRENCY:-32}"]
