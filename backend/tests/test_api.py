@@ -25,7 +25,7 @@ def test_extract_pdf_text():
     assert r.json()["submission_audit"]["review_required"] is True
 def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
-    assert "Print review report" in r.text and "window.print()" in r.text
+    assert 'id="printReview"' in r.text and "window.print()" in r.text
     assert 'value="r2017">R2017 — AI &amp; DS (source-checked; calculation locked)' in r.text
 
 
@@ -38,7 +38,7 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert '/api/v1/resolve-regulation' in response.text
     assert 'id="catalogueVersion" disabled' in response.text
     assert "Resolve the academic profile first." in response.text
-    assert "Upload-set warnings" in response.text
+    assert "Upload-set notes:" in response.text
     assert "does not confirm transcript completeness" in response.text
     assert "File errors:" in response.text
     import re
@@ -576,8 +576,8 @@ def test_regulation_resolver_rejects_unverified_programme_and_institution_scope(
 def test_frontend_requires_explicit_admission_year_and_institution_selection():
     html = client.get("/").text
     assert '<select id="admissionYear">' in html
-    assert 'value="" selected disabled>Select admission year' in html
-    assert 'value="" selected disabled>Select institution type' in html
+    assert 'value="" selected disabled>Select year' in html
+    assert 'value="" selected disabled>Select institution' in html
     assert "Select both your admission academic year and institution type first." in html
 
 
