@@ -364,3 +364,59 @@ def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeyp
     })
     assert response.status_code==422
     assert "duplicate course record" in str(response.json()["detail"])
+
+
+
+def test_api_rejects_boolean_and_string_credits_before_calculation():
+    for value in (True, "4"):
+        response = client.post(
+            "/api/v1/calculate",
+            json={
+                "ruleset_id": "AU_R2021_UG",
+                "catalogue_id": "r2021",
+                "courses": [{
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": value,
+                    "semester": 1,
+                }],
+            },
+        )
+        assert response.status_code == 422
+        assert "credits must be supplied as a JSON number" in str(response.json()["detail"])
+
+
+def test_api_rejects_float_and_string_semester_values_without_coercion():
+    for value in (1.0, 1.5, "1", True):
+        response = client.post(
+            "/api/v1/calculate",
+            json={
+                "ruleset_id": "AU_R2021_UG",
+                "catalogue_id": "r2021",
+                "courses": [{
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": value,
+                }],
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_api_rejects_private_calculation_exclusion_flag_from_client():
+    response = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [{
+                "course_code": "MA3151",
+                "grade": "O",
+                "credits": 4,
+                "semester": 1,
+                "_exclude_from_gpa": True,
+            }],
+        },
+    )
+    assert response.status_code == 422
