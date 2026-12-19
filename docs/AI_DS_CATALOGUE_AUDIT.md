@@ -10,7 +10,7 @@ Official AI&DS open-elective syllabus: https://cac.annauniv.edu/aidetails/afug_2
 - Programme total: 183 credits; semester totals 25, 25, 23, 23, 25, 22, 24 and 16.
 - Fixed coded semester course codes and credits are pinned by exact regression tests.
 - PE-I through PE-V option-code sets and OE-I (24 options)/OE-II (26 options) code sets are pinned against the official PDFs. OEC753 Signals and Systems carries 4 credits; the other listed OE options carry 3 credits.
-- The student's actual registered elective code and college offering must still be checked. Skill-based PE/OE replacement and dropped-course grade-point policy remain unsupported.
+- The seven code-less PE/OE slot rows also have exact semester/title/credit regression checks. The student's actual registered elective code and college offering must still be checked. Skill-based PE/OE replacement and dropped-course grade-point policy remain unsupported.
 - The catalogue remains calculation-locked even though its published coded rows and elective code lists are source-checked.
 
 ## R2021 — affiliated non-autonomous B.Tech. AI & DS
