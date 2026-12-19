@@ -46,7 +46,9 @@ def test_catalogue_lookup_separates_source_verification_from_calculation_approva
     r=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
     assert r.status_code==200 and r.json()["credits"]=="4"
     assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert "checked against official" in r.json()["source_verification_status"]
     assert r.json()["calculation_approved"] is False
+    assert r.json()["calculation_approval_status"].startswith("not_approved")
     assert r.json()["usable_for_calculation"] is False
 def test_batch_extract_multiple_files():
     from io import BytesIO
