@@ -80,3 +80,9 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - A regression test now pins this distinction so the two admission-year catalogues cannot silently collapse into one.
 - This confirms catalogue transcription for the listed semester-summary rows only; it does not resolve the University-wide transition wording on the Revision 1 cover or independently audit every elective stream option.
 
+### R2017 AI & DS elective-code spot check
+
+- The five R2017 Professional Elective groups (PE-I through PE-V) were checked against the official AI & DS syllabus elective tables (printed pages 5–6).
+- The integrity test now asserts the exact five course codes in each PE group, not only the option count and uniqueness.
+- The 24 OE-I and 26 OE-II options remain extracted draft lists; their complete row-by-row verification and institution-specific offering checks remain open. The R2017 catalogue remains disabled.
+
