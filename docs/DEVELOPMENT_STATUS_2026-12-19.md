@@ -6,7 +6,7 @@
    - Added CI checks for catalogue source URL/page/section metadata, semester ranges, credits, duplicate course codes and GPA eligibility metadata.
    - Added reconciliation of extracted semester credit sums against the official semester totals stored for R2021, R2025 initial and R2025 Revision 1.
    - Recorded row counts and unresolved code-less title/elective entries in `AI_DS_CATALOGUE_AUDIT.md`.
-   - This is a structural audit of repository data, not an independent second-person audit of every source-PDF row. Regulations remain disabled.
+   - Follow-up source-backed tests now pin R2017 fixed course codes/credits and PE/OE option sets, R2021 fixed course codes/credits and PE/management options, and R2025 initial/Revision 1 semester-table rows. This is a reproducible source transcription audit, not an independent second-person audit of every regulation clause or local college offering. Regulations remain disabled.
 
 2. **Special academic cases**
    - Added an explicit fail-closed academic-case gate.
@@ -42,9 +42,10 @@
 
 ## Explicitly not completed
 
-- Independent second-person verification of all official regulation clauses and catalogue rows.
-- Complete R2017 AI & DS course-credit extraction and reconciliation.
-- Complete open-elective / student-specific PE-OE / Honours-Minor / internship policy implementation.
+- Independent second-person verification of all official regulation clauses and local college curriculum/offerings.
+- R2025 Revision 1 transition applicability for continuing cohorts.
+- Student-specific PE/OE registration, institution-specific elective availability, and R2017 skill-based PE/OE replacement policy implementation.
+- Honours/Minor, internship, additional-course and other exceptional academic-policy implementation.
 - Actual repeat/arrear and revaluation calculation logic.
 - Live PaddleOCR model benchmarking and representative labelled result-document evaluation.
 - Production frontend deployment or official calculation activation.
@@ -84,3 +85,14 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Added exhaustive API regression coverage for every currently mapped admission cohort from AY 2017–18 through AY 2026–27, asserting that the resolver never enables calculation.
 - Added explicit rejection tests for unsupported programme and institution types, and for frontend use without selecting both academic year and institution type.
 - Added upload-boundary tests for empty and oversized files, unsupported extensions, corrupt PDFs, oversized image dimensions, and extreme PDF page dimensions. These exercise existing safety limits without downloading or extracting external datasets.
+
+## Calculation correctness status (2026-12-20)
+
+- The ordinary first-attempt deterministic GPA engine is covered for all three regulation grade tables, excluded versus zero-point denominator behaviour, credit-weighted CGPA aggregation, order invariance, half-up rounding, invalid/non-finite values and the Anna University 10-point grade scale.
+- GPA and CGPA now have separate API routes. The GPA route accepts one semester only; the CGPA route groups verified courses across semesters and computes the credit-weighted cumulative result.
+- These are implementation/test milestones, not production approval. All official registry and catalogue gates remain disabled; unsupported special cases continue to fail closed.
+
+## Source-verification status semantics
+
+- Catalogue lookup responses now report source verification separately from calculation approval. Source-checked course rows can be displayed with provenance while calculation remains locked.
+- All four AI & DS catalogue versions now expose source-verification status and a separate not-approved calculation status. The R2017 catalogue is source-checked for its fixed coded rows and published PE/OE option sets; local offering and special-policy checks remain open.
