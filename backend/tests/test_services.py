@@ -119,3 +119,23 @@ def test_ocr_evaluation_harness_reports_field_accuracy_and_course_code_cer():
     assert metrics["grade"]["exact_accuracy"]==0.5
     assert metrics["semester"]["missing_predictions"]==1
     assert metrics["course_code"]["character_error_rate"]>0
+
+def test_verifier_requires_semester_for_fixed_semester_course():
+    catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I","semester":1,"eligible_for_gpa":True}]}
+    result=verify_course({"course_code":"CS101","grade":"O","credits":4},catalogue,FIXTURE)
+    assert not result.valid
+    assert "semester is required to verify the course against the selected curriculum" in result.errors
+
+
+@pytest.mark.parametrize("semester", [1.5, True, "1.5", 0, 9])
+def test_verifier_rejects_invalid_catalogue_semester_values(semester):
+    catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I","semester":semester,"eligible_for_gpa":True}]}
+    result=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":1},catalogue,FIXTURE)
+    assert not result.valid
+    assert "catalogue contains an invalid semester value" in result.errors
+
+
+def test_verifier_rejects_catalogue_without_semester_metadata():
+    catalogue={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I","eligible_for_gpa":True}]}
+    result=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":1},catalogue,FIXTURE)
+    assert not result.valid and "catalogue semester metadata is incomplete" in result.errors
