@@ -16,13 +16,17 @@ app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 
 
 def _json_safe_validation_value(value):
+    if isinstance(value, BaseException):
+        return str(value)
     if isinstance(value, float) and not math.isfinite(value):
         return str(value)
     if isinstance(value, dict):
         return {str(key): _json_safe_validation_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_safe_validation_value(item) for item in value]
-    return value
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
 
 
 @app.exception_handler(RequestValidationError)
