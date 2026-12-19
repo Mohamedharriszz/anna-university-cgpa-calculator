@@ -583,7 +583,7 @@ def test_frontend_requires_explicit_admission_year_and_institution_selection():
     assert '<select id="admissionYear">' in html
     assert 'value="" selected disabled>Select year' in html
     assert 'value="" selected disabled>Select institution' in html
-    assert "Select both your admission academic year and institution type first." in html
+    assert "Select both your admission year and institution type first." in html
 
 
 
