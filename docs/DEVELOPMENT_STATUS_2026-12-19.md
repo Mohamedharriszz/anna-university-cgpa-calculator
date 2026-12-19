@@ -57,3 +57,10 @@ All official regulation and catalogue calculation switches remain disabled. Pass
 ## Cohort resolver addition
 
 A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the supported full-time AI & DS non-autonomous affiliated-college admission cohorts to their regulation and curriculum candidate. The 2020-21 cohort maps to R2017; 2021-22 through 2024-25 map to R2021; 2025-26 maps to initial R2025; 2026-27 maps to R2025 Revision 1. Autonomous colleges and University Departments are explicitly excluded. Unknown years return unsupported. The endpoint always returns `calculation_enabled: false`; this is cohort identification only, not academic approval.
+
+## API input hardening update (2026-12-20)
+
+- Calculation API course credits now require a JSON numeric value; booleans and numeric strings are rejected before calculation, and non-finite values remain rejected.
+- Semester input now uses strict integer validation, rejecting booleans, floats (including integral floats), and numeric strings rather than silently coercing them.
+- The calculation request and course models reject unknown fields, including the private _exclude_from_gpa switch; only trusted server-side verification may determine GPA exclusion.
+- Added API regression tests for these cases, including an oversized integer credit payload. Official calculation gates remain disabled.
