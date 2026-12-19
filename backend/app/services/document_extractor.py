@@ -73,7 +73,13 @@ def extract_document(filename:str,data:bytes)->dict:
         except RuntimeError: raise
         except Exception as exc: raise ValueError("Unreadable or corrupt PDF") from exc
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
-        if all_tokens: _annotate_candidates(parsed,all_tokens)
+        if all_tokens:
+            _annotate_candidates(parsed,all_tokens)
+            for candidate in parsed.get("course_candidates",[]):
+                if candidate["ocr_calibration"]["course_code"]["confidence"]==0.0:
+                    candidate["ocr_calibration"]["course_code"]["confidence"]=confidence_for_token(all_tokens,candidate["course_code_candidate"])
+                if candidate.get("grade_candidate") and candidate["ocr_calibration"]["grade"]["confidence"]==0.0:
+                    candidate["ocr_calibration"]["grade"]["confidence"]=confidence_for_token(all_tokens,candidate["grade_candidate"])
         return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
     if suffix in {".png",".jpg",".jpeg",".webp",".bmp"}:
         tokens=_ocr_tokens(validate_image(data)); raw_text=tokens_to_text(tokens); parsed=_annotate_candidates(parse_result_text(raw_text),tokens)
