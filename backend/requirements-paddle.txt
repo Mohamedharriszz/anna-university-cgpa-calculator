@@ -1,0 +1,4 @@
+# Optional PaddleOCR engine. Install backend/requirements.txt first.
+# PaddlePaddle wheel availability varies by OS, Python and CPU/GPU runtime.
+paddlepaddle>=3.0,<4
+paddleocr>=3.0,<4

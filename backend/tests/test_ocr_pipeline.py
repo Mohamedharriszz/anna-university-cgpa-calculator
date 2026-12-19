@@ -1,0 +1,26 @@
+from io import BytesIO
+from PIL import Image
+from app.services.ocr import OCRToken,tokens_to_text,TesseractAdapter
+def test_tokens_reconstructed_into_rows():
+    tokens=[OCRToken("SEMESTER",.99,(10,10,90,30),"test"),OCRToken("IV",.99,(100,10,120,30),"test"),OCRToken("CS3591",.98,(10,50,80,70),"test"),OCRToken("Computer",.98,(90,50,170,70),"test"),OCRToken("Networks",.98,(180,50,260,70),"test"),OCRToken("A",.98,(300,50,315,70),"test")]
+    assert tokens_to_text(tokens)=="SEMESTER IV\nCS3591 Computer Networks A"
+def test_tesseract_adapter_keeps_boxes_and_confidence(monkeypatch):
+    import pytesseract
+    monkeypatch.setattr(pytesseract,"image_to_data",lambda *a,**k:{"text":["MA3151",""],"conf":["96.0","-1"],"left":[10,0],"top":[20,0],"width":[70,0],"height":[15,0]})
+    tokens=TesseractAdapter().extract(Image.new("RGB",(100,100),"white"))
+    assert len(tokens)==1 and tokens[0].box==(10,20,80,35) and tokens[0].confidence==.96
+def test_image_extraction_uses_line_layout(monkeypatch):
+    import app.services.document_extractor as extractor
+    monkeypatch.setattr(extractor,"_ocr_tokens",lambda image:[OCRToken("SEMESTER",.99,(10,10,90,30),"mock"),OCRToken("I",.99,(100,10,110,30),"mock"),OCRToken("MA3151",.98,(10,50,80,70),"mock"),OCRToken("Matrices",.98,(90,50,170,70),"mock"),OCRToken("A+",.98,(180,50,205,70),"mock")])
+    b=BytesIO(); Image.new("RGB",(300,100),"white").save(b,format="PNG")
+    result=extractor.extract_document("result.png",b.getvalue())
+    assert result["candidate_count"]==1 and result["course_candidates"][0]["grade_candidate"]=="A+" and result["course_candidates"][0]["semester_candidate"]==1
+def test_pdf_page_limit():
+    from reportlab.pdfgen import canvas
+    b=BytesIO(); c=canvas.Canvas(b)
+    for _ in range(31): c.drawString(40,750,"Page"); c.showPage()
+    c.save()
+    from app.services.document_extractor import extract_document
+    try: extract_document("too-many.pdf",b.getvalue())
+    except ValueError as exc: assert "30-page limit" in str(exc)
+    else: raise AssertionError("Expected page-limit rejection")
