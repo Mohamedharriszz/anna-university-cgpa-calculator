@@ -33,7 +33,7 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 - Docker build, security-default verification and runtime smoke test: passed.
 - This is CI evidence only, not a production security or capacity certification.
 
-Run #313 failed because a test expected a fixed 1600×900 output even though the preprocessing code intentionally scales the shorter edge to 1600 while preserving aspect ratio (actual 2844×1600). The assertion was corrected in commit `45a63b77ca92d4d6ac75f6c341a2b7d1ce5a918b`. The parser now flags possible OCR character confusions as suggestions without silently rewriting course codes (commits `3a06920e70d02a3bf054db05f430d6076f1e8b86` and `aa4a46c3fe462db926f10ba7f427b7f01a17aabb`). Run #314 was observed in progress for the resize-test correction; it predates the parser commits. A successful full CI run on the exact latest branch head is required before G1 can return to PASS.
+Run #313 failed because a test expected a fixed 1600×900 output even though the preprocessing code intentionally scales the shorter edge to 1600 while preserving aspect ratio (actual 2844×1600). The assertion was corrected in commit `45a63b77ca92d4d6ac75f6c341a2b7d1ce5a918b`. The parser now flags possible OCR character confusions as suggestions without silently rewriting course codes (commits `3a06920e70d02a3bf054db05f430d6076f1e8b86` and `aa4a46c3fe462db926f10ba7f427b7f01a17aabb`). The PDF fallback now retries pages whose native text contains only ambiguous course-code candidates (commits `166bfc3e085f2ce18c55c9b2c6cc55fed3d65168` and `070782a136884fc3dbf753c08afa67996296bd2a`). Run #314 was cancelled by the newer PR update before tests started. No successful workflow run is yet confirmed for the newest branch head. A successful full CI run on the exact latest branch head is required before G1 can return to PASS.
 
 ## G2 — gateway controls (BLOCKED)
 
@@ -142,5 +142,5 @@ Deployment is a separate, explicit decision after G1–G9 are evidenced. Approva
 
 | Date | Gate | Evidence reference | Reviewer | Decision |
 |---|---|---|---|---|
-| 2026-12-20 | G1 | CI #313 failed on aspect-ratio test expectation; #314 queued/in progress for correction; parser commits added after #314 | Automated CI | PENDING |
+| 2026-12-20 | G1 | CI #313 failed on aspect-ratio test expectation; #314 cancelled by newer updates; OCR parser/fallback commits added after #314; exact-head CI not yet confirmed | Automated CI | PENDING |
 | — | G2–G10 | Not yet supplied | — | BLOCKED |
