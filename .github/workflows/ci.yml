@@ -56,7 +56,7 @@ jobs:
                       assert response.status == 200
                       assert b'"status":"ok"' in response.read()
                   break
-              except (URLError, TimeoutError, AssertionError) as exc:
+              except (URLError, OSError, TimeoutError, AssertionError) as exc:
                   last_error = exc
                   time.sleep(1)
           else:
