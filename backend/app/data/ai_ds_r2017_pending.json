@@ -25,7 +25,9 @@
     "Professional Elective I-V options are separately recorded. Open Elective I-II are only represented as three-credit semester slots; the approved OE option catalogue remains incomplete.",
     "Do not infer individual PE/OE course selection from the semester slot. The student's actual transcript course code must match an approved elective list.",
     "R2017 special skill-based PE/OE replacement and dropped-course grade-point computation require separate implementation.",
-    "R2017 grade policy and all catalogue entries remain disabled for official calculations pending independent review."
+    "R2017 grade policy and all catalogue entries remain disabled for official calculations pending independent review.",
+    "The official AI & DS-specific R2017 open-elective PDF has now been transcribed for OE-I (Semester V, 24 options) and OE-II (Semester VII, 26 options). One OE-II option, OEC753 Signals and Systems, carries 4 credits; the other listed OE options carry 3 credits.",
+    "Open-elective option lists are transcription drafts and still require independent review and institution-specific availability checks."
   ],
   "elective_catalogues": [
     {
@@ -156,6 +158,322 @@
           "AD8016",
           "Information Extraction and Retrieval"
         ]
+      ]
+    },
+    {
+      "slot": "OE-I",
+      "semester": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf",
+      "source_pdf_page": 1,
+      "options": [
+        {
+          "course_code": "OCE551",
+          "title": "Air Pollution and Control Engineering",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OMD551",
+          "title": "Basic of Biomedical Instrumentation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT552",
+          "title": "Basics of Bioinformatics",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBM551",
+          "title": "Bio Chemistry",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OTL552",
+          "title": "Digital Audio Engineering",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OME551",
+          "title": "Energy Conservation and Management",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT553",
+          "title": "Fundamentals of Nutrition",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCE552",
+          "title": "Geographic Information System",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OPY551",
+          "title": "Herbal Technology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OMD552",
+          "title": "Hospital Waste Management",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCH551",
+          "title": "Industrial Nanotechnology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT551",
+          "title": "Introduction to Bioenergy and Biofuels",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OME553",
+          "title": "Industrial Safety Engineering",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEI551",
+          "title": "Logic and Distributed Control Systems",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBM552",
+          "title": "Medical Physics",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OML552",
+          "title": "Microscopy",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT554",
+          "title": "Principles of Food Preservation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OMF551",
+          "title": "Product Design and Development",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OAN551",
+          "title": "Sensors and Transducers",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OTL551",
+          "title": "Space Time Wireless Communication",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OTL553",
+          "title": "Telecommunication Network Management",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OMD553",
+          "title": "Telehealth Technology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OTL554",
+          "title": "Wavelets and its Applications",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OIM551",
+          "title": "World Class Manufacturing",
+          "credits": "3",
+          "category": "OE"
+        }
+      ]
+    },
+    {
+      "slot": "OE-II",
+      "semester": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf",
+      "source_pdf_page": 1,
+      "options": [
+        {
+          "course_code": "OAI751",
+          "title": "Agricultural Finance, Banking and Co-operation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEE751",
+          "title": "Basic Circuit Theory",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBM751",
+          "title": "Basics of Human Anatomy and Physiology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OGI751",
+          "title": "Climate Change and its Impact",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OPY751",
+          "title": "Clinical Trials",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEC751",
+          "title": "Electronic Devices",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OML752",
+          "title": "Electronic Materials",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCH752",
+          "title": "Energy Technology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCE751",
+          "title": "Environmental and Social Impact Assessment",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OGI752",
+          "title": "Fundamentals of Planetary Remote Sensing",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEN751",
+          "title": "Green Building Design",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBM752",
+          "title": "Hospital Management",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEE752",
+          "title": "Introduction to Renewable Energy Systems",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT753",
+          "title": "Introduction of Cell Biology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OMF751",
+          "title": "Lean Six Sigma",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OAN751",
+          "title": "Low Cost Automation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEC754",
+          "title": "Medical Electronics",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEC756",
+          "title": "MEMS and NEMS",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OBT752",
+          "title": "Microbiology",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCH751",
+          "title": "Process Modeling and Simulation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OIE751",
+          "title": "Robotics",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OEC753",
+          "title": "Signals and Systems",
+          "credits": "4",
+          "category": "OE"
+        },
+        {
+          "course_code": "OME752",
+          "title": "Supply Chain Management",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OME753",
+          "title": "Systems Engineering",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OTL751",
+          "title": "Telecommunication System Modeling and Simulation",
+          "credits": "3",
+          "category": "OE"
+        },
+        {
+          "course_code": "OCY751",
+          "title": "Waste Water Treatment",
+          "credits": "3",
+          "category": "OE"
+        }
       ]
     }
   ],
