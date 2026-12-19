@@ -24,7 +24,8 @@
     "NCC Credit Courses Levels 1-3 are recorded but excluded from CGPA.",
     "Mandatory Courses I and II are non-credit courses.",
     "Professional electives and open electives are selected from separate approved lists; the catalogue includes the AI&DS vertical and management electives, but open-elective catalogues are incomplete.",
-    "All extracted credits are informational until independent audit."
+    "All extracted credits are informational until independent audit.",
+    "NCC Credit Course Levels 1-3 have zero contribution to the official programme-credit totals and are excluded from CGPA; the curriculum semester totals reconcile only when these rows are not counted."
   ],
   "courses": [
     {
@@ -235,13 +236,14 @@
       "semester": 2,
       "course_code": null,
       "title": "NCC Credit Course Level 1",
-      "credits": "2",
+      "credits": "0",
       "category": "-",
       "kind": "ncc_excluded",
       "source_section": "Semester II",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
     },
     {
       "semester": 2,
@@ -463,13 +465,14 @@
       "semester": 4,
       "course_code": null,
       "title": "NCC Credit Course Level 2",
-      "credits": "3",
+      "credits": "0",
       "category": "-",
       "kind": "ncc_excluded",
       "source_section": "Semester IV",
       "source_pdf_page": 6,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
     },
     {
       "semester": 4,
@@ -553,7 +556,7 @@
       "source_section": "Semester V",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 5,
@@ -565,7 +568,7 @@
       "source_section": "Semester V",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 5,
@@ -625,7 +628,7 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 6,
@@ -637,7 +640,7 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 6,
@@ -649,7 +652,7 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 6,
@@ -661,7 +664,7 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 6,
@@ -673,7 +676,7 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 6,
@@ -697,7 +700,8 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
     },
     {
       "semester": 7,
@@ -721,7 +725,7 @@
       "source_section": "Semester VII",
       "source_pdf_page": 8,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 7,
@@ -733,7 +737,7 @@
       "source_section": "Semester VII",
       "source_pdf_page": 8,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 7,
@@ -745,7 +749,7 @@
       "source_section": "Semester VII",
       "source_pdf_page": 8,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 7,
@@ -757,7 +761,7 @@
       "source_section": "Semester VII",
       "source_pdf_page": 8,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": true
+      "eligible_for_gpa": null
     },
     {
       "semester": 8,

@@ -4,7 +4,6 @@
   "institution_scope": "Anna University non-autonomous affiliated institutions",
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 initial curriculum",
-  "effective_admission_year": "2025-2026",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
   "source_status": "official curriculum extracted from semester summary; page-by-page reconciliation pending",
   "enabled_for_calculation": false,
@@ -758,5 +757,7 @@
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
       "eligible_for_gpa": true
     }
-  ]
+  ],
+  "effective_academic_year": "2025-2026",
+  "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices."
 }

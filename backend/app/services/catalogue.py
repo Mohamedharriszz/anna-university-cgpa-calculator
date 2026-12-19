@@ -10,7 +10,7 @@ def list_catalogues()->list[dict]:
     out=[]
     for catalogue_id in CATALOGUE_FILES:
         data=load_catalogue(catalogue_id)
-        out.append({k:data.get(k) for k in ("catalogue_id","programme","ruleset_id","curriculum_revision","effective_admission_years","effective_admission_year","enabled_for_calculation","total_programme_credits","source_url","source_status")})
+        out.append({k:data.get(k) for k in ("catalogue_id","programme","ruleset_id","curriculum_revision","effective_admission_years","effective_admission_year","effective_academic_year","application_scope","applicability_note","enabled_for_calculation","total_programme_credits","source_url","source_status")})
     return out
 def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:str="r2021"):
     data=load_catalogue(catalogue_id)

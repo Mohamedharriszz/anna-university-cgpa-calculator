@@ -17,3 +17,9 @@ This project supports Anna University programmes only when the exact institution
 
 ## Calculation gate
 All catalogues and regulation rulesets remain disabled for official calculation. Extracted catalogue credits are informational until each row, source page, elective choice, programme rule and transcript mapping is independently reconciled. OCR credits are never trusted.
+
+
+## R2019 and 2020 cohort distinction
+The R2019 B.E./B.Tech. regulation PDF explicitly scopes itself to Anna University University Departments (not non-autonomous affiliated colleges). Its grade tables differ by applicable grading route/cohort: one table contains O/A+/A/B+/B/RA/SA/W, while another contains O/A+/A/B+/B/C/U/SA/WD. Clauses 13.1/13.1a distinguish curricular and additional courses; Clause 13.2 excludes value-added credits; Clause 4.13 defines skill-based courses and replacement of PE/OE slots with special grade-point computations. R2019 remains disabled until the grade-table route and cohort amendments are fully resolved.
+
+A student's admission year must never be used to invent an R2020 ruleset. For 2020-21 cohorts, institution type and applicable official transition record are required: non-autonomous affiliated-college and University Department pathways differ.
