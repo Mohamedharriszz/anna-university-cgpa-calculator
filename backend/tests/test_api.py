@@ -23,3 +23,16 @@ def test_catalogue_lookup_discloses_unverified_status():
     r=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
     assert r.status_code==200 and r.json()["credits"]=="4"
     assert r.json()["verified"] is False and r.json()["usable_for_calculation"] is False
+def test_batch_extract_multiple_files():
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
+    def make_pdf(text):
+        b=BytesIO(); c=canvas.Canvas(b); c.drawString(40,750,text); c.save(); return b.getvalue()
+    files=[("files",("sem1.pdf",make_pdf("MA3151 Matrices and Calculus A+"),"application/pdf")),("files",("sem2.pdf",make_pdf("AD3251 Data Structures Design O"),"application/pdf"))]
+    r=client.post("/api/v1/extract/batch",files=files)
+    assert r.status_code==200 and r.json()["file_count"]==2 and r.json()["candidate_count"]==2
+    assert {x["filename"] for x in r.json()["course_candidates"]}=={"sem1.pdf","sem2.pdf"}
+def test_batch_limit():
+    files=[("files",(f"{i}.txt",b"not supported","text/plain")) for i in range(9)]
+    r=client.post("/api/v1/extract/batch",files=files)
+    assert r.status_code==400 and "at most 8" in r.json()["detail"]

@@ -4,39 +4,57 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ConfigDict
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
-from app.services.document_extractor import extract_document
+from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
 from app.services.catalogue import lookup_course
-app=FastAPI(title='Anna University CGPA Calculator API',version='0.5.0')
-FRONTEND_FILE=Path(__file__).resolve().parents[2]/'frontend'/'index.html'
-@app.get('/',include_in_schema=False)
+app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
+FRONTEND_FILE=Path(__file__).resolve().parents[2]/"frontend"/"index.html"
+@app.get("/",include_in_schema=False)
 def home(): return FileResponse(FRONTEND_FILE)
 class Course(BaseModel):
- model_config=ConfigDict(extra='forbid')
- course_code:str=Field(min_length=1,max_length=32)
- grade:str=Field(min_length=1,max_length=8)
- credits:float=Field(gt=0,le=30)
+    model_config=ConfigDict(extra="forbid")
+    course_code:str=Field(min_length=1,max_length=32)
+    grade:str=Field(min_length=1,max_length=8)
+    credits:float=Field(gt=0,le=30)
 class CalculateRequest(BaseModel):
- ruleset_id:str
- courses:list[Course]=Field(min_length=1,max_length=100)
-@app.get('/health')
-def health(): return {'status':'ok','service':'anna-university-cgpa-calculator','version':'0.5.0'}
-@app.get('/api/v1/regulations')
+    ruleset_id:str
+    courses:list[Course]=Field(min_length=1,max_length=100)
+@app.get("/health")
+def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.6.0"}
+@app.get("/api/v1/regulations")
 def regulations(): return load_registry()
-@app.post('/api/v1/calculate')
+@app.post("/api/v1/calculate")
 def calculate(payload:CalculateRequest):
- registry=load_registry(); ruleset=next((r for r in registry['rulesets'] if r['id']==payload.ruleset_id),None)
- if ruleset is None: raise HTTPException(status_code=404,detail='Unknown regulation')
- try: gpa=calculate_gpa([c.model_dump() for c in payload.courses],ruleset)
- except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
- return {'ruleset_id':ruleset['id'],'gpa':str(gpa),'verified':True}
-@app.post('/api/v1/extract')
+    registry=load_registry()
+    ruleset=next((r for r in registry["rulesets"] if r["id"]==payload.ruleset_id),None)
+    if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
+    try: gpa=calculate_gpa([c.model_dump() for c in payload.courses],ruleset)
+    except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
+    return {"ruleset_id":ruleset["id"],"gpa":str(gpa),"verified":False,"warning":"Calculation is only available for an explicitly enabled, audited ruleset. Verify course credits and exclusions against the official catalogue."}
+@app.post("/api/v1/extract")
 async def extract(file:UploadFile=File(...)):
- try: result=extract_document(file.filename or 'upload',await file.read(12*1024*1024+1))
- except ValueError as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
- except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
- return result
-@app.get('/api/v1/catalogue/ai-ds/r2021/{course_code}')
+    try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
+    except ValueError as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
+    except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
+    return result
+@app.post("/api/v1/extract/batch")
+async def extract_batch(files:list[UploadFile]=File(...)):
+    if not files: raise HTTPException(status_code=400,detail="Select at least one result file")
+    if len(files)>8: raise HTTPException(status_code=400,detail="A batch can contain at most 8 files")
+    total_bytes=0; results=[]; all_candidates=[]
+    for upload in files:
+        data=await upload.read(MAX_UPLOAD_BYTES+1); total_bytes+=len(data)
+        if total_bytes>48*1024*1024: raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
+        try:
+            result=extract_document(upload.filename or "upload",data)
+            for candidate in result.get("course_candidates",[]):
+                candidate["filename"]=upload.filename or "upload"
+                all_candidates.append(candidate)
+            results.append({"filename":upload.filename,"status":"extracted","result":result})
+        except (ValueError,RuntimeError) as exc:
+            results.append({"filename":upload.filename,"status":"error","error":str(exc)})
+    return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
+@app.get("/api/v1/catalogue/ai-ds/r2021/{course_code}")
 def course_lookup(course_code:str):
- course=lookup_course(course_code,include_unverified=True)
- if course is None: raise HTTPException(status_code=404,detail='Course code not found in extracted AI & DS R2021 catalogue')
- return course
+    course=lookup_course(course_code,include_unverified=True)
+    if course is None: raise HTTPException(status_code=404,detail="Course code not found in extracted AI & DS R2021 catalogue")
+    return course
