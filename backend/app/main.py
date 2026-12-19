@@ -47,6 +47,22 @@ class Course(BaseModel):
     semester:int|None=Field(default=None,ge=1,le=8,strict=True)
     academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]|None=None
 
+    @field_validator("course_code")
+    @classmethod
+    def normalise_course_code(cls, value):
+        normalised = value.strip().upper()
+        if not normalised:
+            raise ValueError("course_code must not be blank")
+        return normalised
+
+    @field_validator("grade")
+    @classmethod
+    def normalise_grade(cls, value):
+        normalised = value.strip().upper()
+        if not normalised:
+            raise ValueError("grade must not be blank")
+        return normalised
+
     @field_validator("credits", mode="before")
     @classmethod
     def reject_boolean_or_string_credits(cls, value):
@@ -63,7 +79,7 @@ class ResolveRegulationRequest(BaseModel):
 
 class CalculateRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
-    ruleset_id:str
+    ruleset_id:str=Field(min_length=1,max_length=100)
     catalogue_id:str|None=Field(default=None,min_length=1,max_length=100)
     courses:list[Course]=Field(min_length=1,max_length=100)
 @app.get("/health")
