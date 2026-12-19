@@ -23,6 +23,12 @@ def test_catalogue_semester_credit_totals_reconcile_including_slots(filename):
     catalogue = load(filename)
     totals = {}
     for row in catalogue["courses"]:
+        # Elective vertical/management options are intentionally unassigned to a
+        # single semester; their eligible_semesters describe where they may be used.
+        if row.get("semester") is None:
+            assert row.get("eligible_semesters")
+            assert all(1 <= int(value) <= 8 for value in row["eligible_semesters"])
+            continue
         semester = int(row["semester"])
         credits = float(row["credits"])
         assert 1 <= semester <= 8
