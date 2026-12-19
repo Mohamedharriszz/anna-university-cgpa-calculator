@@ -71,3 +71,12 @@ This is an arithmetic reconciliation of the current extracted JSON against its r
 ## R2025 Revision 1 transition applicability — unresolved gate
 
 The official R2025 Revision 1 AI & DS curriculum cover states that it is effective from AY 2026-2027 "to all the students of UG Programme". This wording is broader than a simple 2026-2027 admission-cohort rule. The current admission-year resolver maps the 2026-2027 cohort to the Revision 1 catalogue, but it does not infer that older cohorts automatically transition to it. Before supporting continuing students under Revision 1, obtain and review the applicable University transition/implementation instructions and reconcile the student's actual registered curriculum. Until then, retain the conservative fail-closed behavior and do not enable the Revision 1 catalogue for calculation solely from admission year.
+
+### R2025 AI & DS Revision 1 curriculum delta audit
+
+- The official R2025 Revision 1 AI & DS semester-summary PDF was checked against the extracted initial and Revision 1 catalogue rows for the published semester tables.
+- The confirmed Semester I Makerspace change is: initial R2025 lists **ME25C04 Makerspace (2 credits)**; Revision 1 lists **ME25C16 Makerspace: Group A – Mechanical Engineering (1 credit)** and **EE25C11 Makerspace: Group B – EEE & ECE (1 credit)**. Both versions retain the same Semester I total of 23 credits.
+- The extracted fixed semester-summary rows for Semesters II–VIII are identical between the two catalogue JSON files; Revision 1's fixed-row delta is limited to the Semester I Makerspace split.
+- A regression test now pins this distinction so the two admission-year catalogues cannot silently collapse into one.
+- This confirms catalogue transcription for the listed semester-summary rows only; it does not resolve the University-wide transition wording on the Revision 1 cover or independently audit every elective stream option.
+
