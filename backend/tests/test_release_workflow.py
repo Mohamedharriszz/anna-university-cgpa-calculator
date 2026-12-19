@@ -249,7 +249,7 @@ def test_pdf_ocr_confidence_is_scoped_to_the_candidate_source_page():
     }
     result = _annotate_pdf_candidates_by_page(
         parsed,
-        ["MA3151 Matrices and Calculus A+", "Semester II", "CS3591 Operating Systems O"],
+        ["MA3151 Matrices and Calculus A+", "Semester II\nCS3591 Operating Systems O"],
         tokens_by_page,
     )
     first, second = result["course_candidates"]
