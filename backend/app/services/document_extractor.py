@@ -9,6 +9,17 @@ MAX_UPLOAD_BYTES=12*1024*1024
 MAX_PDF_PAGES=30
 MAX_PDF_RENDER_PIXELS=9_000_000
 MAX_PDF_PAGE_DIMENSION=10_000
+
+
+def page_requires_ocr(native_text: str) -> bool:
+    """Use OCR when a PDF page has little text or no parseable course row.
+
+    Some scanned PDFs contain an invisible OCR/text layer that is long enough
+    to look non-empty but is unusable for result extraction. Candidate-aware
+    fallback catches those pages without needlessly rasterizing clean pages.
+    """
+    text = (native_text or "").strip()
+    return len(text) < 20 or parse_result_text(text).get("candidate_count", 0) == 0
 def pdf_render_scale(width:float,height:float)->float:
     if width<=0 or height<=0 or max(width,height)>MAX_PDF_PAGE_DIMENSION:
         raise ValueError("PDF page dimensions exceed supported bounds")
@@ -61,7 +72,7 @@ def extract_document(filename:str,data:bytes)->dict:
             if len(reader.pages)>MAX_PDF_PAGES:
                 raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
             page_texts=[]; token_pages=[]; all_tokens=[]
-            needs_ocr=[i for i,p in enumerate(reader.pages) if len((p.extract_text() or "").strip())<20]
+            needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
             if needs_ocr:
                 try:
                     import fitz
