@@ -211,7 +211,8 @@ def test_r2017_elective_code_lookup_returns_slot_and_provenance():
     oe=lookup_course("OCE551",catalogue_id="r2017")
     assert pe["elective_slot"]=="PE-I" and pe["semester"]==4 and pe["credits"]=="3"
     assert oe["elective_slot"]=="OE-I" and oe["semester"]==5 and oe["credits"]=="3"
-    assert pe["verified"] is False and pe["usable_for_calculation"] is False
+    assert pe["source_verified"] is True and pe["verified"] is True
+    assert pe["calculation_approved"] is False and pe["usable_for_calculation"] is False
     assert oe["source_url"].endswith("08.%20AIDS.pdf")
 
 def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
