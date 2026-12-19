@@ -453,3 +453,65 @@ def test_api_rejects_private_calculation_exclusion_flag_from_client():
         },
     )
     assert response.status_code == 422
+
+
+
+def test_regulation_resolver_covers_all_verified_admission_cohorts():
+    expected = {
+        "2017-18": ("AU_R2017_UG", "r2017"),
+        "2018-19": ("AU_R2017_UG", "r2017"),
+        "2019-20": ("AU_R2017_UG", "r2017"),
+        "2020-21": ("AU_R2017_UG", "r2017"),
+        "2021-22": ("AU_R2021_UG", "r2021"),
+        "2022-23": ("AU_R2021_UG", "r2021"),
+        "2023-24": ("AU_R2021_UG", "r2021"),
+        "2024-25": ("AU_R2021_UG", "r2021"),
+        "2025-26": ("AU_R2025_UG_AFFILIATED", "r2025_2025_26"),
+        "2026-27": ("AU_R2025_UG_AFFILIATED", "r2025_rev1_2026_27"),
+    }
+    for admission_year, (ruleset_id, curriculum_id) in expected.items():
+        response = client.post(
+            "/api/v1/resolve-regulation",
+            json={
+                "admission_academic_year": admission_year,
+                "institution_type": "non_autonomous_affiliated",
+                "programme": "AI_DS",
+            },
+        )
+        assert response.status_code == 200, admission_year
+        data = response.json()
+        assert data["supported"] is True, admission_year
+        assert (data["ruleset_id"], data["curriculum_id"]) == (ruleset_id, curriculum_id)
+        assert data["calculation_enabled"] is False
+
+
+def test_regulation_resolver_rejects_unverified_programme_and_institution_scope():
+    for payload in (
+        {
+            "admission_academic_year": "2025-26",
+            "institution_type": "non_autonomous_affiliated",
+            "programme": "CSE",
+        },
+        {
+            "admission_academic_year": "2025-26",
+            "institution_type": "university_department",
+            "programme": "AI_DS",
+        },
+        {
+            "admission_academic_year": "2025-26",
+            "institution_type": "autonomous_affiliated",
+            "programme": "AI_DS",
+        },
+    ):
+        response = client.post("/api/v1/resolve-regulation", json=payload)
+        assert response.status_code == 200
+        assert response.json()["supported"] is False
+        assert response.json()["calculation_enabled"] is False
+
+
+def test_frontend_requires_explicit_admission_year_and_institution_selection():
+    html = client.get("/").text
+    assert '<select id="admissionYear">' in html
+    assert 'value="" selected disabled>Select admission year' in html
+    assert 'value="" selected disabled>Select institution type' in html
+    assert "Select both your admission academic year and institution type first." in html
