@@ -5,7 +5,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document
-app=FastAPI(title='Anna University CGPA Calculator API',version='0.4.0')
+from app.services.catalogue import lookup_course
+app=FastAPI(title='Anna University CGPA Calculator API',version='0.5.0')
 FRONTEND_FILE=Path(__file__).resolve().parents[2]/'frontend'/'index.html'
 @app.get('/',include_in_schema=False)
 def home(): return FileResponse(FRONTEND_FILE)
@@ -18,7 +19,7 @@ class CalculateRequest(BaseModel):
  ruleset_id:str
  courses:list[Course]=Field(min_length=1,max_length=100)
 @app.get('/health')
-def health(): return {'status':'ok','service':'anna-university-cgpa-calculator','version':'0.4.0'}
+def health(): return {'status':'ok','service':'anna-university-cgpa-calculator','version':'0.5.0'}
 @app.get('/api/v1/regulations')
 def regulations(): return load_registry()
 @app.post('/api/v1/calculate')
@@ -34,3 +35,8 @@ async def extract(file:UploadFile=File(...)):
  except ValueError as exc: raise HTTPException(status_code=400,detail=str(exc)) from exc
  except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc)) from exc
  return result
+@app.get('/api/v1/catalogue/ai-ds/r2021/{course_code}')
+def course_lookup(course_code:str):
+ course=lookup_course(course_code,include_unverified=True)
+ if course is None: raise HTTPException(status_code=404,detail='Course code not found in extracted AI & DS R2021 catalogue')
+ return course

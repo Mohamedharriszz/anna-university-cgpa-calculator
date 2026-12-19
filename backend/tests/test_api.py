@@ -18,3 +18,7 @@ def test_homepage_served():
 def test_client_cannot_submit_calculation_exclusion_flag():
  r=client.post('/api/v1/calculate',json={'ruleset_id':'AU_R2021_UG','courses':[{'course_code':'MA3151','grade':'O','credits':4,'exclude_from_gpa':True}]})
  assert r.status_code==422
+def test_catalogue_lookup_discloses_unverified_status():
+ r=client.get('/api/v1/catalogue/ai-ds/r2021/MA3151')
+ assert r.status_code==200 and r.json()['credits']=='4'
+ assert r.json()['verified'] is False and r.json()['usable_for_calculation'] is False
