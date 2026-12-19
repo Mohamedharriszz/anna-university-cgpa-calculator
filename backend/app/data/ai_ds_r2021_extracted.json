@@ -38,7 +38,8 @@
       "source_section": "Semester I",
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "source_credits": "0"
     },
     {
       "semester": 1,
@@ -243,7 +244,9 @@
       "source_pdf_page": 5,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
       "eligible_for_gpa": false,
-      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals.",
+      "source_credits": "2#",
+      "source_credit_note": "The official semester table displays 2#; NCC credit is not included in programme-credit totals or CGPA."
     },
     {
       "semester": 2,
@@ -472,7 +475,9 @@
       "source_pdf_page": 6,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
       "eligible_for_gpa": false,
-      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals.",
+      "source_credits": "3#",
+      "source_credit_note": "The official semester table displays 3#; NCC credit is not included in programme-credit totals or CGPA."
     },
     {
       "semester": 4,
@@ -582,7 +587,9 @@
       "source_section": "Semester V",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "source_credits": "Non-credit course",
+      "source_credit_note": "The official syllabus explicitly identifies this mandatory course as non-credit."
     },
     {
       "semester": 5,
@@ -695,7 +702,9 @@
       "source_section": "Semester VI",
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
-      "eligible_for_gpa": false
+      "eligible_for_gpa": false,
+      "source_credits": "Non-credit course",
+      "source_credit_note": "The official syllabus explicitly identifies this mandatory course as non-credit."
     },
     {
       "semester": 6,
@@ -708,7 +717,9 @@
       "source_pdf_page": 7,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
       "eligible_for_gpa": false,
-      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals."
+      "credit_table_note": "NCC course is recorded for co-curricular credit but excluded from official programme-credit and CGPA totals.",
+      "source_credits": null,
+      "source_credit_note": "The official semester table does not show a credit value; NCC grades are not considered for CGPA."
     },
     {
       "semester": 7,
