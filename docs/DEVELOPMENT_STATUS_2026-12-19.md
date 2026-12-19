@@ -72,3 +72,9 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - The page warns that lateral entry, readmission, transfers and special University orders require manual review, and that the R2025 Revision 1 transition wording remains unresolved for continuing cohorts.
 - Calculation remains visibly locked. CI now extracts the inline frontend script and runs Node syntax validation before the backend test suite.
 - The review table switches to stacked record cards on narrow screens, and a static regression test rejects duplicate HTML element IDs. The admission-year and institution-type controls require explicit selections before resolving.
+
+## Calculation API semantics update (2026-12-20)
+
+- Split semester GPA and cumulative CGPA into separate routes: POST /api/v1/calculate accepts courses from exactly one semester; POST /api/v1/calculate/cgpa accepts verified courses across multiple semesters and reports the weighted cumulative result.
+- Both routes share the same regulation/catalogue gates, course provenance, semester, credit, grade and academic-case validation. Multi-semester payloads sent to the GPA route are rejected rather than mislabeled as GPA.
+- The CGPA route remains locked while production regulation/catalogue gates are disabled.
