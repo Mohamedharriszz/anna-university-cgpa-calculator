@@ -156,3 +156,43 @@ def test_r2025_revision_one_semester_one_makerspace_change_is_preserved():
         )
 
     assert normalized(initial) == normalized(revised)
+
+
+
+def test_r2021_ai_ds_fixed_course_codes_and_credits_match_official_semester_tables():
+    catalogue = load("ai_ds_r2021_extracted.json")
+    expected = {
+        1: {
+            "IP3151": "0", "HS3152": "3", "MA3151": "4", "PH3151": "3",
+            "CY3151": "3", "GE3151": "3", "GE3152": "1", "GE3171": "2",
+            "BS3171": "2", "GE3172": "1",
+        },
+        2: {
+            "HS3252": "2", "MA3251": "4", "PH3256": "3", "BE3251": "3",
+            "GE3251": "4", "AD3251": "3", "GE3252": "1", "GE3271": "2",
+            "AD3271": "2", "GE3272": "2",
+        },
+        3: {
+            "MA3354": "4", "CS3351": "4", "AD3391": "3", "AD3351": "4",
+            "AD3301": "4", "AL3391": "3", "AD3381": "1.5", "AD3311": "1.5",
+            "GE3361": "1",
+        },
+        4: {
+            "MA3391": "4", "AL3452": "4", "AL3451": "3", "AD3491": "3",
+            "CS3591": "4", "GE3451": "2", "AD3411": "2", "AD3461": "2",
+        },
+        5: {
+            "AD3501": "3", "CW3551": "3", "CS3551": "3", "CCS334": "3",
+            "AD3511": "2", "AD3512": "2",
+        },
+        6: {"CS3691": "4"},
+        7: {"GE3791": "2"},
+        8: {"AD3811": "10"},
+    }
+    for semester, expected_rows in expected.items():
+        actual_rows = {
+            row["course_code"]: row["credits"]
+            for row in catalogue["courses"]
+            if row.get("semester") == semester and row.get("course_code")
+        }
+        assert actual_rows == expected_rows
