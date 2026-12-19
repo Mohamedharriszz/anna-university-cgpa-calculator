@@ -38,6 +38,8 @@ def calculate_gpa(courses: Iterable[dict], ruleset: dict) -> Decimal:
         grade_point = _d(points[grade])
         if grade_point < 0:
             raise CalculationError("Grade points cannot be negative")
+        if grade_point > 10:
+            raise CalculationError("Grade points cannot exceed the Anna University 10-point scale")
 
         # Only trusted server-side verification code may set this private exclusion flag.
         if course.get("_exclude_from_gpa", False) or grade in excluded_grades:
