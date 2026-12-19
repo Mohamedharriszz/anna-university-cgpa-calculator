@@ -55,9 +55,9 @@ def test_submission_audit_does_not_claim_completeness_for_clean_single_semester(
 def test_submission_audit_handles_empty_candidate_list():
     result = audit_submission([])
     assert result["candidate_count"] == 0
-    assert result["status"] == "review_required"
+    assert result["status"] == "needs_attention"
     assert result["detected_semesters"] == []
-    assert result["warnings"] == []
+    assert any("No course candidates" in warning for warning in result["warnings"])
 
 
 
