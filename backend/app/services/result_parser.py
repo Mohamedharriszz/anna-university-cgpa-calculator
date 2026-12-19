@@ -1,6 +1,24 @@
 import re
 COURSE_CODE_RE = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z]\d{2}|[A-Z]{2,4}\d{3,5}[A-Z]?)\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
+AMBIGUOUS_CODE_RE = re.compile(r"\b[A-Z0-9]{2}[A-Z0-9]{2}[A-Z0-9][A-Z0-9]{2}\b", re.IGNORECASE)
+OCR_DIGIT_CONFUSIONS = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
+def _course_code_candidate(line: str):
+    match = COURSE_CODE_RE.search(line)
+    if match:
+        return match.group(0).upper(), "pattern_match", []
+    for token_match in AMBIGUOUS_CODE_RE.finditer(line):
+        raw = token_match.group(0).upper()
+        suggestions = set()
+        for position in (2, 3, 5, 6):
+            replacement = OCR_DIGIT_CONFUSIONS.get(raw[position])
+            if replacement:
+                corrected = raw[:position] + replacement + raw[position + 1:]
+                if COURSE_CODE_RE.fullmatch(corrected):
+                    suggestions.add(corrected)
+        if suggestions:
+            return raw, "ambiguous_ocr_characters", sorted(suggestions)
+    return None, None, []
 SEMESTER_RE = re.compile(r"\bSEMESTER\s*[-:]?\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\b", re.IGNORECASE)
 ROMAN_TO_INT = {"I":1,"II":2,"III":3,"IV":4,"V":5,"VI":6,"VII":7,"VIII":8}
 def parse_result_text(raw_text: str) -> dict:
@@ -12,8 +30,8 @@ def parse_result_text(raw_text: str) -> dict:
         if sem:
             token = sem.group(1).upper()
             current_semester = int(token) if token.isdigit() else ROMAN_TO_INT[token]
-        code = COURSE_CODE_RE.search(line)
-        if not code:
+        code_value, code_status, code_suggestions = _course_code_candidate(line)
+        if not code_value:
             continue
         parts = line.split()
         grade = None
@@ -25,7 +43,9 @@ def parse_result_text(raw_text: str) -> dict:
         elif parts and parts[-1].upper() in GRADE_TOKENS:
             grade = parts[-1].upper()
         candidates.append({
-            "course_code_candidate": code.group(0).upper(),
+            "course_code_candidate": code_value,
+            "course_code_status": code_status,
+            "possible_course_code_corrections": code_suggestions,
             "grade_candidate": grade,
             "credit_hint_unverified": credit_hint,
             "semester_candidate": current_semester,
