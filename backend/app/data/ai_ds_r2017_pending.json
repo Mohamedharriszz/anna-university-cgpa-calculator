@@ -4,9 +4,9 @@
   "institution_scope": "Anna University affiliated non-autonomous institutions",
   "ruleset_id": "AU_R2017_UG",
   "curriculum_revision": "R2017 AI & DS curriculum, I-VIII semesters",
-  "effective_admission_years": "2017-2021 subject to individual transition/readmission checks",
+  "effective_admission_years": "2017-18 through 2020-21 (2020-21 cohort mapping to R2017 verified; individual transition/readmission orders still require review)",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
-  "source_status": "official semester summary, five professional-elective groups and AI&DS-specific open-elective options transcribed; independent row-by-row audit and institution-specific availability checks pending",
+  "source_status": "Fixed coded semester course codes/credits and all PE-I–V and OE-I/OE-II option code sets checked against official syllabus PDFs. Code-less slots, college-specific offerings and individual registrations remain transcript-level checks; special skill-based PE/OE replacement calculation is not implemented.",
   "enabled_for_calculation": false,
   "total_programme_credits": 183,
   "official_semester_credit_totals": {
@@ -20,14 +20,13 @@
     "8": 16
   },
   "notes": [
-    "The official syllabus states a total of 183 programme credits; the eight semester summary totals reconcile arithmetically to 183.",
-    "All rows are an initial transcription from the official curriculum summary pages, not an independently verified production catalogue.",
-    "Professional Elective I-V options are separately recorded. Open Elective I-II are only represented as three-credit semester slots; the approved OE option catalogue remains incomplete.",
-    "Do not infer individual PE/OE course selection from the semester slot. The student's actual transcript course code must match an approved elective list.",
-    "R2017 special skill-based PE/OE replacement and dropped-course grade-point computation require separate implementation.",
-    "R2017 grade policy and all catalogue entries remain disabled for official calculations pending independent review.",
-    "The official AI & DS-specific R2017 open-elective PDF has now been transcribed for OE-I (Semester V, 24 options) and OE-II (Semester VII, 26 options). One OE-II option, OEC753 Signals and Systems, carries 4 credits; the other listed OE options carry 3 credits.",
-    "Open-elective option lists are transcription drafts and still require independent review and institution-specific availability checks."
+    "The official syllabus states 183 programme credits; the eight semester summary totals reconcile to 183.",
+    "Fixed coded semester rows are pinned by exact course-code/credit regression tests. All five professional-elective groups and both AI&DS-specific open-elective groups have source-checked option-code sets.",
+    "Code-less PE/OE rows are curriculum slots, not exact transcript course-code matches. The actual registered course code must match a published option and the college's offering.",
+    "OE-I has 24 options and OE-II has 26 options. OEC753 Signals and Systems carries 4 credits; the other listed OE options carry 3 credits.",
+    "Institution-specific elective availability and the student's actual registration are not inferred from the University-wide syllabus.",
+    "R2017 special skill-based PE/OE replacement and dropped-course grade-point computation require separate implementation and remain blocked.",
+    "R2017 regulation and catalogue gates remain disabled for official calculations."
   ],
   "elective_catalogues": [
     {
