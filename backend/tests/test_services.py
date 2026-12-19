@@ -146,3 +146,21 @@ def test_verifier_rejects_non_boolean_gpa_eligibility(eligibility):
     result=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":1},catalogue,FIXTURE)
     assert not result.valid
     assert "course GPA eligibility metadata must be an explicit boolean" in result.errors
+
+def test_affiliated_cohort_regulation_resolver():
+    from app.services.regulation_resolver import resolve_affiliated_cohort
+    expected={
+        "2017-18":("AU_R2017_UG","r2017"),
+        "2020-21":("AU_R2017_UG","r2017"),
+        "2021-22":("AU_R2021_UG","r2021"),
+        "2024-25":("AU_R2021_UG","r2021"),
+        "2025-26":("AU_R2025_UG_AFFILIATED","r2025_2025_26"),
+        "2026-27":("AU_R2025_UG_AFFILIATED","r2025_rev1_2026_27"),
+    }
+    for year, mapping in expected.items():
+        result=resolve_affiliated_cohort(year,"non_autonomous_affiliated")
+        assert result.supported and (result.ruleset_id,result.curriculum_id)==mapping
+        assert result.status=="mapping_only_calculation_disabled"
+    assert not resolve_affiliated_cohort("2027-28","non_autonomous_affiliated").supported
+    assert not resolve_affiliated_cohort("2025-26","autonomous_affiliated").supported
+    assert not resolve_affiliated_cohort("2025-26","university_department").supported
