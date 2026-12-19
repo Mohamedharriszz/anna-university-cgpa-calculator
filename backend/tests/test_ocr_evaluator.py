@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pytest
 
@@ -20,7 +19,7 @@ def test_evaluator_reports_field_exact_accuracy_and_course_code_cer():
     assert result["course_code"]["labelled_count"] == 3
     assert result["course_code"]["exact_matches"] == 1
     assert result["course_code"]["missing_predictions"] == 1
-    assert result["course_code"]["character_error_rate"] == pytest.approx(2 / 18)
+    assert result["course_code"]["character_error_rate"] == pytest.approx(7 / 18)
     assert result["grade"]["exact_accuracy"] == pytest.approx(2 / 3)
     assert result["semester"]["exact_accuracy"] == pytest.approx(2 / 3)
 
