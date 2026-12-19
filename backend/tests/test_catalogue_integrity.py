@@ -459,3 +459,16 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
         (7, "Open Elective IV", "elective_slot", True): "3",
     }
     assert actual == expected
+    source_credit_rows = {
+        (row["semester"], row["title"]): row.get("source_credits")
+        for row in catalogue["courses"]
+        if row["title"].startswith("NCC Credit Course")
+        or row["title"] in {"Mandatory Course I", "Mandatory Course II"}
+    }
+    assert source_credit_rows == {
+        (2, "NCC Credit Course Level 1"): "2#",
+        (4, "NCC Credit Course Level 2"): "3#",
+        (5, "Mandatory Course I"): "Non-credit course",
+        (6, "Mandatory Course II"): "Non-credit course",
+        (6, "NCC Credit Course Level 3"): None,
+    }
