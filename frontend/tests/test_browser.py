@@ -1,0 +1,197 @@
+"""Real Chromium browser checks for the AURA Stage 6 frontend.
+
+The frontend is served locally and backend endpoints are stubbed. This verifies
+browser rendering and client-side workflow behavior without touching production
+or requiring real student records.
+"""
+import json
+import socket
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FRONTEND = ROOT / "frontend"
+
+
+@pytest.fixture(scope="module")
+def app_url():
+    handler = partial(SimpleHTTPRequestHandler, directory=str(FRONTEND))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+@pytest.fixture
+def browser_page(app_url):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(accept_downloads=True)
+        page_errors = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.goto(app_url, wait_until="domcontentloaded")
+        yield page, page_errors
+        browser.close()
+
+
+def _mock_api(page):
+    page.route(
+        "**/api/v1/resolve-regulation",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "supported": True,
+                "ruleset_id": "AU_R2021_UG",
+                "curriculum_id": "r2021",
+                "calculation_enabled": False,
+            }),
+        ),
+    )
+    page.route(
+        "**/api/v1/extract/batch",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "file_count": 1,
+                "successful_files": 1,
+                "candidate_count": 1,
+                "course_candidates": [{
+                    "filename": "semester-1.pdf",
+                    "course_code_candidate": "MA3151",
+                    "grade_candidate": "A+",
+                    "semester_candidate": 1,
+                    "source_line": "MA3151 Matrices and Calculus A+",
+                    "source_line_number": 1,
+                    "ocr_calibration": {"engine": "synthetic-browser-fixture"},
+                }],
+                "files": [{
+                    "filename": "semester-1.pdf",
+                    "status": "extracted",
+                    "result": {"raw_text": "MA3151 Matrices and Calculus A+"},
+                }],
+                "submission_audit": {"review_required": True, "warnings": []},
+            }),
+        ),
+    )
+    page.route(
+        "**/api/v1/catalogue/ai-ds/r2021/MA3151",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "title": "Matrices and Calculus",
+                "credits": "4",
+                "source_verified": True,
+                "calculation_approved": False,
+            }),
+        ),
+    )
+
+
+def test_chromium_responsive_layout_and_calculation_lock(browser_page):
+    page, page_errors = browser_page
+    assert "AURA" in page.title()
+    assert page.get_by_role("heading", name="Your academic journey, made clearer.").is_visible()
+    assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
+    assert "CGPA calculation stays unavailable" in page.locator("#calculationPanel").inner_text()
+    assert page.locator('label[for="admissionYear"]').count() == 1
+    assert page.locator('label[for="institutionType"]').count() == 1
+    assert page.locator('label[for="files"]').count() == 1
+
+    for width, height in [(360, 800), (390, 844), (768, 1024), (1365, 900)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(80)
+        dimensions = page.evaluate(
+            "() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})"
+        )
+        assert dimensions["document"] <= dimensions["viewport"], (
+            f"Horizontal page overflow at {width}px: {dimensions}"
+        )
+
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_review_workflow_and_export_safety(browser_page):
+    page, page_errors = browser_page
+    _mock_api(page)
+
+    # Empty upload is rejected in the browser before an API request.
+    page.locator("#extract").click()
+    assert "Choose at least one result file" in page.locator("#status").inner_text()
+
+    # Resolve academic context using a deterministic test response.
+    page.locator("#admissionYear").select_option("2023-24")
+    page.locator("#institutionType").select_option("non_autonomous_affiliated")
+    page.locator("#resolveRegulation").click()
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
+    assert "Calculation remains disabled" in page.locator("#regulationStatus").inner_text()
+
+    # Upload a synthetic PDF and render one candidate record.
+    page.locator("#files").set_input_files({
+        "name": "semester-1.pdf",
+        "mimeType": "application/pdf",
+        "buffer": b"%PDF-1.4 synthetic browser fixture",
+    })
+    page.locator("#extract").click()
+    page.locator("#review tr[data-filename]").wait_for()
+    row = page.locator("#review tr[data-filename]").first
+    assert row.locator('input[type="text"]').first.input_value() == "MA3151"
+    assert "MA3151 Matrices and Calculus A+" in page.locator("#raw").inner_text()
+
+    # Catalogue lookup is provenance-only, never calculation approval.
+    row.get_by_role("button", name="Check course").click()
+    assert "4 credits" in row.locator(".lookup-status").inner_text()
+    assert "calculation locked" in row.locator(".lookup-status").inner_text()
+
+    review_checkbox = row.locator('input[type="checkbox"]')
+    export_button = page.locator("#exportReview")
+    assert export_button.is_disabled()
+    review_checkbox.check()
+    assert export_button.is_enabled()
+
+    # Any subsequent edit invalidates the prior human confirmation.
+    row.locator('input[type="text"]').nth(1).fill("O")
+    assert review_checkbox.is_checked() is False
+    assert export_button.is_disabled()
+    review_checkbox.check()
+
+    # Export must clearly identify the artifact as reviewed OCR, not official CGPA.
+    with page.expect_download() as download_info:
+        export_button.click()
+    download = download_info.value
+    saved_path = download.path()
+    payload = json.loads(Path(saved_path).read_text(encoding="utf-8"))
+    assert payload["review_status"] == "human_reviewed_extraction_not_academically_verified"
+    assert payload["records"][0]["grade"] == "O"
+    assert "Do not use it as an official CGPA calculation" in payload["warning"]
+
+    # Print control is gated by the same human-review condition.
+    page.evaluate("window.print = () => { window.__printCalled = true; }")
+    page.locator("#printReview").click()
+    assert page.evaluate("window.__printCalled === true")
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_upload_batch_limit(browser_page):
+    page, page_errors = browser_page
+    files = [
+        {"name": f"semester-{index}.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"}
+        for index in range(9)
+    ]
+    page.locator("#files").set_input_files(files)
+    page.locator("#extract").click()
+    assert "Maximum 8 files per batch" in page.locator("#status").inner_text()
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
