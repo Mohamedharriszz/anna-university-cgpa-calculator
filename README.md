@@ -11,6 +11,9 @@ A mobile-friendly, regulation-aware result extraction and CGPA project for Anna 
 - Versioned AI & DS course catalogues: R2021 full eight-semester extraction, R2025 initial curriculum, and R2025 Revision 1 effective AY 2026-27.
 - Separate R2019 University Department ruleset entry; it is not used for affiliated non-autonomous colleges.
 - Deterministic Decimal GPA/CGPA engine, calibration and course-verification services.
+- Explicit fail-closed academic-case gate: repeat/arrear, revaluation, withdrawal, readmission, skill replacement, Honours/Minor, NCC and value-added cases require manual policy review.
+- Reproducible labelled OCR evaluation harness reporting field exact-match accuracy and course-code character error rate.
+- Printable reviewed-extraction report (browser Print / Save as PDF); it is not an official transcript or CGPA report.
 - Google Colab Drive backup notebook.
 
 ## Run locally
