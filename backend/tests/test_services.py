@@ -1,0 +1,25 @@
+import pytest
+from decimal import Decimal
+from PIL import Image
+from io import BytesIO
+from app.services.calculator import calculate_gpa, calculate_cgpa, CalculationError
+from app.services.calibration import calibrate_confidence
+from app.services.verifier import verify_course
+from app.services.ocr import validate_image, preprocess_image
+FIXTURE={"id":"TEST_ONLY","enabled":True,"grade_points":{"O":"10","A":"8","U":"0"},"calculation_policy":{"excluded_grades":["U"]}}
+def test_weighted_gpa(): assert calculate_gpa([{"grade":"O","credits":4},{"grade":"A","credits":3}],FIXTURE)==Decimal("9.14")
+def test_excluded_fail_grade(): assert calculate_gpa([{"grade":"O","credits":4},{"grade":"U","credits":3}],FIXTURE)==Decimal("10.00")
+def test_cgpa_all_course_credits(): assert calculate_cgpa([[{"grade":"O","credits":4}],[{"grade":"A","credits":4}]],FIXTURE)==Decimal("9.00")
+def test_disabled_ruleset():
+ with pytest.raises(CalculationError): calculate_gpa([{"grade":"O","credits":4}],{**FIXTURE,"enabled":False})
+def test_unknown_grade():
+ with pytest.raises(CalculationError): calculate_gpa([{"grade":"Z","credits":4}],FIXTURE)
+def test_calibration_conflict(): assert calibrate_confidence(.99,field_type="grade",has_conflict=True).decision=="manual_review"
+def test_low_confidence(): assert calibrate_confidence(.65,field_type="grade").decision=="manual_review"
+def test_verifier_provenance():
+ r=verify_course({"course_code":"CS101","grade":"O","credits":4},{"CS101":{"credits":4,"ruleset_id":"TEST_ONLY"}},FIXTURE)
+ assert not r.valid and "course credit provenance is incomplete" in r.errors
+def test_image_preprocess():
+ out=preprocess_image(Image.new("RGB",(400,300),"white")); assert out.mode=="L" and max(out.size)>=1600
+def test_image_validation():
+ b=BytesIO(); Image.new("RGB",(10,10)).save(b,format="PNG"); assert validate_image(b.getvalue()).mode=="RGB"
