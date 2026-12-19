@@ -46,6 +46,9 @@ def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:st
         "calculation_approved": calculation_approved,
         "calculation_approval_status": data.get("calculation_approval_status"),
         "usable_for_calculation": calculation_approved,
+        "institution_offering_verified": row.get("institution_offering_verified") is True,
+        "student_registration_verified": row.get("student_registration_verified") is True,
+        "institution_validation_required": row.get("kind") == "elective_option",
     }
 
 def catalogue_coverage_report(catalogue_id: str) -> dict:
