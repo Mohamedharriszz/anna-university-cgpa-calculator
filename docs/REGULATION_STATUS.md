@@ -136,3 +136,9 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - R2021 PE/OE slots are also curricular elective slots; once a student registers an actual eligible option, the course contributes under the R2021 GPA policy. Mandatory non-credit and NCC exclusions remain distinct.
 - Corrected all elective_slot rows in the R2017/R2021/R2025 catalogues to eligible_for_gpa: true; the actual course code/registration is still required for exact matching. This does not invent a course code or enable calculations.
 - Added a regression test requiring every curricular elective slot to remain GPA-eligible. The catalogue gates remain disabled pending transcript-specific course identification and remaining special-case validation.
+
+### Catalogue verification-status semantics
+
+- Catalogue metadata now separates `source_verified` / `source_verification_status` from `calculation_approval_status` and `enabled_for_calculation`.
+- A course-code lookup can therefore report that its published code/credit row is source-checked while also stating that the catalogue is not approved for official GPA/CGPA use. The legacy `verified` lookup field now aliases source verification; `calculation_approved` and `usable_for_calculation` report the separate approval gate.
+- This distinction is important for R2017: its fixed course and PE/OE code-credit rows have been checked against official PDFs, but institution-specific availability and special skill-course policy remain unresolved, so calculation remains disabled.
