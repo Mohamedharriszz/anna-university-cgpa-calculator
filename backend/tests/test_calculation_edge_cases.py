@@ -76,3 +76,15 @@ def test_unknown_special_case_remains_blocked():
     result = validate_academic_case("grade_improvement")
     assert not result.accepted
     assert result.code == "unknown"
+
+
+
+def test_calculator_rejects_grade_points_above_anna_university_ten_point_scale():
+    rules = {
+        "id": "INVALID_SCALE_TEST",
+        "enabled": True,
+        "grade_points": {"O": "10.01"},
+        "calculation_policy": {"excluded_grades": []},
+    }
+    with pytest.raises(CalculationError, match="cannot exceed the Anna University 10-point scale"):
+        calculate_gpa([{"grade": "O", "credits": 3}], rules)
