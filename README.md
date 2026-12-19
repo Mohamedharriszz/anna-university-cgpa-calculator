@@ -9,7 +9,7 @@ Mobile-friendly regulation-aware result extraction and GPA/CGPA project for Anna
 - OCR token geometry, line reconstruction and per-field confidence calibration.
 - Editable browser review table for course code, grade and semester; course lookup is clearly marked unverified.
 - Separate deterministic Decimal GPA/CGPA, calibration and course-verification services.
-- R2017/R2021/R2025 grade-point tables recorded with official clauses/pages; all rulesets remain disabled until special cases and complete programme catalogues are audited.
+- R2017/R2019/R2021/R2025 grade-point tables recorded with official clauses/pages; R2019 is scoped to University Departments and remains disabled; all rulesets remain disabled until special cases and complete programme catalogues are audited.
 - Partial R2021 B.Tech. AI & DS catalogue; not approved for calculation.
 - Google Colab Drive backup notebook.
 

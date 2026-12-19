@@ -70,3 +70,10 @@ def test_r2021_full_catalogue_has_all_semesters_and_summary_totals():
     assert {x["semester"] for x in data["courses"] if x["semester"]}==set(range(1,9))
     assert data["official_semester_credit_totals"]["7_or_8"]==14
     assert data["official_semester_credit_totals"]["8_or_7"]==10
+
+def test_r2019_university_department_scope_stays_disabled():
+    registry=client.get("/api/v1/regulations").json()
+    rules=next(x for x in registry["rulesets"] if x["id"]=="AU_R2019_UD")
+    assert rules["enabled"] is False
+    assert "University Departments only" in rules["scope"]
+    assert rules["grade_points"]["C"]=="5"
