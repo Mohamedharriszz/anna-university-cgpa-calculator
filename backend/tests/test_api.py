@@ -569,3 +569,28 @@ def test_frontend_requires_explicit_admission_year_and_institution_selection():
     assert 'value="" selected disabled>Select admission year' in html
     assert 'value="" selected disabled>Select institution type' in html
     assert "Select both your admission academic year and institution type first." in html
+
+
+
+def test_enabled_calculation_requires_explicit_regular_first_attempt_confirmation(monkeypatch):
+    api = _enable_test_r2021(monkeypatch)
+    catalogue = {
+        "ruleset_id": "AU_R2021_UG",
+        "enabled_for_calculation": True,
+        "source_url": "https://example.edu/verified-curriculum.pdf",
+        "catalogue_id": "r2021",
+        "courses": [{
+            "course_code": "CS101", "credits": "4", "semester": 1,
+            "source_section": "Semester I", "eligible_for_gpa": True,
+        }],
+    }
+    monkeypatch.setattr(api, "load_catalogue", lambda catalogue_id: catalogue)
+    response = client.post("/api/v1/calculate", json={
+        "ruleset_id": "AU_R2021_UG",
+        "catalogue_id": "r2021",
+        "courses": [{
+            "course_code": "CS101", "grade": "O", "credits": 4, "semester": 1,
+        }],
+    })
+    assert response.status_code == 422
+    assert "academic_case must be explicitly confirmed" in str(response.json()["detail"])
