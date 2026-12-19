@@ -125,4 +125,4 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Added `GET /api/v1/catalogues/{catalogue_id}/coverage` for all four AI & DS catalogue versions.
 - Reports coded/code-less course rows, unique fixed codes, per-semester row and credit totals, elective option-group counts, and missing source provenance.
 - Endpoint is review-only and always returns `review_required: true`; it never approves calculation or claims institution-specific transcript completeness.
-- Added service and API regression tests for all four catalogues and unknown catalogue IDs. CI verification is running for the latest changes.
+- Added service and API regression tests for all four catalogues and unknown catalogue IDs. Latest GitHub Actions CI passed: 192 tests, 1 non-blocking warning.
