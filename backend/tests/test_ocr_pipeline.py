@@ -26,3 +26,14 @@ def test_pdf_page_limit():
     try: extract_document("too-many.pdf",b.getvalue())
     except ValueError as exc: assert "30-page limit" in str(exc)
     else: raise AssertionError("Expected page-limit rejection")
+
+def test_scanned_pdf_ocr_tokens_are_calibrated(monkeypatch):
+    import app.services.document_extractor as extractor
+    from reportlab.pdfgen import canvas
+    from app.services.ocr import OCRToken
+    b=BytesIO(); c=canvas.Canvas(b); c.drawString(40,750," "); c.save()
+    monkeypatch.setattr(extractor,"_ocr_pdf_page",lambda page:("SEMESTER I\\nMA3151 Matrices A+",[OCRToken("MA3151",.98,(10,50,80,70),"mock"),OCRToken("A+",.95,(90,50,110,70),"mock")]))
+    result=extractor.extract_document("scanned.pdf",b.getvalue())
+    candidate=result["course_candidates"][0]
+    assert candidate["ocr_calibration"]["course_code"]["confidence"]==.98
+    assert candidate["ocr_calibration"]["grade"]["confidence"]==.95
