@@ -1,0 +1,127 @@
+"""Cross-endpoint release smoke tests for the student review workflow.
+
+These tests exercise the supported flow with synthetic data only. They do not
+enable official GPA/CGPA calculation or claim browser/device validation.
+"""
+from io import BytesIO
+
+from fastapi.testclient import TestClient
+from reportlab.pdfgen import canvas
+
+from app.main import app
+
+
+client = TestClient(app)
+
+
+def _synthetic_result_pdf() -> bytes:
+    buffer = BytesIO()
+    document = canvas.Canvas(buffer)
+    document.drawString(40, 750, "MA3151 Matrices and Calculus A+")
+    document.save()
+    return buffer.getvalue()
+
+
+def test_release_smoke_cohort_to_catalogue_to_upload_to_locked_calculation():
+    # 1. Confirm the API and AURA frontend are reachable in the test process.
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "AURA" in home.text
+    assert "Calculation remains locked" in home.text or "calculation" in home.text.lower()
+
+    # 2. Resolve a supported admission cohort. Resolution is never approval.
+    resolution = client.post(
+        "/api/v1/resolve-regulation",
+        json={
+            "admission_academic_year": "2023-24",
+            "institution_type": "non_autonomous_affiliated",
+            "programme": "AI_DS",
+        },
+    )
+    assert resolution.status_code == 200
+    resolved = resolution.json()
+    assert resolved["supported"] is True
+    assert resolved["ruleset_id"] == "AU_R2021_UG"
+    assert resolved["curriculum_id"] == "r2021"
+    assert resolved["calculation_enabled"] is False
+
+    # 3. Check catalogue provenance independently from calculation approval.
+    catalogue = client.get("/api/v1/catalogues")
+    assert catalogue.status_code == 200
+    r2021 = next(item for item in catalogue.json() if item["catalogue_id"] == "r2021")
+    assert r2021["source_verified"] is True
+    assert r2021["enabled_for_calculation"] is False
+
+    course = client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
+    assert course.status_code == 200
+    assert course.json()["credits"] == "4"
+    assert course.json()["source_verified"] is True
+    assert course.json()["calculation_approved"] is False
+    assert course.json()["usable_for_calculation"] is False
+
+    # 4. Upload one synthetic PDF and one unsupported file. A partial failure
+    # must be reported without hiding the successful extraction.
+    upload = client.post(
+        "/api/v1/extract/batch",
+        files=[
+            ("files", ("synthetic-semester.pdf", _synthetic_result_pdf(), "application/pdf")),
+            ("files", ("unsupported.txt", b"not a result document", "text/plain")),
+        ],
+    )
+    assert upload.status_code == 200
+    extracted = upload.json()
+    assert extracted["file_count"] == 2
+    assert extracted["successful_files"] == 1
+    assert extracted["candidate_count"] >= 1
+    assert [item["status"] for item in extracted["files"]] == ["extracted", "error"]
+    assert extracted["review_required"] is True
+    assert extracted["submission_audit"]["review_required"] is True
+    assert "MA3151" in extracted["files"][0]["result"]["raw_text"]
+
+    # 5. Even a manually declared regular first attempt cannot bypass the
+    # disabled regulation/catalogue approval gates.
+    calculation = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": resolved["ruleset_id"],
+            "catalogue_id": resolved["curriculum_id"],
+            "courses": [
+                {
+                    "course_code": "MA3151",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": 1,
+                    "academic_case": "regular",
+                }
+            ],
+        },
+    )
+    assert calculation.status_code == 422
+    assert "Calculation is locked" in calculation.json()["detail"]
+
+
+def test_release_smoke_unsupported_institution_never_resolves():
+    response = client.post(
+        "/api/v1/resolve-regulation",
+        json={
+            "admission_academic_year": "2023-24",
+            "institution_type": "autonomous",
+            "programme": "AI_DS",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["supported"] is False
+    assert response.json()["calculation_enabled"] is False
+
+
+def test_release_smoke_catalogue_coverage_is_review_only():
+    response = client.get("/api/v1/catalogues/r2021/coverage")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["source_verified"] is True
+    assert payload["calculation_enabled"] is False
+    assert payload["review_required"] is True
