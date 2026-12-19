@@ -50,7 +50,6 @@ def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:st
 
 def catalogue_coverage_report(catalogue_id: str) -> dict:
     """Summarise catalogue coverage without treating it as calculation approval."""
-    from collections import Counter
     from decimal import Decimal, InvalidOperation
 
     data = load_catalogue(catalogue_id)
