@@ -357,7 +357,7 @@ def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_cre
         ],
     }
     monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
-    response=client.post("/api/v1/calculate",json={
+    response=client.post("/api/v1/calculate/cgpa",json={
         "ruleset_id":"AU_R2021_UG",
         "catalogue_id":"r2021",
         "courses":[
@@ -367,7 +367,35 @@ def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_cre
     })
     assert response.status_code==200
     # (10*4 + 8*2) / (4+2) = 9.33; not an unweighted semester mean.
-    assert response.json()["gpa"]=="9.33"
+    assert response.json()["cgpa"]=="9.33"
+    assert response.json()["semester_count"]==2
+    assert response.json()["semesters"]==[1,2]
+
+
+def test_enabled_gpa_endpoint_rejects_multiple_semesters(monkeypatch):
+    _enable_test_r2021(monkeypatch)
+    catalogue={
+        "ruleset_id":"AU_R2021_UG",
+        "enabled_for_calculation":True,
+        "source_url":"https://example.edu/verified-curriculum.pdf",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","credits":"4","semester":1,"source_section":"Semester I","eligible_for_gpa":True},
+            {"course_code":"CS102","credits":"2","semester":2,"source_section":"Semester II","eligible_for_gpa":True},
+        ],
+    }
+    import app.main as api
+    monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
+    response=client.post("/api/v1/calculate",json={
+        "ruleset_id":"AU_R2021_UG",
+        "catalogue_id":"r2021",
+        "courses":[
+            {"course_code":"CS101","grade":"O","credits":4,"semester":1},
+            {"course_code":"CS102","grade":"A","credits":2,"semester":2},
+        ],
+    })
+    assert response.status_code==422
+    assert "Use /api/v1/calculate/cgpa" in response.json()["detail"]
 
 
 def test_enabled_calculation_detects_duplicate_codes_after_normalization(monkeypatch):
