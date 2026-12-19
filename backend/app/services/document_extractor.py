@@ -49,17 +49,22 @@ def extract_document(filename:str,data:bytes)->dict:
     if not data or len(data)>MAX_UPLOAD_BYTES: raise ValueError("File is empty or exceeds the 12 MB upload limit")
     suffix=Path(filename or "").suffix.lower()
     if suffix==".pdf":
+        pdf_doc=None
+        reader=None
         try:
             reader=PdfReader(BytesIO(data),strict=False)
-            if len(reader.pages)>MAX_PDF_PAGES: raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
+            if reader.is_encrypted:
+                raise ValueError("Password-protected PDFs are not supported")
+            if len(reader.pages)>MAX_PDF_PAGES:
+                raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
             page_texts=[]; token_pages=[]; all_tokens=[]
             needs_ocr=[i for i,p in enumerate(reader.pages) if len((p.extract_text() or "").strip())<20]
-            pdf_doc=None
             if needs_ocr:
                 try:
                     import fitz
                     pdf_doc=fitz.open(stream=data,filetype="pdf")
-                except ImportError: pdf_doc=None
+                except ImportError:
+                    pdf_doc=None
             for index,page in enumerate(reader.pages):
                 text=page.extract_text() or ""
                 if index in needs_ocr and pdf_doc is not None:
@@ -68,10 +73,20 @@ def extract_document(filename:str,data:bytes)->dict:
                         text=ocr_text; all_tokens.extend(tokens)
                         token_pages.append({"page":index+1,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens]})
                 page_texts.append(text)
-            if pdf_doc is not None: pdf_doc.close()
-        except ValueError: raise
-        except RuntimeError: raise
-        except Exception as exc: raise ValueError("Unreadable or corrupt PDF") from exc
+        except ValueError:
+            raise
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            raise ValueError("Unreadable or corrupt PDF") from exc
+        finally:
+            if pdf_doc is not None:
+                pdf_doc.close()
+            if reader is not None:
+                try:
+                    reader.stream.close()
+                except Exception:
+                    pass
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
         if all_tokens:
             _annotate_candidates(parsed,all_tokens)
