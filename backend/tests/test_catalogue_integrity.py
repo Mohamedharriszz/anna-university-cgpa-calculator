@@ -411,3 +411,51 @@ def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(file
         for row in catalogue["courses"]
         if not row.get("course_code")
     )
+
+
+
+def test_r2017_code_less_elective_slots_match_official_titles_and_credits():
+    catalogue = load("ai_ds_r2017_pending.json")
+    actual = {
+        (row["semester"], row["title"], row["kind"], row["eligible_for_gpa"]): row["credits"]
+        for row in catalogue["courses"]
+        if not row.get("course_code")
+    }
+    expected = {
+        (4, "Professional Elective I", "elective_slot", True): "3",
+        (5, "Open Elective I", "elective_slot", True): "3",
+        (6, "Professional Elective II", "elective_slot", True): "3",
+        (6, "Professional Elective III", "elective_slot", True): "3",
+        (7, "Open Elective II", "elective_slot", True): "3",
+        (8, "Professional Elective IV", "elective_slot", True): "3",
+        (8, "Professional Elective V", "elective_slot", True): "3",
+    }
+    assert actual == expected
+
+
+def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
+    catalogue = load("ai_ds_r2021_extracted.json")
+    actual = {
+        (row["semester"], row["title"], row["kind"], row["eligible_for_gpa"]): row["credits"]
+        for row in catalogue["courses"]
+        if not row.get("course_code")
+    }
+    expected = {
+        (2, "NCC Credit Course Level 1", "ncc_excluded", False): "0",
+        (4, "NCC Credit Course Level 2", "ncc_excluded", False): "0",
+        (5, "Professional Elective I", "elective_slot", True): "3",
+        (5, "Professional Elective II", "elective_slot", True): "3",
+        (5, "Mandatory Course I", "mandatory_non_credit", False): "0",
+        (6, "Open Elective I", "elective_slot", True): "3",
+        (6, "Professional Elective III", "elective_slot", True): "3",
+        (6, "Professional Elective IV", "elective_slot", True): "3",
+        (6, "Professional Elective V", "elective_slot", True): "3",
+        (6, "Professional Elective VI", "elective_slot", True): "3",
+        (6, "Mandatory Course II", "mandatory_non_credit", False): "0",
+        (6, "NCC Credit Course Level 3", "ncc_excluded", False): "0",
+        (7, "Elective - Management", "elective_slot", True): "3",
+        (7, "Open Elective II", "elective_slot", True): "3",
+        (7, "Open Elective III", "elective_slot", True): "3",
+        (7, "Open Elective IV", "elective_slot", True): "3",
+    }
+    assert actual == expected
