@@ -361,6 +361,7 @@ def test_curriculum_elective_slots_are_not_misclassified_as_excluded_courses():
         slots = [row for row in catalogue["courses"] if row.get("kind") == "elective_slot"]
         assert slots, filename
         assert all(row.get("eligible_for_gpa") is True for row in slots), filename
+        assert all(row.get("eligibility_basis") == "curricular_registered_course_under_applicable_GPA_clause" for row in slots), filename
 
 
 
