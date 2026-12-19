@@ -111,3 +111,12 @@ def test_regulation_grade_exclusion_policies_are_distinct():
     assert rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["excluded_grades"]==[]
     assert set(rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["zero_point_grades"])=={"U","SA","WC"}
     assert all(x.get("calculation_api_ready") is False for x in rules.values())
+
+def test_calculation_requires_explicit_api_readiness_gate(monkeypatch):
+    import app.main as api
+    registry=api.load_registry()
+    target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
+    target.update({"enabled":True,"status":"approved_for_calculation","credit_catalogue":"verified","calculation_api_ready":False})
+    monkeypatch.setattr(api,"load_registry",lambda:registry)
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
