@@ -1,0 +1,92 @@
+import json
+from pathlib import Path
+
+import pytest
+
+
+DATA = Path(__file__).resolve().parents[1] / "app" / "data"
+
+CATALOGUES = [
+    "ai_ds_r2017_pending.json",
+    "ai_ds_r2021_extracted.json",
+    "ai_ds_r2025_2025_26.json",
+    "ai_ds_r2025_rev1_2026_27.json",
+]
+
+
+def load(name):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("filename", CATALOGUES)
+def test_catalogue_semester_credit_totals_reconcile_including_slots(filename):
+    catalogue = load(filename)
+    totals = {}
+    for row in catalogue["courses"]:
+        semester = int(row["semester"])
+        credits = float(row["credits"])
+        assert 1 <= semester <= 8
+        assert credits >= 0
+        totals[semester] = totals.get(semester, 0) + credits
+
+    declared = catalogue["official_semester_credit_totals"]
+    for semester, expected in declared.items():
+        if semester.isdigit():
+            assert totals[int(semester)] == expected
+
+    # R2021 publishes VII/VIII totals as interchangeable internship placements.
+    if "7_or_8" in declared:
+        assert totals[7] == declared["7_or_8"]
+        assert totals[8] == declared["8_or_7"]
+
+    assert sum(totals.values()) == catalogue["total_programme_credits"]
+
+
+@pytest.mark.parametrize("filename", CATALOGUES)
+def test_catalogue_course_codes_are_unique_and_code_less_rows_are_explicit(filename):
+    catalogue = load(filename)
+    codes = [
+        str(row["course_code"]).strip().upper()
+        for row in catalogue["courses"]
+        if row.get("course_code")
+    ]
+    assert len(codes) == len(set(codes))
+
+    for row in catalogue["courses"]:
+        if not row.get("course_code"):
+            # These are curriculum slots/title-only records, not selectable transcript codes.
+            assert row.get("kind") in {
+                "elective_slot", "core_title_only", "mandatory_non_credit", "ncc_excluded"
+            }
+
+
+@pytest.mark.parametrize("filename", CATALOGUES)
+def test_catalogue_rows_have_source_provenance_and_explicit_gpa_metadata(filename):
+    catalogue = load(filename)
+    for row in catalogue["courses"]:
+        assert row.get("source_url") or catalogue.get("source_url")
+        assert row.get("source_section")
+        assert isinstance(row.get("source_pdf_page"), int)
+        assert isinstance(row.get("eligible_for_gpa"), bool) or row.get("kind") == "elective_slot"
+
+
+def test_r2017_elective_groups_have_unique_codes_and_expected_slot_counts():
+    catalogue = load("ai_ds_r2017_pending.json")
+    groups = {group["slot"]: group for group in catalogue["elective_catalogues"]}
+    assert set(groups) == {"PE-I", "PE-II", "PE-III", "PE-IV", "PE-V", "OE-I", "OE-II"}
+    expected = {"PE-I": 5, "PE-II": 5, "PE-III": 5, "PE-IV": 5, "PE-V": 5, "OE-I": 24, "OE-II": 26}
+    for slot, count in expected.items():
+        options = groups[slot]["options"]
+        assert len(options) == count
+        codes = [item["course_code"].strip().upper() for item in options]
+        assert len(codes) == len(set(codes))
+        assert all(item["credits"] for item in options)
+
+    signals = next(item for item in groups["OE-II"]["options"] if item["course_code"] == "OEC753")
+    assert signals["credits"] == "4"
+
+
+def test_all_extracted_catalogues_remain_disabled():
+    for filename in CATALOGUES:
+        catalogue = load(filename)
+        assert catalogue["enabled_for_calculation"] is False
