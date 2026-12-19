@@ -20,10 +20,17 @@ def _normalise(field: str, value):
     if value is None:
         return None
     if field == "semester":
-        try:
-            return int(value)
-        except (TypeError, ValueError):
-            return str(value).strip().upper()
+        if isinstance(value, bool):
+            return str(value).upper()
+        if isinstance(value, int):
+            return value
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if cleaned.isdigit():
+                return int(cleaned)
+            return cleaned.upper()
+        # Do not silently coerce floats such as 1.0 or 1.5 into a semester.
+        return str(value).strip().upper()
     return str(value).strip().upper()
 
 
