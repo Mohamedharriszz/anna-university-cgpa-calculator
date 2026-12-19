@@ -1,16 +1,896 @@
 {
-  "catalogue_id": "AU_BTECH_AIDS_R2017_PENDING",
+  "catalogue_id": "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT",
   "programme": "B.Tech. Artificial Intelligence and Data Science",
   "institution_scope": "Anna University affiliated non-autonomous institutions",
   "ruleset_id": "AU_R2017_UG",
-  "curriculum_revision": "R2017 programme syllabus located; course extraction not yet completed",
-  "source_url": "https://cac.annauniv.edu/aidetails/afug_2017/CSIE/08.B.Tech.AIDS.pdf",
-  "source_status": "official syllabus reference located; complete course tables and credit totals not extracted or reconciled",
+  "curriculum_revision": "R2017 AI & DS curriculum, I-VIII semesters",
+  "effective_admission_years": "2017-2021 subject to individual transition/readmission checks",
+  "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+  "source_status": "official syllabus located and semester summary transcribed; independent row-by-row audit and open-elective catalogue reconciliation pending",
   "enabled_for_calculation": false,
-  "total_programme_credits": null,
-  "courses": [],
+  "total_programme_credits": 183,
+  "official_semester_credit_totals": {
+    "1": 25,
+    "2": 25,
+    "3": 23,
+    "4": 23,
+    "5": 25,
+    "6": 22,
+    "7": 24,
+    "8": 16
+  },
   "notes": [
-    "Do not infer credits from the R2021 or R2025 AI & DS curricula.",
-    "R2017 CGPA calculations remain unavailable for AI & DS until all eight semester course tables, elective catalogues and credit totals are extracted and independently checked."
+    "The official syllabus states a total of 183 programme credits; the eight semester summary totals reconcile arithmetically to 183.",
+    "All rows are an initial transcription from the official curriculum summary pages, not an independently verified production catalogue.",
+    "Professional Elective I-V options are separately recorded. Open Elective I-II are only represented as three-credit semester slots; the approved OE option catalogue remains incomplete.",
+    "Do not infer individual PE/OE course selection from the semester slot. The student's actual transcript course code must match an approved elective list.",
+    "R2017 special skill-based PE/OE replacement and dropped-course grade-point computation require separate implementation.",
+    "R2017 grade policy and all catalogue entries remain disabled for official calculations pending independent review."
+  ],
+  "elective_catalogues": [
+    {
+      "slot": "PE-I",
+      "semester": 4,
+      "options": [
+        [
+          "EC8691",
+          "Microprocessors and Microcontrollers"
+        ],
+        [
+          "AD8001",
+          "Software Development Processes"
+        ],
+        [
+          "AD8002",
+          "Health Care Analytics"
+        ],
+        [
+          "AD8003",
+          "Mobile Applications Development"
+        ],
+        [
+          "AD8004",
+          "Parallel Computing"
+        ]
+      ]
+    },
+    {
+      "slot": "PE-II",
+      "semester": 6,
+      "options": [
+        [
+          "AD8005",
+          "Embedded Systems and Programming"
+        ],
+        [
+          "CW8591",
+          "Software Architecture"
+        ],
+        [
+          "AD8006",
+          "Engineering Predictive Analytics"
+        ],
+        [
+          "CS8603",
+          "Distributed Systems"
+        ],
+        [
+          "CS8072",
+          "Agile Methodologies"
+        ]
+      ]
+    },
+    {
+      "slot": "PE-III",
+      "semester": 6,
+      "options": [
+        [
+          "CS8081",
+          "Internet of Things"
+        ],
+        [
+          "AD8007",
+          "Software Testing and Quality Assurance"
+        ],
+        [
+          "CS8791",
+          "Cloud Computing"
+        ],
+        [
+          "CS8085",
+          "Social Network Analytics"
+        ],
+        [
+          "AD8008",
+          "Web Services and API Design"
+        ]
+      ]
+    },
+    {
+      "slot": "PE-IV",
+      "semester": 8,
+      "options": [
+        [
+          "AD8009",
+          "Operations and Supply Chain Management"
+        ],
+        [
+          "AD8010",
+          "Speech Processing and Analytics"
+        ],
+        [
+          "AD8011",
+          "Cyber Security"
+        ],
+        [
+          "AD8012",
+          "Nonlinear Optimization"
+        ],
+        [
+          "AD8013",
+          "Ethics Of Artificial Intelligence"
+        ]
+      ]
+    },
+    {
+      "slot": "PE-V",
+      "semester": 8,
+      "options": [
+        [
+          "AD8014",
+          "Engineering Economics"
+        ],
+        [
+          "AD8081",
+          "Cognitive Science and Analytics"
+        ],
+        [
+          "MG8591",
+          "Principles of Management"
+        ],
+        [
+          "AD8015",
+          "Bio-inspired Optimization Techniques"
+        ],
+        [
+          "AD8016",
+          "Information Extraction and Retrieval"
+        ]
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "semester": 1,
+      "course_code": "HS8151",
+      "title": "Communicative English",
+      "credits": "4",
+      "category": "HS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "MA8151",
+      "title": "Engineering Mathematics – I",
+      "credits": "4",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "PH8151",
+      "title": "Engineering Physics",
+      "credits": "3",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "CY8151",
+      "title": "Engineering Chemistry",
+      "credits": "3",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE8151",
+      "title": "Problem Solving and Python Programming",
+      "credits": "3",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE8152",
+      "title": "Engineering Graphics",
+      "credits": "4",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE8161",
+      "title": "Problem Solving and Python Programming Laboratory",
+      "credits": "2",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "BS8161",
+      "title": "Physics and Chemistry Laboratory",
+      "credits": "2",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "HS8251",
+      "title": "Technical English",
+      "credits": "4",
+      "category": "HS",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "MA8252",
+      "title": "Linear Algebra",
+      "credits": "4",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "AD8251",
+      "title": "Data Structures Design",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "GE8291",
+      "title": "Environmental Science and Engineering",
+      "credits": "3",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "BE8255",
+      "title": "Basic Electrical, Electronics, and Measurement Engineering",
+      "credits": "3",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "AD8252",
+      "title": "Digital Principles and Computer Organization",
+      "credits": "4",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "GE8261",
+      "title": "Engineering Practices Laboratory",
+      "credits": "2",
+      "category": "ES",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "AD8261",
+      "title": "Data Structures Design Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "MA8351",
+      "title": "Discrete Mathematics",
+      "credits": "4",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD8301",
+      "title": "Introduction to Operating Systems",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD8302",
+      "title": "Fundamentals of Data Science",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "CS8392",
+      "title": "Object Oriented Programming",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD8351",
+      "title": "Design and Analysis of Algorithms",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD8311",
+      "title": "Data Science Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "CS8383",
+      "title": "Object Oriented Programming Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "HS8381",
+      "title": "Interpersonal Skills/Listening & Speaking",
+      "credits": "1",
+      "category": "HS",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "MA8391",
+      "title": "Probability and Statistics",
+      "credits": "4",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8401",
+      "title": "Database Design and Management",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8402",
+      "title": "Artificial Intelligence I",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8403",
+      "title": "Data Analytics",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": null,
+      "title": "Professional Elective I",
+      "credits": "3",
+      "category": "PE",
+      "kind": "elective_slot",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8411",
+      "title": "Database Design and Management Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8412",
+      "title": "Data Analytics Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD8413",
+      "title": "Artificial Intelligence – I Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "HS8461",
+      "title": "Advanced Reading and Writing",
+      "credits": "1",
+      "category": "HS",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 4,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8501",
+      "title": "Optimization Techniques",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "CW8691",
+      "title": "Computer Networks",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8502",
+      "title": "Data Exploration and Visualization",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8551",
+      "title": "Business Analytics",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8552",
+      "title": "Machine Learning",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": null,
+      "title": "Open Elective I",
+      "credits": "3",
+      "category": "OE",
+      "kind": "elective_slot",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8511",
+      "title": "Machine Learning Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD8512",
+      "title": "Mini Project on Data Sciences Pipeline",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "AD8601",
+      "title": "Artificial Intelligence II",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "AD8602",
+      "title": "Data and Information Security",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "IT8501",
+      "title": "Web Technology",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective II",
+      "credits": "3",
+      "category": "PE",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective III",
+      "credits": "3",
+      "category": "PE",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "IT8511",
+      "title": "Web Technology Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "AD8611",
+      "title": "Artificial Intelligence - II Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "HS8581",
+      "title": "Professional Communication",
+      "credits": "1",
+      "category": "HS",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "AD8612",
+      "title": "Socially relevant Project",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8701",
+      "title": "Deep Learning",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8702",
+      "title": "Text Analytics",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8703",
+      "title": "Basics of Computer Vision",
+      "credits": "3",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8704",
+      "title": "Big Data Management",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8705",
+      "title": "AI and Robotics",
+      "credits": "4",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": null,
+      "title": "Open Elective II",
+      "credits": "3",
+      "category": "OE",
+      "kind": "elective_slot",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8711",
+      "title": "Deep Learning Laboratory",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": "AD8712",
+      "title": "Mini Project on Analytics",
+      "credits": "2",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 8,
+      "course_code": null,
+      "title": "Professional Elective IV",
+      "credits": "3",
+      "category": "PE",
+      "kind": "elective_slot",
+      "source_section": "Semester VIII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 8,
+      "course_code": null,
+      "title": "Professional Elective V",
+      "credits": "3",
+      "category": "PE",
+      "kind": "elective_slot",
+      "source_section": "Semester VIII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 8,
+      "course_code": "AD8811",
+      "title": "Project Work",
+      "credits": "10",
+      "category": "PC",
+      "kind": "core",
+      "source_section": "Semester VIII",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "eligible_for_gpa": true
+    }
   ]
 }
