@@ -22,7 +22,7 @@ def test_extract_pdf_text():
 def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
     assert "Print review report / Save as PDF" in r.text and "window.print()" in r.text
-    assert 'value="r2017">R2017 — AI &amp; DS (draft, unverified)' in r.text
+    assert 'value="r2017">R2017 — AI &amp; DS (source-checked; calculation locked)' in r.text
 
 
 def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
