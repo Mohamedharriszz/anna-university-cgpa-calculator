@@ -96,3 +96,50 @@ def test_all_extracted_catalogues_remain_disabled():
     for filename in CATALOGUES:
         catalogue = load(filename)
         assert catalogue["enabled_for_calculation"] is False
+
+
+
+def test_r2025_revision_one_semester_one_makerspace_change_is_preserved():
+    initial = load("ai_ds_r2025_2025_26.json")
+    revised = load("ai_ds_r2025_rev1_2026_27.json")
+
+    def semester_one(catalogue):
+        return {
+            row["course_code"]: (row["title"], row["credits"])
+            for row in catalogue["courses"]
+            if row.get("semester") == 1
+        }
+
+    initial_rows = semester_one(initial)
+    revised_rows = semester_one(revised)
+
+    assert initial_rows["ME25C04"] == ("Makerspace", "2")
+    assert "ME25C16" not in initial_rows
+    assert "EE25C11" not in initial_rows
+
+    assert revised_rows["ME25C16"] == (
+        "Makerspace: Group A - Mechanical Engineering", "1"
+    )
+    assert revised_rows["EE25C11"] == (
+        "Makerspace: Group B - EEE & ECE", "1"
+    )
+    assert "ME25C04" not in revised_rows
+
+    # Apart from the documented Semester I Makerspace split, the fixed
+    # semester-summary rows in the two extracted catalogues must match.
+    def normalized(catalogue):
+        return sorted(
+            (
+                row.get("semester"),
+                row.get("course_code"),
+                row.get("title"),
+                row.get("credits"),
+                row.get("category"),
+                row.get("kind"),
+            )
+            for row in catalogue["courses"]
+            if row.get("course_code") != "ME25C04"
+            and row.get("course_code") not in {"ME25C16", "EE25C11"}
+        )
+
+    assert normalized(initial) == normalized(revised)
