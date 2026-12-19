@@ -359,3 +359,53 @@ def test_curriculum_elective_slots_are_not_misclassified_as_excluded_courses():
         slots = [row for row in catalogue["courses"] if row.get("kind") == "elective_slot"]
         assert slots, filename
         assert all(row.get("eligible_for_gpa") is True for row in slots), filename
+
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(filename):
+    catalogue = load(filename)
+    expected = {
+        (2, "Foreign Language"): "1",
+        (3, "Skill Development Course I"): "2",
+        (4, "Skill Development Course II"): "2",
+        (5, "Optimisation Techniques"): "2",
+        (5, "Natural Language Processing"): "3",
+        (5, "Programme Elective I"): "3",
+        (5, "Programme Elective II"): "3",
+        (5, "Machine Learning"): "4",
+        (5, "Computer Networks"): "4",
+        (5, "Internet of Things"): "3",
+        (5, "Skill Development Course III"): "2",
+        (5, "Industry Oriented Course I"): "1",
+        (6, "Compiler Design"): "3",
+        (6, "Programme Elective III"): "3",
+        (6, "Open Elective"): "3",
+        (6, "Deep Learning"): "4",
+        (6, "Image Processing"): "3",
+        (6, "UI/UX Design and Human Centered Design"): "3",
+        (6, "Industry Oriented Course II"): "1",
+        (6, "Full Stack Development Laboratory"): "2",
+        (6, "Self-Learning Course"): "1",
+        (7, "Programme Elective IV"): "3",
+        (7, "Programme Elective V"): "3",
+        (7, "Climate Change and Sustainability"): "2",
+        (7, "Ethical Hacking and Penetration Testing"): "3",
+        (7, "Engineering Entrepreneurship Development"): "3",
+        (7, "Summer Internship"): "1",
+        (8, "Project Work / Internship cum Project Work"): "8",
+    }
+    actual = {
+        (row.get("semester"), row["title"]): row["credits"]
+        for row in catalogue["courses"]
+        if not row.get("course_code")
+    }
+    assert actual == expected
+    assert all(
+        row["eligible_for_gpa"] is True
+        for row in catalogue["courses"]
+        if not row.get("course_code")
+    )
