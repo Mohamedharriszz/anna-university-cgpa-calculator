@@ -24,7 +24,7 @@ let resolvedCatalogue=null;
 function clearRegulation(){resolvedCatalogue=null;catalogueVersion.value='';regulationStatus.textContent='Regulation mapping cleared. Resolve again before using catalogue lookup.'}
 admissionYear.addEventListener('change',clearRegulation);institutionType.addEventListener('change',clearRegulation);
 resolveButton.addEventListener('click',async()=>{
- resolveButton.disabled=true;regulationStatus.textContent='Resolving the admission cohort against the supported regulation registry…';clearRegulation();
+ resolveButton.disabled=true;clearRegulation();regulationStatus.textContent='Resolving the admission cohort against the supported regulation registry…';
  try{
   const response=await fetch('/api/v1/resolve-regulation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admission_academic_year:admissionYear.value,institution_type:institutionType.value,programme:'AI_DS'})});
   const result=await response.json();if(!response.ok)throw new Error(result.detail||'Regulation resolution failed');
