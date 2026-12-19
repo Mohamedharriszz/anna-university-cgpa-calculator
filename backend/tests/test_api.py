@@ -7,6 +7,11 @@ def test_registry_disabled():
     d=client.get("/api/v1/regulations").json(); assert d["rulesets"] and all(not x["enabled"] for x in d["rulesets"])
 def test_calculation_blocked():
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]}); assert r.status_code==422
+
+def test_cgpa_calculation_blocked_until_official_gates_are_enabled():
+    response=client.post("/api/v1/calculate/cgpa",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"O","credits":4,"semester":1}]})
+    assert response.status_code==422
+    assert "Calculation is locked" in response.json()["detail"]
 def test_extract_pdf_text():
     from io import BytesIO
     from reportlab.pdfgen import canvas
