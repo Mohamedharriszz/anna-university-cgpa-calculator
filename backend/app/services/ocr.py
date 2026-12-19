@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
 import math
-from PIL import Image
+from PIL import Image,ImageFilter,ImageOps
 @dataclass(frozen=True)
 class OCRToken:
     text:str
@@ -20,13 +20,23 @@ def validate_image(data:bytes,max_bytes:int=12*1024*1024)->Image.Image:
     except ValueError: raise
     except Exception as exc: raise ValueError("Unsupported or corrupt image") from exc
 def preprocess_image(image:Image.Image)->Image.Image:
+    """Apply conservative contrast and sharpening within the image pixel budget.
+
+    No binarization or geometric rotation is forced: those operations can erase
+    faint grade symbols or distort table alignment. Deskew remains a separate,
+    measured follow-up rather than an unbounded preprocessing guess.
+    """
     image=image.convert("L")
     if max(image.size)<1600:
         requested_scale=1600/min(image.size)
         pixel_budget_scale=math.sqrt(MAX_IMAGE_PIXELS/(image.width*image.height))
         scale=min(requested_scale,pixel_budget_scale)
         if scale>1:
-            image=image.resize((max(1,int(image.width*scale)),max(1,int(image.height*scale))))
+            image=image.resize((max(1,int(image.width*scale)),max(1,int(image.height*scale))),Image.Resampling.LANCZOS)
+    # Autocontrast expands a narrow scan range; a small cutoff avoids letting
+    # isolated specks dominate. Mild unsharp masking restores softened edges.
+    image=ImageOps.autocontrast(image,cutoff=1)
+    image=image.filter(ImageFilter.UnsharpMask(radius=1.0,percent=110,threshold=4))
     return image
 class PaddleOCRAdapter:
     def __init__(self):
