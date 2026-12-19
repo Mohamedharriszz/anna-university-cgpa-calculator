@@ -36,3 +36,12 @@ def test_batch_limit():
     files=[("files",(f"{i}.txt",b"not supported","text/plain")) for i in range(9)]
     r=client.post("/api/v1/extract/batch",files=files)
     assert r.status_code==400 and "at most 8" in r.json()["detail"]
+
+def test_calculation_cannot_be_enabled_by_boolean_alone(monkeypatch):
+    import app.main as api
+    registry=api.load_registry()
+    target=next(x for x in registry["rulesets"] if x["id"]=="AU_R2021_UG")
+    target["enabled"]=True
+    monkeypatch.setattr(api,"load_registry",lambda:registry)
+    r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
+    assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]

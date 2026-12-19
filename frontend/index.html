@@ -16,7 +16,7 @@ function field(value,type='text'){const el=document.createElement('input');el.ty
 function render(data){
  review.replaceChildren();raw.textContent='';
  const candidates=data.course_candidates||[];
- if(!candidates.length){review.append(cell('No course candidates found. Check original text below.'));return}
+ if(!candidates.length){review.append(cell('No course candidates found. Check original text below.'));}
  for(const item of candidates){
   const tr=document.createElement('tr');tr.append(cell(item.filename||'uploaded file'));
   const code=field(item.course_code_candidate);tr.append(document.createElement('td')).append(code);
