@@ -313,3 +313,35 @@ def test_r2017_ai_ds_open_elective_codes_match_official_oe_pdf():
         assert all(item["credits"] == "3" for item in groups[slot]["options"] if item["course_code"] != "OEC753")
     signals = next(item for item in groups["OE-II"]["options"] if item["course_code"] == "OEC753")
     assert signals["credits"] == "4"
+
+
+
+def test_r2021_ai_ds_professional_and_management_electives_match_official_lists():
+    catalogue = load("ai_ds_r2021_extracted.json")
+    professional = {
+        row["course_code"]
+        for row in catalogue["courses"]
+        if row.get("kind") == "professional_elective"
+    }
+    expected_professional = {
+        "CCS350", "CCS360", "CCS364", "CCS369", "CCW331", "CCS349", "CCS338",
+        "CCS335", "CCS332", "CCS336", "CCS370", "CCS366", "CCS374", "CCS342",
+        "CCS358", "CCS372", "CCS341", "CCS367", "CCS365", "CCS368", "CCS362",
+        "CCS344", "CCS343", "CCS363", "CCS351", "CB3591", "CCS339", "CCS354",
+        "CCS333", "CCS352", "CCS371", "CCW332", "CCS353", "CCS347", "CCS373",
+        "CCS361", "CCS355", "CCS340", "CCS359", "CCS331", "AD3001", "AD3002",
+        "CCS357", "CCS348", "CCS337", "CCS345",
+    }
+    assert professional == expected_professional
+    assert all(
+        row["credits"] == "3"
+        for row in catalogue["courses"]
+        if row.get("kind") == "professional_elective"
+    )
+
+    management = {
+        row["course_code"]
+        for row in catalogue["courses"]
+        if row.get("kind") == "management_elective"
+    }
+    assert management == {"GE3751", "GE3752", "GE3753", "GE3754", "GE3755", "GE3792"}
