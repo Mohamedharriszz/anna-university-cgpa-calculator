@@ -9,10 +9,13 @@ class OCRToken:
     box:tuple[int,int,int,int]|None=None
     engine:str="unknown"
 class OCREngineUnavailable(RuntimeError): pass
+MAX_IMAGE_PIXELS=30_000_000
 def validate_image(data:bytes,max_bytes:int=12*1024*1024)->Image.Image:
     if not data or len(data)>max_bytes: raise ValueError("Image is empty or exceeds the 12 MB upload limit")
     try:
-        image=Image.open(BytesIO(data)); image.verify(); return Image.open(BytesIO(data)).convert("RGB")
+        image=Image.open(BytesIO(data))
+        if image.width*image.height>MAX_IMAGE_PIXELS: raise ValueError("Image dimensions exceed the 30-megapixel safety limit")
+        image.verify(); return Image.open(BytesIO(data)).convert("RGB")
     except Exception as exc: raise ValueError("Unsupported or corrupt image") from exc
 def preprocess_image(image:Image.Image)->Image.Image:
     image=image.convert("L")

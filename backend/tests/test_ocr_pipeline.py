@@ -37,3 +37,11 @@ def test_scanned_pdf_ocr_tokens_are_calibrated(monkeypatch):
     candidate=result["course_candidates"][0]
     assert candidate["ocr_calibration"]["course_code"]["confidence"]==.98
     assert candidate["ocr_calibration"]["grade"]["confidence"]==.95
+
+def test_image_pixel_limit(monkeypatch):
+    import pytest
+    import app.services.ocr as ocr
+    monkeypatch.setattr(ocr,"MAX_IMAGE_PIXELS",100)
+    b=BytesIO(); Image.new("RGB",(20,20),"white").save(b,format="PNG")
+    with pytest.raises(ValueError,match="30-megapixel"):
+        ocr.validate_image(b.getvalue())
