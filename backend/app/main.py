@@ -19,6 +19,7 @@ class Course(BaseModel):
     semester:int|None=Field(default=None,ge=1,le=8)
 class CalculateRequest(BaseModel):
     ruleset_id:str
+    catalogue_id:str|None=Field(default=None,min_length=1,max_length=100)
     courses:list[Course]=Field(min_length=1,max_length=100)
 @app.get("/health")
 def health(): return {"status":"ok","service":"anna-university-cgpa-calculator","version":"0.6.0"}
@@ -31,10 +32,11 @@ def calculate(payload:CalculateRequest):
     if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
     if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified" or ruleset.get("calculation_api_ready") is not True:
         raise HTTPException(status_code=422,detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification")
-    catalogue_ids={"AU_R2021_UG":"r2021","AU_R2025_UG_AFFILIATED":"r2025_rev1_2026_27"}
-    catalogue_id=catalogue_ids.get(ruleset["id"])
-    if catalogue_id is None:
-        raise HTTPException(status_code=422,detail="No independently audited programme catalogue is registered for this regulation")
+    catalogue_ids={"AU_R2017_UG":set(),"AU_R2021_UG":{"r2021"},"AU_R2025_UG_AFFILIATED":{"r2025_2025_26","r2025_rev1_2026_27"}}
+    allowed_catalogues=catalogue_ids.get(ruleset["id"],set())
+    catalogue_id=payload.catalogue_id
+    if catalogue_id not in allowed_catalogues:
+        raise HTTPException(status_code=422,detail="Select a supported programme catalogue version for the chosen regulation")
     catalogue=load_catalogue(catalogue_id)
     if catalogue.get("ruleset_id")!=ruleset["id"] or catalogue.get("enabled_for_calculation") is not True:
         raise HTTPException(status_code=422,detail="Programme catalogue is not approved for this regulation")
@@ -47,7 +49,7 @@ def calculate(payload:CalculateRequest):
         verified_courses.append(record)
     try: gpa=calculate_gpa(verified_courses,ruleset)
     except CalculationError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
-    return {"ruleset_id":ruleset["id"],"gpa":str(gpa),"verified":False,"warning":"Calculation is only available for an explicitly enabled, audited ruleset. Verify course credits and exclusions against the official catalogue."}
+    return {"ruleset_id":ruleset["id"],"catalogue_id":catalogue["catalogue_id"],"gpa":str(gpa),"verified":False,"warning":"Calculation is only available for an explicitly enabled, audited ruleset. Verify course credits and exclusions against the official catalogue."}
 @app.post("/api/v1/extract")
 async def extract(file:UploadFile=File(...)):
     try: result=extract_document(file.filename or "upload",await file.read(MAX_UPLOAD_BYTES+1))
