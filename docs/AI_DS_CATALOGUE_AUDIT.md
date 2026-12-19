@@ -21,7 +21,7 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B
 - Fixed course codes and credit values across Semesters I–VIII are pinned by exact regression tests.
 - The 46 distinct professional-elective codes and six management-elective codes are pinned against the revised AI&DS syllabus.
 - Open Elective I–IV slots are selected from offerings by other programmes; there is no single AI&DS-only open-elective code list. Actual college offering and student registration must be checked.
-- NCC Credit Course Levels 1–3 are excluded from CGPA and do not contribute to official programme-credit totals. Mandatory Courses I and II are non-credit.
+- NCC Credit Course Levels 1–3 are excluded from CGPA and official programme-credit totals. The source table displays 2# for Level 1 and 3# for Level 2; the catalogue preserves these as source_credits while setting effective GPA credits to 0. Level 3 has no displayed credit value. Mandatory Courses I and II are explicitly non-credit.
 - The catalogue remains calculation-locked pending complete student-specific elective verification and policy approval.
 - Exact title/semester/credit assertions now also cover the seven R2017 code-less PE/OE slots and all sixteen R2021 code-less elective, mandatory non-credit and NCC rows. This distinguishes GPA-eligible registered elective slots from explicitly excluded NCC and non-credit entries.
 
