@@ -61,6 +61,8 @@ def audit_submission(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     )
 
     warnings = []
+    if not candidates:
+        warnings.append("No course candidates were extracted; check the source document and OCR output manually.")
     if duplicates:
         warnings.append("Repeated course codes were found; check duplicate uploads and repeat-attempt history.")
     if missing_intermediate:
