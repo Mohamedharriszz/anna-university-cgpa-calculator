@@ -23,6 +23,8 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B
 - Open Elective I–IV slots are selected from offerings by other programmes; there is no single AI&DS-only open-elective code list. Actual college offering and student registration must be checked.
 - NCC Credit Course Levels 1–3 are excluded from CGPA and do not contribute to official programme-credit totals. Mandatory Courses I and II are non-credit.
 - The catalogue remains calculation-locked pending complete student-specific elective verification and policy approval.
+- Exact title/semester/credit assertions now also cover the seven R2017 code-less PE/OE slots and all sixteen R2021 code-less elective, mandatory non-credit and NCC rows. This distinguishes GPA-eligible registered elective slots from explicitly excluded NCC and non-credit entries.
+
 
 ## R2025 initial curriculum — B.Tech. AI & DS
 
