@@ -1,8 +1,10 @@
 from pathlib import Path
+import asyncio
 import math
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 from app.core.config import load_registry
@@ -15,6 +17,16 @@ from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CAS
 from app.services.regulation_resolver import resolve_affiliated_cohort
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
+# Per-process OCR admission control. OCR runs off the event loop and at most two
+# documents are processed concurrently per worker process.
+OCR_MAX_CONCURRENT_DOCUMENTS = 2
+_ocr_semaphore = asyncio.Semaphore(OCR_MAX_CONCURRENT_DOCUMENTS)
+
+
+async def _extract_document_bounded(filename: str, data: bytes):
+    async with _ocr_semaphore:
+        return await run_in_threadpool(extract_document, filename, data)
+
 
 
 class RequestBodyTooLarge(Exception):
@@ -311,7 +323,7 @@ async def extract(file:UploadFile=File(...)):
     filename=file.filename or "upload"
     try:
         data=await file.read(MAX_UPLOAD_BYTES+1)
-        result=extract_document(filename,data)
+        result=await _extract_document_bounded(filename,data)
     except ValueError as exc:
         raise HTTPException(status_code=400,detail=str(exc)) from exc
     except RuntimeError as exc:
@@ -340,7 +352,7 @@ async def extract_batch(files:list[UploadFile]=File(...)):
                 total_bytes+=len(data)
                 if total_bytes>48*1024*1024:
                     raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
-                result=extract_document(filename,data)
+                result=await _extract_document_bounded(filename,data)
                 for candidate in result.get("course_candidates",[]):
                     candidate["filename"]=filename
                     all_candidates.append(candidate)
