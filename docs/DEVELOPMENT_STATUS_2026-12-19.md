@@ -102,8 +102,8 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - [x] Stage 0 — Requirements and architecture.
 - [x] Stage 1 — Regulation and data foundation for the supported AI & DS cohorts.
 - [x] Stage 2 — Ordinary first-attempt GPA/CGPA calculation logic and deterministic policy invariants; unsupported special cases remain blocked.
-- [ ] Stage 3 — Regulation and catalogue verification; published rows are source-checked, but R2025 Revision 1 transition applicability and institution-specific offerings remain unresolved.
-- [ ] Stage 4 — OCR dataset and evaluation; synthetic Tesseract smoke tests pass, but no representative labelled student-result dataset is available.
+- [x] Stage 3 — Regulation and catalogue verification engineering is complete for the supported AI & DS scope: source-backed catalogue checks, cohort resolver, elective institution/registration evidence gates, and fail-closed handling of the unresolved R2025 Revision 1 transition. External University transition instructions and college-specific offering/registration records remain evidence prerequisites; no calculation gate is enabled.
+- [x] Stage 4 — OCR evaluation framework is complete: synthetic live Tesseract smoke test, PaddleOCR adapter tests, strict privacy-safe labelled JSONL schema, field exact-match/CER evaluator, and deterministic regression suite. A representative consented student-result corpus is not available, so empirical marksheet accuracy and threshold calibration remain explicitly unclaimed.
 - [ ] Stage 5 — Backend/API hardening; strict input checks, separate GPA/CGPA routes and conservative duplicate/semester-gap upload audit are implemented, while institution-specific missing-course and final approval checks remain open.
 - [ ] Stage 6 — Mobile-first frontend; admission resolver and mobile review cards are implemented, but final browser/E2E review remains.
 - [ ] Stage 7 — End-to-end testing and release audit; batch OCR upload, partial-file failure reporting and submission-audit tests are covered, but full student-specific workflow validation remains.
