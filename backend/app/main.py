@@ -1,6 +1,6 @@
 from pathlib import Path
-import asyncio
 import math
+import threading
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -20,12 +20,16 @@ MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
 # Per-process OCR admission control. OCR runs off the event loop and at most two
 # documents are processed concurrently per worker process.
 OCR_MAX_CONCURRENT_DOCUMENTS = 2
-_ocr_semaphore = asyncio.Semaphore(OCR_MAX_CONCURRENT_DOCUMENTS)
+_ocr_semaphore = threading.BoundedSemaphore(OCR_MAX_CONCURRENT_DOCUMENTS)
+
+
+def _extract_document_sync(filename: str, data: bytes):
+    with _ocr_semaphore:
+        return extract_document(filename, data)
 
 
 async def _extract_document_bounded(filename: str, data: bytes):
-    async with _ocr_semaphore:
-        return await run_in_threadpool(extract_document, filename, data)
+    return await run_in_threadpool(_extract_document_sync, filename, data)
 
 
 
