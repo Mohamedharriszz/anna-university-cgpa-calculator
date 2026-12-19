@@ -1,8 +1,8 @@
 # Release gate tracker — evidence-based closure
 
 **Snapshot:** 2026-12-20  
-**Release posture:** BLOCKED — engineering CI is green, but external operational, academic, privacy, OCR and physical-device evidence is not yet available.  
-**Current verified candidate:** `feature/stage-6-mobile-first-ui` at `b0e5be6779656dbaefc65e96b6b910473a5ca38a`.  
+**Release posture:** BLOCKED — latest OCR preprocessing and parser changes require exact-commit CI; external operational, academic, privacy, OCR and physical-device evidence is also not yet available.  
+**Latest repository candidate:** `feature/stage-6-mobile-first-ui` includes low-contrast OCR preprocessing, an aspect-ratio-aware resize test correction, and ambiguity-only course-code OCR suggestions. Exact-commit CI for the newest candidate is pending.  
 **Hard safety rule:** Keep all official calculation rulesets/catalogues disabled. Do not process real student records in production, provision paid infrastructure, publish a service, or merge the draft PR without the required approvals.
 
 This tracker is deliberately evidence-driven. A gate changes to PASS only when the named evidence is attached or referenced and independently checked. A template, synthetic test, source-code inspection or plan is not proof of external completion.
@@ -11,7 +11,7 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 
 | ID | Gate | Current state | Closure authority / evidence |
 |---|---|---|---|
-| G1 | Exact-commit CI | PASS | GitHub Actions run #305 on the exact verified candidate SHA |
+| G1 | Exact-commit CI | PENDING — latest candidate | GitHub Actions run #314 is testing the resize-test correction; later parser commits also require a fresh exact-head run |
 | G2 | Production gateway and abuse controls | BLOCKED — not provisioned | Hosting/operator evidence, config review and live 413/429/timeout tests |
 | G3 | Production resource isolation and OCR load | BLOCKED — not run | Approved environment, reproducible load report and resource telemetry |
 | G4 | Privacy, logging, retention and processor review | BLOCKED — source review only | Infrastructure configuration review and signed data-protection decision |
@@ -22,7 +22,7 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 | G9 | Hosting, region and recurring-cost approval | BLOCKED — no target selected | Explicit written approval for provider, region, plan, cost and data terms |
 | G10 | Production deployment authorization | BLOCKED — not authorized | Explicit user approval after G1–G9; separate deployment change record |
 
-## G1 — exact-commit CI (PASS)
+## G1 — exact-commit CI (PENDING)
 
 - Commit: `b0e5be6779656dbaefc65e96b6b910473a5ca38a` (documentation-only release-gate evidence update; application code unchanged)
 - Workflow run: [#305](https://github.com/Mohamedharriszz/anna-university-cgpa-calculator/actions/runs/50545427532)
@@ -33,7 +33,7 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 - Docker build, security-default verification and runtime smoke test: passed.
 - This is CI evidence only, not a production security or capacity certification.
 
-Re-run the full suite on the exact final candidate after any code or workflow change. A later commit invalidates this gate's exact-commit evidence until CI passes again.
+Run #313 failed because a test expected a fixed 1600×900 output even though the preprocessing code intentionally scales the shorter edge to 1600 while preserving aspect ratio (actual 2844×1600). The assertion was corrected in commit `45a63b77ca92d4d6ac75f6c341a2b7d1ce5a918b`. The parser now flags possible OCR character confusions as suggestions without silently rewriting course codes (commits `3a06920e70d02a3bf054db05f430d6076f1e8b86` and `aa4a46c3fe462db926f10ba7f427b7f01a17aabb`). Run #314 was observed in progress for the resize-test correction; it predates the parser commits. A successful full CI run on the exact latest branch head is required before G1 can return to PASS.
 
 ## G2 — gateway controls (BLOCKED)
 
@@ -142,5 +142,5 @@ Deployment is a separate, explicit decision after G1–G9 are evidenced. Approva
 
 | Date | Gate | Evidence reference | Reviewer | Decision |
 |---|---|---|---|---|
-| 2026-12-20 | G1 | CI run #305, commit `b0e5be6779656dbaefc65e96b6b910473a5ca38a` | Automated CI | PASS |
+| 2026-12-20 | G1 | CI #313 failed on aspect-ratio test expectation; #314 queued/in progress for correction; parser commits added after #314 | Automated CI | PENDING |
 | — | G2–G10 | Not yet supplied | — | BLOCKED |
