@@ -69,3 +69,7 @@ Each catalogue reports:
 - `calculation_approval_status` — full regulation policy, transition applicability, local offering and transcript-matching work remains.
 
 Passing automated tests does not certify every University clause or every college's actual course offering. No calculation gate may be enabled until the remaining regulation and student-specific checks are independently reviewed.
+
+## Machine-readable coverage audit
+
+The API now exposes `GET /api/v1/catalogues/{catalogue_id}/coverage` for each of `r2017`, `r2021`, `r2025_2025_26` and `r2025_rev1_2026_27`. It reports coded and code-less row counts, per-semester row/credit totals, elective option-group counts, and missing row-level provenance. The endpoint is explicitly review-only: it does not establish college-specific elective availability, student registration, transcript completeness or calculation approval.
