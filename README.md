@@ -35,6 +35,7 @@ Docker: `docker build -f backend/Dockerfile -t anna-cgpa .` from repository root
 - `GET /health`
 - `GET /api/v1/regulations`
 - `GET /api/v1/catalogues`
+- `GET /api/v1/academic-cases` — supported regular attempts and special cases blocked for manual policy review
 - `POST /api/v1/extract` — one PDF/image
 - `POST /api/v1/extract/batch` — up to 8 files
 - `GET /api/v1/catalogue/ai-ds/r2017/{course_code}` — currently returns pending status until R2017 course-credit extraction is completed
