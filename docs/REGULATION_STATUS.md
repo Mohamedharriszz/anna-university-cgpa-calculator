@@ -109,3 +109,9 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - Professional Elective I–V option codes are separately pinned by the earlier PE-group audit. The semester IV/V/VI/VII/VIII elective slots remain code-less until a student's actual elective registration is available.
 - This verifies the fixed semester-summary rows and listed PE option codes, not local college elective offerings, all open-elective alternatives, or the special skill-course replacement route. The R2017 catalogue remains disabled.
 
+### R2017 AI & DS open-elective table audit
+
+- Compared all 24 OE-I and 26 OE-II course codes against the official R2017 AI & DS Open Electives PDF (Semester V and Semester VII tables).
+- Added exact set-equality regression tests for both groups, with a specific credit assertion for OEC753 Signals and Systems (4 credits); all other listed options carry 3 credits.
+- This verifies the University-published option list, not whether a specific affiliated college offered a course in a given semester or whether an individual student registered it. Those must be checked against the student's actual transcript/college offering. The R2017 catalogue remains disabled.
+
