@@ -27,7 +27,7 @@ Additional implementation references:
 - Canvas: warm near-white, deep ink/navy text, soft blue-violet and teal accents, one warm yellow CTA.
 - Typography: system sans stack with strong display scale; no remote font dependency.
 - Surfaces: white cards, subtle borders, restrained shadows, 16–24px radii.
-- Navigation: desktop left rail, mobile compact top bar and horizontally scrollable workflow.
+- Navigation: desktop left rail; at tablet/mobile widths the rail is replaced by an accessible, horizontally scrollable section-navigation row below the top bar.
 - Primary journey: Upload → Extract → Verify → Calculate → Report.
 - AI affordances: explicit AI extraction labeling, processing feedback, confidence/review state; no claim that OCR is always correct.
 - Upload: multiple semester files, accepted formats/limits, drag/drop and browse affordance.
@@ -40,10 +40,10 @@ Additional implementation references:
 - Preserve existing API routes and payload contracts.
 - Preserve upload limits, regulation resolution, human review, no server-side student-result persistence, and calculation fail-closed behavior.
 - No fabricated CGPA values, no synthetic student data presented as real, and no automatic calculation before policy approval.
-- Stage 6 implementation and automated Chromium browser verification are complete. Browser API responses are mocked for deterministic UI tests; Stage 7 continues full backend/API end-to-end release validation. Physical Android-device testing and production deployment are not claimed.
+- Stage 6 implementation and automated Chromium browser verification are complete. Browser API responses are mocked for deterministic UI tests; Stage 7 continues full backend/API end-to-end release validation. Chromium mobile-device emulation covers 360×800, 390×844 and 768×1024 with touch enabled. Physical Android-device testing and production deployment are not claimed.
 
 ## Acceptance checklist
-- [x] Desktop and narrow mobile viewport layouts — Chromium tested at 360, 390, 768 and 1365 CSS pixels; no physical handset claim.
+- [x] Desktop, tablet and narrow mobile layouts — Chromium desktop-context checks at 360, 390, 768 and 1365 CSS pixels, plus mobile-device emulation at 360×800, 390×844 and 768×1024; no physical handset claim.
 - [x] Drag/drop and multi-file picker — browser tested with synthetic files and batch-limit checks.
 - [x] Regulation resolver and catalogue lookup wiring — UI integration tested against deterministic API fixtures.
 - [x] OCR status/errors and candidate rendering — synthetic extraction response tested in Chromium; live OCR accuracy is outside this UI test.
@@ -51,4 +51,4 @@ Additional implementation references:
 - [x] Export and print are enabled only when every row is reviewed.
 - [x] Calculation lock remains explicit and unchanged.
 - [x] Keyboard focus, live status semantics and reduced-motion handling.
-- [x] HTML/JS syntax checks, four Chromium tests and 213 backend regression tests passed in CI (one non-blocking deprecation warning).
+- [x] HTML/JS syntax checks, seven Chromium tests (including three touch-enabled mobile-emulation cases) and 213 backend regression tests passed in CI (one non-blocking deprecation warning).
