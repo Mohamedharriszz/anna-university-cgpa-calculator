@@ -212,6 +212,10 @@ def test_pdf_ocr_fallback_detects_unusable_hidden_text_layers():
     assert page_requires_ocr("This is a long hidden text layer without course rows") is True
 
 
+def test_pdf_ocr_fallback_retries_ambiguous_course_code_text():
+    assert page_requires_ocr("MA3I51 Matrices and Calculus A+") is True
+
+
 def test_pdf_ocr_fallback_skips_pages_with_parseable_course_rows():
     assert page_requires_ocr("MA3151 Matrices and Calculus A+") is False
 
