@@ -30,7 +30,7 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert 'id="catalogueVersion" disabled' in response.text
     assert "Resolve the regulation first." in response.text
     import re
-    element_ids = re.findall(r'\\bid="([^"]+)"', response.text)
+    element_ids = re.findall(r'\bid="([^"]+)"', response.text)
     assert len(element_ids) == len(set(element_ids))
     assert "tbody tr[data-filename]" in response.text
     assert 'content:"Course code"' in response.text
