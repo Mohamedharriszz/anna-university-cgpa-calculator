@@ -67,3 +67,60 @@ def test_calculation_request_rejects_unrecognised_nested_course_fields():
     )
 
     assert response.status_code == 422
+
+def test_course_schema_normalises_codes_and_grades():
+    from app.main import Course
+
+    course = Course(course_code=" cs101 ", grade=" o ", credits=4)
+    assert course.course_code == "CS101"
+    assert course.grade == "O"
+
+
+def test_course_schema_rejects_whitespace_only_identifiers():
+    response = client.post(
+        "/api/v1/calculate",
+        json={
+            "ruleset_id": "AU_R2021_UG",
+            "catalogue_id": "r2021",
+            "courses": [
+                {
+                    "course_code": "   ",
+                    "grade": "O",
+                    "credits": 4,
+                    "semester": 1,
+                    "academic_case": "regular",
+                }
+            ],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_request_body_limit_rejects_declared_oversized_request():
+    from app.main import MAX_REQUEST_BODY_BYTES
+
+    response = client.post(
+        "/api/v1/extract",
+        content=b"",
+        headers={"content-length": str(MAX_REQUEST_BODY_BYTES + 1)},
+    )
+    assert response.status_code == 413
+    assert "50 MB API limit" in response.json()["detail"]
+
+
+def test_password_protected_pdf_is_rejected():
+    from pypdf import PdfReader, PdfWriter
+
+    source = PdfReader(BytesIO(_pdf("MA3151 Matrices and Calculus A+")))
+    writer = PdfWriter()
+    writer.append_pages_from_reader(source)
+    writer.encrypt("test-password")
+    encrypted = BytesIO()
+    writer.write(encrypted)
+
+    response = client.post(
+        "/api/v1/extract",
+        files={"file": ("protected.pdf", encrypted.getvalue(), "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert "Password-protected PDFs" in response.json()["detail"]
