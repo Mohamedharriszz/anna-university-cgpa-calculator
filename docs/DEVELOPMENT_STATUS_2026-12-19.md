@@ -113,3 +113,9 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 
 - Calculation requests no longer default a course to a regular first attempt. Each course must explicitly submit academic_case=regular; omitted or null values are rejected for manual review.
 - This prevents an arrear/repeat or otherwise exceptional course from being silently treated as an ordinary first attempt. Unsupported academic cases remain rejected even when explicitly declared.
+
+## Conservative upload-set audit (2026-12-20)
+
+- Single and batch OCR responses now include a submission_audit summary that detects duplicate normalized course codes, missing intermediate semester numbers, unresolved semester rows, missing course codes and empty extraction results.
+- The mobile review screen displays these warnings after upload. A clean audit is still marked review_required; it does not prove that all required courses or semesters are present and does not approve a calculation.
+- This is a conservative warning layer only. Full missing-course detection remains blocked until each student's actual curriculum/elective registration can be verified against a complete institution-specific catalogue.
