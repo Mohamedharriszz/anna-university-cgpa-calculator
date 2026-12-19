@@ -14,6 +14,22 @@ from app.services.submission_audit import audit_submission
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
 from app.services.regulation_resolver import resolve_affiliated_cohort
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
+MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
+
+
+@app.middleware("http")
+async def enforce_request_body_limit(request: Request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            declared_length = int(content_length)
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
+        if declared_length < 0:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header"})
+        if declared_length > MAX_REQUEST_BODY_BYTES:
+            return JSONResponse(status_code=413, content={"detail": "Request body exceeds the 50 MB API limit"})
+    return await call_next(request)
 
 
 def _json_safe_validation_value(value):
