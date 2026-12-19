@@ -91,7 +91,7 @@ def calculate(payload:CalculateRequest):
     if ruleset is None: raise HTTPException(status_code=404,detail="Unknown regulation")
     if not ruleset.get("enabled") or ruleset.get("status")!="approved_for_calculation" or ruleset.get("credit_catalogue")!="verified" or ruleset.get("calculation_api_ready") is not True:
         raise HTTPException(status_code=422,detail="Calculation is locked: regulation and complete programme credit catalogue have not passed verification")
-    catalogue_ids={"AU_R2017_UG":set(),"AU_R2021_UG":{"r2021"},"AU_R2025_UG_AFFILIATED":{"r2025_2025_26","r2025_rev1_2026_27"}}
+    catalogue_ids={"AU_R2017_UG":{"r2017"},"AU_R2021_UG":{"r2021"},"AU_R2025_UG_AFFILIATED":{"r2025_2025_26","r2025_rev1_2026_27"}}
     allowed_catalogues=catalogue_ids.get(ruleset["id"],set())
     catalogue_id=payload.catalogue_id
     if catalogue_id not in allowed_catalogues:
@@ -152,7 +152,7 @@ def catalogues(): return list_catalogues()
 @app.get("/api/v1/catalogue/ai-ds/r2017/{course_code}")
 def course_lookup_r2017(course_code:str):
     course=lookup_course(course_code,include_unverified=True,catalogue_id="r2017")
-    if course is None: raise HTTPException(status_code=404,detail="R2017 AI & DS course catalogue extraction is pending; do not use R2021/R2025 credits as substitutes")
+    if course is None: raise HTTPException(status_code=404,detail="R2017 AI & DS catalogue is an unverified draft; do not use it for official calculation")
     return course
 @app.get("/api/v1/catalogue/ai-ds/r2021/{course_code}")
 def course_lookup(course_code:str):
