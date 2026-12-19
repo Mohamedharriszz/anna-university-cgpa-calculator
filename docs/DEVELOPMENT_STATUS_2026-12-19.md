@@ -96,3 +96,15 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 
 - Catalogue lookup responses now report source verification separately from calculation approval. Source-checked course rows can be displayed with provenance while calculation remains locked.
 - All four AI & DS catalogue versions now expose source-verification status and a separate not-approved calculation status. The R2017 catalogue is source-checked for its fixed coded rows and published PE/OE option sets; local offering and special-policy checks remain open.
+
+## Overall project stage checklist (2026-12-20)
+
+- [x] Stage 0 — Requirements and architecture.
+- [x] Stage 1 — Regulation and data foundation for the supported AI & DS cohorts.
+- [x] Stage 2 — Ordinary first-attempt GPA/CGPA calculation logic and deterministic policy invariants; unsupported special cases remain blocked.
+- [ ] Stage 3 — Regulation and catalogue verification; published rows are source-checked, but R2025 Revision 1 transition applicability and institution-specific offerings remain unresolved.
+- [ ] Stage 4 — OCR dataset and evaluation; synthetic Tesseract smoke tests pass, but no representative labelled student-result dataset is available.
+- [ ] Stage 5 — Backend/API hardening; strict input checks and separate GPA/CGPA routes are implemented, while completeness and final approval checks remain open.
+- [ ] Stage 6 — Mobile-first frontend; admission resolver and mobile review cards are implemented, but final browser/E2E review remains.
+- [ ] Stage 7 — End-to-end testing and release audit; automated tests pass, but full student-specific workflow validation remains.
+- [ ] Stage 8 — Deployment and final handover; not started.
