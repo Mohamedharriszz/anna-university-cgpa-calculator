@@ -7,6 +7,7 @@ A mobile-friendly, regulation-aware result extraction and CGPA project scoped to
 - PDF embedded-text extraction and scanned-PDF rasterisation/OCR using PyMuPDF.
 - Optional PaddleOCR 3.x/2.x adapter with Tesseract fallback.
 - OCR token geometry, reading-line reconstruction and per-field confidence calibration.
+- Conservative upload-set audit flags duplicate course codes, intermediate semester gaps, unresolved semesters, missing course codes and empty extraction results; it does not prove transcript completeness.
 - Editable browser review table for course code, grade and semester, with a client-side JSON review export. No student result data is persisted on the server.
 - Versioned AI & DS course catalogues for R2017, R2021, R2025 initial and R2025 Revision 1; fixed published course-code/credit rows and the listed R2017/R2021 elective code sets have source-backed regression checks.
 - Separate R2019 University Department ruleset entry; it is not used for affiliated non-autonomous colleges.
