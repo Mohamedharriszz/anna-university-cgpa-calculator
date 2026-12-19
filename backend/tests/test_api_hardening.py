@@ -159,3 +159,39 @@ def test_streaming_request_limit_rejects_chunked_body_without_content_length():
 
     asyncio.run(run())
     assert sent[0]["status"] == 413
+
+
+def test_ocr_runs_off_event_loop_with_two_document_concurrency_cap(monkeypatch):
+    import asyncio
+    import threading
+    import time
+    import app.main as main
+
+    active = 0
+    maximum = 0
+    lock = threading.Lock()
+
+    def fake_extract(filename, data):
+        nonlocal active, maximum
+        with lock:
+            active += 1
+            maximum = max(maximum, active)
+        time.sleep(0.04)
+        with lock:
+            active -= 1
+        return {"filename": filename}
+
+    async def fake_threadpool(function, *args):
+        return await asyncio.to_thread(function, *args)
+
+    monkeypatch.setattr(main, "extract_document", fake_extract)
+    monkeypatch.setattr(main, "run_in_threadpool", fake_threadpool)
+
+    async def run():
+        return await asyncio.gather(
+            *(main._extract_document_bounded(f"file-{i}.pdf", b"data") for i in range(8))
+        )
+
+    results = asyncio.run(run())
+    assert len(results) == 8
+    assert maximum == main.OCR_MAX_CONCURRENT_DOCUMENTS == 2
