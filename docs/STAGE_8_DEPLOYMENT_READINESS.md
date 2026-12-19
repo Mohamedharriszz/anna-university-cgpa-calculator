@@ -79,3 +79,8 @@ The earlier handover bullets above that describe OCR regression tests as pending
 - CI verified the configurable Uvicorn concurrency setting and non-root container defaults.
 
 This closes the repository-side CI verification for that exact commit only. It does not close any external deployment gate. The evidence-based checklist and required closure artifacts are now tracked in [`RELEASE_GATE_TRACKER.md`](RELEASE_GATE_TRACKER.md). G2–G10 remain blocked until actual hosting, independent review, authorized evaluation data and physical-device evidence are supplied. Calculation remains disabled; no production deployment or paid resource has been provisioned.
+
+
+### Documentation candidate re-verification — 2026-12-20
+
+The release-gate tracker update was also verified by GitHub Actions run #303 (`50545201125`) on commit `dc5e245c50b9680c2571395c6f1cb56946afa6f5`. The run passed: **220 backend tests**, **7 Chromium tests**, Python/JavaScript validation, Docker build, container security checks and runtime smoke test. This is the latest verified candidate before this documentation-only follow-up. The tracker records the verified commit and evidence. Any further commit must receive its own successful full CI run before it can be treated as a verified candidate.
