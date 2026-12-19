@@ -789,5 +789,8 @@
   ],
   "effective_academic_year": "2026-2027",
   "application_scope": "The official document heading states effect from AY 2026-27 to all students of the UG programme.",
-  "applicability_note": "Do not assume this is only for the 2026 admission batch. Apply only after verifying the student's applicable transition instructions and transcript curriculum."
+  "applicability_note": "Do not assume this is only for the 2026 admission batch. Apply only after verifying the student's applicable transition instructions and transcript curriculum.",
+  "source_verified": true,
+  "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
 }
