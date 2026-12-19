@@ -204,7 +204,11 @@ def test_supported_catalogue_rows_have_complete_audit_metadata():
             assert course.get("source_section") or course.get("source_clause"), (filename,course)
             assert course.get("source_url") or data.get("source_url"), (filename,course)
             assert isinstance(course.get("source_pdf_page"),int) and course["source_pdf_page"]>0, (filename,course)
-            assert 1<=int(course["semester"])<=8, (filename,course)
+            if course.get("semester") is None:
+                assert course.get("eligible_semesters"), (filename,course)
+                assert all(1<=int(value)<=8 for value in course["eligible_semesters"]), (filename,course)
+            else:
+                assert 1<=int(course["semester"])<=8, (filename,course)
             credits=Decimal(str(course["credits"]))
             assert credits.is_finite() and Decimal("0")<=credits<=Decimal("30"), (filename,course)
             code=course.get("course_code")
