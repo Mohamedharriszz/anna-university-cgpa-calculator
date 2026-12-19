@@ -495,7 +495,7 @@ def test_catalogue_coverage_report_is_transparent_and_never_approves_calculation
     assert coverage["by_semester"]
     assert report["review_required"] is True
     assert report["calculation_enabled"] is False
-    assert "does not approve" in report["limitations"][2]
+    assert "do not approve" in report["limitations"][2]
 
 
 def test_catalogue_coverage_report_includes_elective_group_counts_for_r2017():
