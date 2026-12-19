@@ -94,3 +94,16 @@ def test_calculator_rejects_invalid_grade_points(grade_point):
     rules={"id":"INVALID_TEST","enabled":True,"grade_points":{"O":grade_point},"calculation_policy":{"excluded_grades":[]}}
     with pytest.raises(CalculationError):
         calculate_gpa([{"grade":"O","credits":3}],rules)
+
+def test_special_case_gate_fails_closed_for_nonstandard_attempts():
+    from app.services.special_cases import validate_academic_case
+    assert validate_academic_case("regular").accepted
+    for case in ("arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"):
+        result=validate_academic_case(case)
+        assert not result.accepted and result.code==case and result.message
+
+
+def test_unknown_academic_case_requires_manual_review():
+    from app.services.special_cases import validate_academic_case
+    result=validate_academic_case("invented_case")
+    assert not result.accepted and result.code=="unknown"
