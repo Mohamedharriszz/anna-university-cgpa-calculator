@@ -39,6 +39,35 @@ jobs:
           node --check /tmp/anna-cgpa-frontend.js
       - name: Build deployment container image
         run: docker build -f backend/Dockerfile -t anna-cgpa:ci .
+      - name: Smoke-test deployment container runtime
+        run: |
+          docker run -d --name anna-cgpa-ci -p 8000:8000 anna-cgpa:ci
+          trap 'docker logs anna-cgpa-ci || true; docker rm -f anna-cgpa-ci >/dev/null 2>&1 || true' EXIT
+          python - <<'PY'
+          import time
+          from urllib.error import URLError
+          from urllib.request import urlopen
+
+          base = "http://127.0.0.1:8000"
+          last_error = None
+          for _ in range(30):
+              try:
+                  with urlopen(base + "/health", timeout=2) as response:
+                      assert response.status == 200
+                      assert b'"status":"ok"' in response.read()
+                  break
+              except (URLError, TimeoutError, AssertionError) as exc:
+                  last_error = exc
+                  time.sleep(1)
+          else:
+              raise SystemExit(f"Container health check failed: {last_error}")
+
+          with urlopen(base + "/", timeout=5) as response:
+              html = response.read().decode("utf-8")
+              assert response.status == 200
+              assert "AURA" in html
+          print("Container /health and AURA frontend route: PASS")
+          PY
       - name: Install Chromium browser test runtime
         run: |
           python -m pip install playwright
