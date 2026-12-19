@@ -224,3 +224,30 @@ def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
     assert valid.valid and any("not approved" in warning for warning in valid.warnings)
     assert not wrong_semester.valid
     assert "semester does not match the selected curriculum" in wrong_semester.errors
+
+
+
+def test_live_tesseract_smoke_extracts_synthetic_course_code():
+    import shutil
+    import pytest
+    from PIL import ImageDraw, ImageFont
+    from app.services.ocr import TesseractAdapter, tokens_to_text
+
+    if not shutil.which("tesseract"):
+        pytest.skip("Tesseract binary is not installed")
+    pytest.importorskip("pytesseract")
+
+    image = Image.new("RGB", (1800, 1200), "white")
+    draw = ImageDraw.Draw(image)
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    try:
+        font = ImageFont.truetype(font_path, 110)
+    except OSError:
+        pytest.skip("DejaVu Sans test font is not installed")
+
+    draw.text((100, 150), "SEMESTER I", fill="black", font=font)
+    draw.text((100, 380), "MA3151 A+ 4", fill="black", font=font)
+    tokens = TesseractAdapter().extract(preprocess_image(image))
+    extracted = tokens_to_text(tokens).upper().replace(" ", "")
+    assert "MA3151" in extracted
+    assert "A+" in extracted
