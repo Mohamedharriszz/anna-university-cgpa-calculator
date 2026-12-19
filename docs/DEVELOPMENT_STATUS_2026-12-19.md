@@ -104,7 +104,7 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - [x] Stage 2 — Ordinary first-attempt GPA/CGPA calculation logic and deterministic policy invariants; unsupported special cases remain blocked.
 - [x] Stage 3 — Regulation and catalogue verification engineering is complete for the supported AI & DS scope: source-backed catalogue checks, cohort resolver, elective institution/registration evidence gates, and fail-closed handling of the unresolved R2025 Revision 1 transition. External University transition instructions and college-specific offering/registration records remain evidence prerequisites; no calculation gate is enabled.
 - [x] Stage 4 — OCR evaluation framework is complete: synthetic live Tesseract smoke test, PaddleOCR adapter tests, strict privacy-safe labelled JSONL schema, field exact-match/CER evaluator, and deterministic regression suite. A representative consented student-result corpus is not available, so empirical marksheet accuracy and threshold calibration remain explicitly unclaimed.
-- [ ] Stage 5 — Backend/API hardening; strict input checks, separate GPA/CGPA routes and conservative duplicate/semester-gap upload audit are implemented, while institution-specific missing-course and final approval checks remain open.
+- [x] Stage 5 — Backend/API hardening is complete for the current application scope: strict and normalised request schemas, finite numeric validation, streamed 50 MiB request ceiling, 12 MiB single-file and 48 MiB/8-file batch limits, bounded PDF/image processing, encrypted/corrupt document rejection, deterministic upload/PDF resource cleanup, partial-batch isolation, explicit error responses, academic-case and calculation readiness gates, and regression coverage. Production gateway rate limiting, timeouts, monitoring and operational abuse controls remain Stage 8 deployment prerequisites; no official calculation gate is enabled.
 - [ ] Stage 6 — Mobile-first frontend; admission resolver and mobile review cards are implemented, but final browser/E2E review remains.
 - [ ] Stage 7 — End-to-end testing and release audit; batch OCR upload, partial-file failure reporting and submission-audit tests are covered, but full student-specific workflow validation remains.
 - [ ] Stage 8 — Deployment and final handover; not started.
@@ -133,3 +133,13 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Missing predictions remain valid and are counted as OCR misses; the evaluator does not coerce malformed expected semester values into valid labels.
 - Added schema regression tests. Latest CI on the evaluator change passed: 199 tests, 1 non-blocking warning.
 - Real-world Anna University OCR evaluation remains blocked on a consented, de-identified labelled result-sheet corpus; no accuracy claim is made.
+
+
+## Backend/API hardening completion (2026-12-20)
+
+- Added an ASGI request-body limit that checks both declared Content-Length and streamed body chunks, so requests without a declared length are also bounded at 50 MiB.
+- Normalised course codes and grades at the API boundary and rejected whitespace-only identifiers. Ruleset identifiers now have explicit length bounds.
+- Added deterministic cleanup for uploaded file handles and PDF reader/rendering resources, including early failure paths. Password-protected PDFs are rejected explicitly.
+- Added regression tests for mixed-validity batch uploads, oversized files, unknown nested request fields, whitespace and normalisation, declared and streamed request limits, and encrypted PDFs.
+- Added docs/API_SECURITY.md with enforced controls, error semantics, privacy boundaries and production gateway prerequisites.
+- The official calculation gates remain disabled. Stage 5 completion is an engineering hardening milestone, not approval to calculate or deploy.
