@@ -86,3 +86,11 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - The integrity test now asserts the exact five course codes in each PE group, not only the option count and uniqueness.
 - The 24 OE-I and 26 OE-II options remain extracted draft lists; their complete row-by-row verification and institution-specific offering checks remain open. The R2017 catalogue remains disabled.
 
+### R2021 AI & DS semester-table audit
+
+- Re-opened the official revised affiliated-college AI & DS PDF and compared the fixed course-code/credit rows across Semesters I–VIII against the extracted catalogue.
+- Added a regression test that pins the exact coded course set and credit values in every semester, including fractional laboratory credits (1.5) and the 2-credit Semester V summer internship.
+- The official PDF confirms Semester V total 22, Semester VI total 19, Semester VII/VIII totals 14 and 10, and the internship swap note. The extracted rows preserve the source course credits; NCC entries remain zero-contribution rows because the source explicitly excludes their grades from CGPA and the programme-credit total.
+- Clarified the R2021 catalogue admission-year metadata to 2021–2024. This is the ordinary cohort mapping only; readmission, transfer and special University orders still require individual checks.
+- This audit covers fixed semester-table codes and credits. It does not complete institution-specific open-elective verification or special academic-case policy validation. The R2021 catalogue remains disabled.
+
