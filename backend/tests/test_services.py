@@ -11,34 +11,39 @@ def test_weighted_gpa(): assert calculate_gpa([{"grade":"O","credits":4},{"grade
 def test_excluded_fail_grade(): assert calculate_gpa([{"grade":"O","credits":4},{"grade":"U","credits":3}],FIXTURE)==Decimal("10.00")
 def test_cgpa_all_course_credits(): assert calculate_cgpa([[{"grade":"O","credits":4}],[{"grade":"A","credits":4}]],FIXTURE)==Decimal("9.00")
 def test_disabled_ruleset():
- with pytest.raises(CalculationError): calculate_gpa([{"grade":"O","credits":4}],{**FIXTURE,"enabled":False})
+    with pytest.raises(CalculationError): calculate_gpa([{"grade":"O","credits":4}],{**FIXTURE,"enabled":False})
 def test_unknown_grade():
- with pytest.raises(CalculationError): calculate_gpa([{"grade":"Z","credits":4}],FIXTURE)
+    with pytest.raises(CalculationError): calculate_gpa([{"grade":"Z","credits":4}],FIXTURE)
 def test_calibration_conflict(): assert calibrate_confidence(.99,field_type="grade",has_conflict=True).decision=="manual_review"
 def test_low_confidence(): assert calibrate_confidence(.65,field_type="grade").decision=="manual_review"
 def test_verifier_provenance():
- r=verify_course({"course_code":"CS101","grade":"O","credits":4},{"CS101":{"credits":4,"ruleset_id":"TEST_ONLY"}},FIXTURE)
- assert not r.valid and "course credit provenance is incomplete" in r.errors
+    r=verify_course({"course_code":"CS101","grade":"O","credits":4},{"CS101":{"credits":4,"ruleset_id":"TEST_ONLY"}},FIXTURE)
+    assert not r.valid and "course credit provenance is incomplete" in r.errors
 def test_image_preprocess():
- out=preprocess_image(Image.new("RGB",(400,300),"white")); assert out.mode=="L" and max(out.size)>=1600
+    out=preprocess_image(Image.new("RGB",(400,300),"white")); assert out.mode=="L" and max(out.size)>=1600
 def test_image_validation():
- b=BytesIO(); Image.new("RGB",(10,10)).save(b,format="PNG"); assert validate_image(b.getvalue()).mode=="RGB"
+    b=BytesIO(); Image.new("RGB",(10,10)).save(b,format="PNG"); assert validate_image(b.getvalue()).mode=="RGB"
 def test_r2025_fractional_grade_point():
- rules={"id":"R2025_TEST","enabled":True,"grade_points":{"B":"6.5","S":"10"},"calculation_policy":{"excluded_grades":[]}}
- assert calculate_gpa([{"grade":"B","credits":2},{"grade":"S","credits":2}],rules)==Decimal('8.25')
+    rules={"id":"R2025_TEST","enabled":True,"grade_points":{"B":"6.5","S":"10"},"calculation_policy":{"excluded_grades":[]}}
+    assert calculate_gpa([{"grade":"B","credits":2},{"grade":"S","credits":2}],rules)==Decimal("8.25")
 def test_official_registry_maps_present_but_disabled():
- import json
- from pathlib import Path
- registry=json.loads((Path(__file__).resolve().parents[1]/'app'/'regulations'/'registry.json').read_text())
- by_id={r['id']:r for r in registry['rulesets']}
- assert by_id['AU_R2017_UG']['grade_points']['O']=='10'
- assert by_id['AU_R2021_UG']['grade_points']['C']=='5'
- assert by_id['AU_R2025_UG_AFFILIATED']['grade_points']['B']=='6.5'
- assert all(not r['enabled'] for r in registry['rulesets'])
+    import json
+    from pathlib import Path
+    registry=json.loads((Path(__file__).resolve().parents[1]/"app"/"regulations"/"registry.json").read_text())
+    by_id={r["id"]:r for r in registry["rulesets"]}
+    assert by_id["AU_R2017_UG"]["grade_points"]["O"]=="10"
+    assert by_id["AU_R2021_UG"]["grade_points"]["C"]=="5"
+    assert by_id["AU_R2025_UG_AFFILIATED"]["grade_points"]["B"]=="6.5"
+    assert all(not r["enabled"] for r in registry["rulesets"])
 def test_verifier_numeric_credit_and_versioned_catalogue():
- cat={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","enabled_for_calculation":False,"courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I"}]}
- result=verify_course({"course_code":"CS101","grade":"O","credits":4.0},cat,FIXTURE)
- assert result.valid and result.warnings
+    cat={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","enabled_for_calculation":False,"courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I"}]}
+    result=verify_course({"course_code":"CS101","grade":"O","credits":4.0},cat,FIXTURE)
+    assert result.valid and result.warnings
 def test_client_cannot_exclude_course_using_untrusted_flag():
- result=calculate_gpa([{"grade":"O","credits":4,"exclude_from_gpa":True},{"grade":"A","credits":4}],FIXTURE)
- assert result==Decimal('9.00')
+    result=calculate_gpa([{"grade":"O","credits":4,"exclude_from_gpa":True},{"grade":"A","credits":4}],FIXTURE)
+    assert result==Decimal("9.00")
+def test_result_parser_candidates_are_review_only():
+    from app.services.result_parser import parse_result_text
+    parsed=parse_result_text("SEMESTER I\nMA3151 Matrices and Calculus A+ 4\nPH3151 Engineering Physics O 3")
+    assert parsed["candidate_count"]==2 and parsed["course_candidates"][0]["grade_candidate"]=="A+"
+    assert parsed["course_candidates"][0]["semester_candidate"]==1 and parsed["course_candidates"][0]["requires_manual_review"]
