@@ -143,3 +143,10 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - A course-code lookup can therefore report that its published code/credit row is source-checked while also stating that the catalogue is not approved for official GPA/CGPA use. The legacy `verified` lookup field now aliases source verification; `calculation_approved` and `usable_for_calculation` report the separate approval gate.
 - This distinction is important for R2017: its fixed course and PE/OE code-credit rows have been checked against official PDFs, but institution-specific availability and special skill-course policy remain unresolved, so calculation remains disabled.
 - The deterministic calculator now rejects grade-point values outside the Anna University 0–10 scale, in addition to non-finite and negative values; a regression test protects the upper bound.
+
+### R2025 Revision 1 transition evidence review (2026-12-20)
+
+- Checked the Anna University Centre for Academic Courses circular dated 11 September 2026, referring to the 34th Academic Council (21 May 2026): https://cac.annauniv.edu/Guidelines-AI/Circular%20-%20Same%20Regulations.pdf.
+- The circular is a limited permission for students affected by a regulation change who have not completed only their final-year project; it permits that project to be completed under the same regulations applicable to their respective programme and applies to University Departments and affiliated non-autonomous institutions.
+- This is evidence that certain continuing students remain under their respective regulations for final-year project completion, but it is not a general order explaining how R2025 Revision 1 applies to all continuing cohorts.
+- The CAC website continues to list R2017, R2021 and R2025 regulations for affiliated full-time B.E./B.Tech. programmes and lists R2025 Revision curriculum separately. Keep the admission-cohort resolver conservative; do not automatically switch R2017/R2021 students or infer the R2025 Revision 1 transition for 2025–26 students without a specific University/college order.
