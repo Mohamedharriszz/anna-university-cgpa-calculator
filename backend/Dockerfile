@@ -6,6 +6,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr l
 COPY backend/requirements.txt /workspace/requirements.txt
 RUN pip install --no-cache-dir -r /workspace/requirements.txt
 COPY backend/app /workspace/app
-COPY frontend /workspace/frontend
+COPY frontend /frontend
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
