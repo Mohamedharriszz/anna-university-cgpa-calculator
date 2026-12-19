@@ -1,0 +1,49 @@
+# Development stage update — 2026-12-19
+
+## Work completed in this development pass
+
+1. **Regulation and catalogue verification foundation**
+   - Added CI checks for catalogue source URL/page/section metadata, semester ranges, credits, duplicate course codes and GPA eligibility metadata.
+   - Added reconciliation of extracted semester credit sums against the official semester totals stored for R2021, R2025 initial and R2025 Revision 1.
+   - Recorded row counts and unresolved code-less title/elective entries in `AI_DS_CATALOGUE_AUDIT.md`.
+   - This is a structural audit of repository data, not an independent second-person audit of every source-PDF row. Regulations remain disabled.
+
+2. **Special academic cases**
+   - Added an explicit fail-closed academic-case gate.
+   - Only ordinary regular first attempts are accepted by the calculation path.
+   - Arrear/repeat, revaluation, withdrawal, readmission, skill replacement, Honours/Minor, NCC and value-added cases are explicitly rejected for manual review.
+   - Duplicate course-code rows are rejected.
+   - Added `GET /api/v1/academic-cases` so the supported and blocked cases are discoverable.
+   - This prevents unsafe calculations; it does not yet implement the academic policies for those cases.
+
+3. **OCR evaluation**
+   - Added `backend/tools/evaluate_ocr.py` for labelled JSONL datasets.
+   - Reports exact-match accuracy for course code, grade and semester, missing predictions, and course-code character error rate.
+   - Added synthetic unit tests and instructions.
+   - No labelled real student-result corpus was available; real-world accuracy remains unknown.
+
+4. **End-to-end validation**
+   - Added a synthetic PDF upload → candidate extraction → catalogue lookup → calculation-lock test.
+   - Added regulation-specific semester-credit reconciliation tests.
+   - Added API tests for special-case rejection and capability discovery.
+   - Existing official calculation gates remain closed.
+
+5. **Frontend review report**
+   - Added a print-friendly reviewed-extraction report.
+   - Users can print it or use the browser's Save as PDF function after confirming every extracted row.
+   - It is clearly a reviewed OCR extraction, not an official transcript or CGPA report.
+   - Existing JSON export remains available.
+
+## Explicitly not completed
+
+- Independent second-person verification of all official regulation clauses and catalogue rows.
+- Resolution of the 2020 admission-cohort transition path.
+- Complete R2017 AI & DS course-credit extraction and reconciliation.
+- Complete open-elective / student-specific PE-OE / Honours-Minor / internship policy implementation.
+- Actual repeat/arrear and revaluation calculation logic.
+- Live PaddleOCR model benchmarking and representative labelled result-document evaluation.
+- Production frontend deployment or official calculation activation.
+
+## Safety status
+
+All official regulation and catalogue calculation switches remain disabled. Passing automated tests does not certify academic correctness. Do not enable calculation until the outstanding official source and student-specific policy audits are independently completed.
