@@ -45,6 +45,7 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/
 - Coded course-code/credit rows in Semesters I–IV and code-less curriculum title/credit rows across Semesters II–VIII are pinned by regression tests.
 - Semester I replaces ME25C04 Makerspace (2 credits) with ME25C16 (Mechanical Engineering group, 1 credit) and EE25C11 (EEE & ECE group, 1 credit).
 - The official document heading says effective from AY 2026–27 “to all students of the UG programme”. Do not assume this applies only to new 2026 entrants; transition applicability for continuing cohorts must be checked against University/college instructions and the student's record.
+- The CAC circular dated 11 September 2026 permits eligible students affected by regulation changes who have only final-year project work pending to complete that project under the same regulations applicable to their respective programme: https://cac.annauniv.edu/Guidelines-AI/Circular%20-%20Same%20Regulations.pdf. This is a limited project-completion permission, not a general Revision 1 cohort-transition order.
 - The catalogue remains calculation-locked pending transition and transcript-specific validation.
 
 ## Structural audit snapshot
