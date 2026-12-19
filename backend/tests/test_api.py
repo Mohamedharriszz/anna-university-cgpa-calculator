@@ -42,10 +42,12 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
 def test_client_cannot_submit_calculation_exclusion_flag():
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4,"exclude_from_gpa":True}]})
     assert r.status_code==422
-def test_catalogue_lookup_discloses_unverified_status():
+def test_catalogue_lookup_separates_source_verification_from_calculation_approval():
     r=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
     assert r.status_code==200 and r.json()["credits"]=="4"
-    assert r.json()["verified"] is False and r.json()["usable_for_calculation"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert r.json()["calculation_approved"] is False
+    assert r.json()["usable_for_calculation"] is False
 def test_batch_extract_multiple_files():
     from io import BytesIO
     from reportlab.pdfgen import canvas
@@ -81,11 +83,13 @@ def test_catalogue_registry_lists_distinct_curriculum_versions():
 def test_r2025_initial_curriculum_course_lookup():
     r=client.get("/api/v1/catalogue/ai-ds/r2025/2025-26/ME25C04")
     assert r.status_code==200 and r.json()["credits"]=="2"
-    assert r.json()["verified"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert r.json()["calculation_approved"] is False
 def test_r2025_revision_one_curriculum_course_lookup():
     r=client.get("/api/v1/catalogue/ai-ds/r2025/2026-27-rev1/ME25C16")
     assert r.status_code==200 and r.json()["credits"]=="1"
-    assert r.json()["verified"] is False
+    assert r.json()["source_verified"] is True and r.json()["verified"] is True
+    assert r.json()["calculation_approved"] is False
 def test_r2021_full_catalogue_has_all_semesters_and_summary_totals():
     import json
     from decimal import Decimal
@@ -152,7 +156,8 @@ def test_r2017_ai_ds_catalogue_is_extracted_draft_and_stays_disabled():
     lookup=client.get("/api/v1/catalogue/ai-ds/r2017/MA8151")
     assert lookup.status_code==200
     assert lookup.json()["credits"]=="4"
-    assert lookup.json()["verified"] is False
+    assert lookup.json()["source_verified"] is True and lookup.json()["verified"] is True
+    assert lookup.json()["calculation_approved"] is False
     assert lookup.json()["usable_for_calculation"] is False
 
 def _enable_test_r2021(monkeypatch):
@@ -275,7 +280,8 @@ def test_end_to_end_synthetic_result_upload_review_lookup_and_calculation_lock()
     assert candidate["grade_candidate"]=="A+"
     assert candidate["semester_candidate"]==1
     lookup=client.get("/api/v1/catalogue/ai-ds/r2021/MA3151")
-    assert lookup.status_code==200 and lookup.json()["verified"] is False
+    assert lookup.status_code==200 and lookup.json()["source_verified"] is True
+    assert lookup.json()["calculation_approved"] is False
     calculation=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"MA3151","grade":"A+","credits":4,"semester":1}]})
     assert calculation.status_code==422
     assert "locked" in calculation.json()["detail"]
@@ -346,6 +352,8 @@ def test_r2017_professional_and_open_elective_lookup():
     oe=client.get("/api/v1/catalogue/ai-ds/r2017/OCE551")
     assert pe.status_code==200 and pe.json()["elective_slot"]=="PE-I"
     assert oe.status_code==200 and oe.json()["elective_slot"]=="OE-I"
+    assert pe.json()["source_verified"] is True and pe.json()["calculation_approved"] is False
+    assert oe.json()["source_verified"] is True and oe.json()["calculation_approved"] is False
     assert pe.json()["usable_for_calculation"] is False
     assert oe.json()["usable_for_calculation"] is False
 
