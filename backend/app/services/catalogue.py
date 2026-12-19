@@ -1,10 +1,21 @@
 import json
 from pathlib import Path
-DATA_PATH=Path(__file__).resolve().parents[1]/'data'/'ai_ds_r2021_extracted.json'
-def load_ai_ds_r2021_catalogue(): return json.loads(DATA_PATH.read_text(encoding='utf-8'))
-def lookup_course(course_code:str,*,include_unverified:bool=True):
- data=load_ai_ds_r2021_catalogue()
- if not data.get('enabled_for_calculation') and not include_unverified: return None
- key=course_code.strip().upper(); row=next((item for item in data['courses'] if item['course_code'].upper()==key),None)
- if row is None: return None
- return {**row,'ruleset_id':data['ruleset_id'],'source_url':data['source_url'],'verified':bool(data.get('enabled_for_calculation')),'usable_for_calculation':bool(data.get('enabled_for_calculation'))}
+DATA_DIR=Path(__file__).resolve().parents[1]/"data"
+CATALOGUE_FILES={"r2021":"ai_ds_r2021_extracted.json","r2025_2025_26":"ai_ds_r2025_2025_26.json","r2025_rev1_2026_27":"ai_ds_r2025_rev1_2026_27.json"}
+def load_catalogue(catalogue_id:str="r2021")->dict:
+    filename=CATALOGUE_FILES.get(catalogue_id)
+    if filename is None: raise KeyError(f"Unknown catalogue version: {catalogue_id}")
+    return json.loads((DATA_DIR/filename).read_text(encoding="utf-8"))
+def list_catalogues()->list[dict]:
+    out=[]
+    for catalogue_id in CATALOGUE_FILES:
+        data=load_catalogue(catalogue_id)
+        out.append({k:data.get(k) for k in ("catalogue_id","programme","ruleset_id","curriculum_revision","effective_admission_years","effective_admission_year","enabled_for_calculation","total_programme_credits","source_url","source_status")})
+    return out
+def lookup_course(course_code:str,*,include_unverified:bool=True,catalogue_id:str="r2021"):
+    data=load_catalogue(catalogue_id)
+    if not data.get("enabled_for_calculation") and not include_unverified: return None
+    key=course_code.strip().upper()
+    row=next((item for item in data["courses"] if item.get("course_code") and item["course_code"].upper()==key),None)
+    if row is None: return None
+    return {**row,"catalogue_id":data["catalogue_id"],"ruleset_id":data["ruleset_id"],"source_url":data["source_url"],"verified":bool(data.get("enabled_for_calculation")),"usable_for_calculation":bool(data.get("enabled_for_calculation"))}

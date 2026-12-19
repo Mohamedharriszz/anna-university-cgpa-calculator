@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from app.core.config import load_registry
 from app.services.calculator import calculate_gpa, CalculationError
 from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
-from app.services.catalogue import lookup_course
+from app.services.catalogue import lookup_course, list_catalogues
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 FRONTEND_FILE=Path(__file__).resolve().parents[2]/"frontend"/"index.html"
 @app.get("/",include_in_schema=False)
@@ -55,8 +55,18 @@ async def extract_batch(files:list[UploadFile]=File(...)):
         except (ValueError,RuntimeError) as exc:
             results.append({"filename":upload.filename,"status":"error","error":str(exc)})
     return {"file_count":len(files),"successful_files":sum(x["status"]=="extracted" for x in results),"candidate_count":len(all_candidates),"review_required":True,"files":results,"course_candidates":all_candidates,"warning":"Batch extraction is not academic verification. Review each field and confirm the regulation and credit catalogue."}
+@app.get("/api/v1/catalogues")
+def catalogues(): return list_catalogues()
 @app.get("/api/v1/catalogue/ai-ds/r2021/{course_code}")
 def course_lookup(course_code:str):
     course=lookup_course(course_code,include_unverified=True)
     if course is None: raise HTTPException(status_code=404,detail="Course code not found in extracted AI & DS R2021 catalogue")
+    return course
+@app.get("/api/v1/catalogue/ai-ds/r2025/{curriculum_version}/{course_code}")
+def course_lookup_r2025(curriculum_version:str,course_code:str):
+    versions={"2025-26":"r2025_2025_26","2026-27-rev1":"r2025_rev1_2026_27"}
+    catalogue_id=versions.get(curriculum_version)
+    if catalogue_id is None: raise HTTPException(status_code=404,detail="Unknown R2025 curriculum version")
+    course=lookup_course(course_code,include_unverified=True,catalogue_id=catalogue_id)
+    if course is None: raise HTTPException(status_code=404,detail="Course code not found in the selected R2025 AI & DS catalogue")
     return course

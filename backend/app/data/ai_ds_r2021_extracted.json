@@ -1,1 +1,1607 @@
-{"catalogue_id":"AU_BTECH_AIDS_R2021_EXTRACTED_PARTIAL","programme":"B.Tech. Artificial Intelligence and Data Science","institution_scope":"Anna University non-autonomous affiliated colleges","ruleset_id":"AU_R2021_UG","source_url":"https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf","source_status":"official_document_extracted_not_independently_page_audited","enabled_for_calculation":false,"notes":"Partial first-pass extraction from official Semester I-VI curriculum tables; electives without fixed codes omitted; reconcile complete programme before enabling.","courses":[{"semester":1,"course_code":"IP3151","title":"Induction Programme","credits":"0","category":"-"},{"semester":1,"course_code":"HS3152","title":"Professional English - I","credits":"3","category":"HSMC"},{"semester":1,"course_code":"MA3151","title":"Matrices and Calculus","credits":"4","category":"BSC"},{"semester":1,"course_code":"PH3151","title":"Engineering Physics","credits":"3","category":"BSC"},{"semester":1,"course_code":"CY3151","title":"Engineering Chemistry","credits":"3","category":"BSC"},{"semester":1,"course_code":"GE3151","title":"Problem Solving and Python Programming","credits":"3","category":"ESC"},{"semester":1,"course_code":"GE3152","title":"Heritage of Tamils","credits":"1","category":"HSMC"},{"semester":1,"course_code":"GE3171","title":"Problem Solving and Python Programming Laboratory","credits":"2","category":"ESC"},{"semester":1,"course_code":"BS3171","title":"Physics and Chemistry Laboratory","credits":"2","category":"BSC"},{"semester":1,"course_code":"GE3172","title":"English Laboratory","credits":"1","category":"EEC"},{"semester":2,"course_code":"HS3252","title":"Professional English - II","credits":"2","category":"HSMC"},{"semester":2,"course_code":"MA3251","title":"Statistics and Numerical Methods","credits":"4","category":"BSC"},{"semester":2,"course_code":"PH3256","title":"Physics for Information Science","credits":"3","category":"BSC"},{"semester":2,"course_code":"BE3251","title":"Basic Electrical and Electronics Engineering","credits":"3","category":"ESC"},{"semester":2,"course_code":"GE3251","title":"Engineering Graphics","credits":"4","category":"ESC"},{"semester":2,"course_code":"AD3251","title":"Data Structures Design","credits":"3","category":"PCC"},{"semester":2,"course_code":"GE3252","title":"Tamils and Technology","credits":"1","category":"HSMC"},{"semester":2,"course_code":"GE3271","title":"Engineering Practices Laboratory","credits":"2","category":"ESC"},{"semester":2,"course_code":"AD3271","title":"Data Structures Design Laboratory","credits":"2","category":"PCC"},{"semester":2,"course_code":"GE3272","title":"Communication Laboratory / Foreign Language","credits":"2","category":"EEC"},{"semester":3,"course_code":"MA3354","title":"Discrete Mathematics","credits":"4","category":"BSC"},{"semester":3,"course_code":"CS3351","title":"Digital Principles and Computer Organization","credits":"4","category":"PCC"},{"semester":3,"course_code":"AD3391","title":"Database Design and Management","credits":"3","category":"PCC"},{"semester":3,"course_code":"AD3351","title":"Design and Analysis of Algorithms","credits":"4","category":"PCC"},{"semester":3,"course_code":"AD3301","title":"Data Exploration and Visualization","credits":"4","category":"PCC"},{"semester":3,"course_code":"AL3391","title":"Artificial Intelligence","credits":"3","category":"PCC"},{"semester":3,"course_code":"AD3381","title":"Database Design and Management Laboratory","credits":"1.5","category":"PCC"},{"semester":3,"course_code":"AD3311","title":"Artificial Intelligence Laboratory","credits":"1.5","category":"PCC"},{"semester":3,"course_code":"GE3361","title":"Professional Development","credits":"1","category":"EEC"},{"semester":4,"course_code":"MA3391","title":"Probability and Statistics","credits":"4","category":"BSC"},{"semester":4,"course_code":"AL3452","title":"Operating Systems","credits":"4","category":"PCC"},{"semester":4,"course_code":"AL3451","title":"Machine Learning","credits":"3","category":"PCC"},{"semester":4,"course_code":"AD3491","title":"Fundamentals of Data Science and Analytics","credits":"3","category":"PCC"},{"semester":4,"course_code":"CS3591","title":"Computer Networks","credits":"4","category":"PCC"},{"semester":4,"course_code":"GE3451","title":"Environmental Sciences and Sustainability","credits":"2","category":"BSC"},{"semester":4,"course_code":"AD3411","title":"Data Science and Analytics Laboratory","credits":"2","category":"PCC"},{"semester":4,"course_code":"AD3461","title":"Machine Learning Laboratory","credits":"2","category":"PCC"},{"semester":5,"course_code":"AD3501","title":"Deep Learning","credits":"3","category":"PCC"},{"semester":5,"course_code":"CW3551","title":"Data and Information Security","credits":"3","category":"PCC"},{"semester":5,"course_code":"CS3551","title":"Distributed Computing","credits":"3","category":"PCC"},{"semester":5,"course_code":"CCS334","title":"Big Data Analytics","credits":"3","category":"PCC"},{"semester":5,"course_code":"AD3511","title":"Deep Learning Laboratory","credits":"2","category":"PCC"},{"semester":5,"course_code":"AD3512","title":"Summer internship","credits":"2","category":"EEC"},{"semester":6,"course_code":"CS3691","title":"Embedded Systems and IoT","credits":"4","category":"PCC"}]}
+{
+  "catalogue_id": "AU_BTECH_AIDS_R2021_REVISED_CURRENT",
+  "programme": "B.Tech. Artificial Intelligence and Data Science",
+  "institution_scope": "Anna University non-autonomous affiliated institutions",
+  "ruleset_id": "AU_R2021_UG",
+  "curriculum_revision": "Revised R2021 curriculum including 27-07-2023 PE vertical amendment",
+  "effective_admission_years": "2021-2025 subject to admission and readmission transition checks",
+  "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+  "source_status": "official curriculum extracted; page/table reconciliation still required",
+  "enabled_for_calculation": false,
+  "total_programme_credits": 163,
+  "official_semester_credit_totals": {
+    "1": 22,
+    "2": 26,
+    "3": 26,
+    "4": 24,
+    "5": 22,
+    "6": 19,
+    "7_or_8": 14,
+    "8_or_7": 10
+  },
+  "notes": [
+    "Semester VII and VIII may be interchanged when internship is taken in Semester VII.",
+    "NCC Credit Courses Levels 1-3 are recorded but excluded from CGPA.",
+    "Mandatory Courses I and II are non-credit courses.",
+    "Professional electives and open electives are selected from separate approved lists; the catalogue includes the AI&DS vertical and management electives, but open-elective catalogues are incomplete.",
+    "All extracted credits are informational until independent audit."
+  ],
+  "courses": [
+    {
+      "semester": 1,
+      "course_code": "IP3151",
+      "title": "Induction Programme",
+      "credits": "0",
+      "category": "-",
+      "kind": "non_credit",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 1,
+      "course_code": "HS3152",
+      "title": "Professional English - I",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "MA3151",
+      "title": "Matrices and Calculus",
+      "credits": "4",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "PH3151",
+      "title": "Engineering Physics",
+      "credits": "3",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "CY3151",
+      "title": "Engineering Chemistry",
+      "credits": "3",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE3151",
+      "title": "Problem Solving and Python Programming",
+      "credits": "3",
+      "category": "ESC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE3152",
+      "title": "Heritage of Tamils",
+      "credits": "1",
+      "category": "HSMC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE3171",
+      "title": "Problem Solving and Python Programming Laboratory",
+      "credits": "2",
+      "category": "ESC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "BS3171",
+      "title": "Physics and Chemistry Laboratory",
+      "credits": "2",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "GE3172",
+      "title": "English Laboratory",
+      "credits": "1",
+      "category": "EEC",
+      "kind": "skill_based",
+      "source_section": "Semester I",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "HS3252",
+      "title": "Professional English - II",
+      "credits": "2",
+      "category": "HSMC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "MA3251",
+      "title": "Statistics and Numerical Methods",
+      "credits": "4",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "PH3256",
+      "title": "Physics for Information Science",
+      "credits": "3",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "BE3251",
+      "title": "Basic Electrical and Electronics Engineering",
+      "credits": "3",
+      "category": "ESC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "GE3251",
+      "title": "Engineering Graphics",
+      "credits": "4",
+      "category": "ESC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "AD3251",
+      "title": "Data Structures Design",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "GE3252",
+      "title": "Tamils and Technology",
+      "credits": "1",
+      "category": "HSMC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": null,
+      "title": "NCC Credit Course Level 1",
+      "credits": "2",
+      "category": "-",
+      "kind": "ncc_excluded",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 2,
+      "course_code": "GE3271",
+      "title": "Engineering Practices Laboratory",
+      "credits": "2",
+      "category": "ESC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "AD3271",
+      "title": "Data Structures Design Laboratory",
+      "credits": "2",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 2,
+      "course_code": "GE3272",
+      "title": "Communication Laboratory / Foreign Language",
+      "credits": "2",
+      "category": "EEC",
+      "kind": "skill_based",
+      "source_section": "Semester II",
+      "source_pdf_page": 5,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "MA3354",
+      "title": "Discrete Mathematics",
+      "credits": "4",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "CS3351",
+      "title": "Digital Principles and Computer Organization",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD3391",
+      "title": "Database Design and Management",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD3351",
+      "title": "Design and Analysis of Algorithms",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD3301",
+      "title": "Data Exploration and Visualization",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AL3391",
+      "title": "Artificial Intelligence",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD3381",
+      "title": "Database Design and Management Laboratory",
+      "credits": "1.5",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "AD3311",
+      "title": "Artificial Intelligence Laboratory",
+      "credits": "1.5",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 3,
+      "course_code": "GE3361",
+      "title": "Professional Development",
+      "credits": "1",
+      "category": "EEC",
+      "kind": "skill_based",
+      "source_section": "Semester III",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "MA3391",
+      "title": "Probability and Statistics",
+      "credits": "4",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AL3452",
+      "title": "Operating Systems",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AL3451",
+      "title": "Machine Learning",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD3491",
+      "title": "Fundamentals of Data Science and Analytics",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "CS3591",
+      "title": "Computer Networks",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "GE3451",
+      "title": "Environmental Sciences and Sustainability",
+      "credits": "2",
+      "category": "BSC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": null,
+      "title": "NCC Credit Course Level 2",
+      "credits": "3",
+      "category": "-",
+      "kind": "ncc_excluded",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 4,
+      "course_code": "AD3411",
+      "title": "Data Science and Analytics Laboratory",
+      "credits": "2",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 4,
+      "course_code": "AD3461",
+      "title": "Machine Learning Laboratory",
+      "credits": "2",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester IV",
+      "source_pdf_page": 6,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD3501",
+      "title": "Deep Learning",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "CW3551",
+      "title": "Data and Information Security",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "CS3551",
+      "title": "Distributed Computing",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "CCS334",
+      "title": "Big Data Analytics",
+      "credits": "3",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": null,
+      "title": "Professional Elective I",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": null,
+      "title": "Professional Elective II",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": null,
+      "title": "Mandatory Course I",
+      "credits": "0",
+      "category": "MC",
+      "kind": "mandatory_non_credit",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 5,
+      "course_code": "AD3511",
+      "title": "Deep Learning Laboratory",
+      "credits": "2",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "AD3512",
+      "title": "Summer Internship",
+      "credits": "2",
+      "category": "EEC",
+      "kind": "internship",
+      "source_section": "Semester V",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": "CS3691",
+      "title": "Embedded Systems and IoT",
+      "credits": "4",
+      "category": "PCC",
+      "kind": "core",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Open Elective I",
+      "credits": "3",
+      "category": "OEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective III",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective IV",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective V",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Professional Elective VI",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "Mandatory Course II",
+      "credits": "0",
+      "category": "MC",
+      "kind": "mandatory_non_credit",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 6,
+      "course_code": null,
+      "title": "NCC Credit Course Level 3",
+      "credits": "0",
+      "category": "-",
+      "kind": "ncc_excluded",
+      "source_section": "Semester VI",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false
+    },
+    {
+      "semester": 7,
+      "course_code": "GE3791",
+      "title": "Human Values and Ethics",
+      "credits": "2",
+      "category": "HSMC",
+      "kind": "core",
+      "source_section": "Semester VII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": null,
+      "title": "Elective - Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "elective_slot",
+      "source_section": "Semester VII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": null,
+      "title": "Open Elective II",
+      "credits": "3",
+      "category": "OEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": null,
+      "title": "Open Elective III",
+      "credits": "3",
+      "category": "OEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 7,
+      "course_code": null,
+      "title": "Open Elective IV",
+      "credits": "3",
+      "category": "OEC",
+      "kind": "elective_slot",
+      "source_section": "Semester VII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 8,
+      "course_code": "AD3811",
+      "title": "Project Work / Internship",
+      "credits": "10",
+      "category": "EEC",
+      "kind": "project",
+      "source_section": "Semester VIII",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS350",
+      "title": "Knowledge Engineering",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS360",
+      "title": "Recommender Systems",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS364",
+      "title": "Soft Computing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS369",
+      "title": "Text and Speech Analysis",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCW331",
+      "title": "Business Analytics",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS349",
+      "title": "Image and Video Analytics",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS338",
+      "title": "Computer Vision",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS335",
+      "title": "Cloud Computing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS332",
+      "title": "App Development",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS336",
+      "title": "Cloud Services Management",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS370",
+      "title": "UI and UX Design",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS366",
+      "title": "Software Testing and Automation",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS374",
+      "title": "Web Application Security",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS342",
+      "title": "DevOps",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS358",
+      "title": "Principles of Programming Languages",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS372",
+      "title": "Virtualization",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS341",
+      "title": "Data Warehousing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS367",
+      "title": "Storage Technologies",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS365",
+      "title": "Software Defined Networks",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS368",
+      "title": "Stream Processing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS362",
+      "title": "Security and Privacy in Cloud",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS344",
+      "title": "Ethical Hacking",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS343",
+      "title": "Digital and Mobile Forensics",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS363",
+      "title": "Social Network Security",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS351",
+      "title": "Modern Cryptography",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CB3591",
+      "title": "Engineering Secure Software Systems",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS339",
+      "title": "Cryptocurrency and Blockchain Technologies",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS354",
+      "title": "Network Security",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS333",
+      "title": "Augmented Reality / Virtual Reality",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS352",
+      "title": "Multimedia and Animation",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS371",
+      "title": "Video Creation and Editing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCW332",
+      "title": "Digital Marketing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS353",
+      "title": "Multimedia Data Compression and Storage",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS347",
+      "title": "Game Development",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS373",
+      "title": "Visual Effects",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS361",
+      "title": "Robotic Process Automation",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS355",
+      "title": "Neural Networks and Deep Learning",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS340",
+      "title": "Cyber Security",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS359",
+      "title": "Quantum Computing",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS331",
+      "title": "3D Printing and Design",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "AD3001",
+      "title": "Bio-Inspired Optimization Techniques",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "AD3002",
+      "title": "Health Care Analytics",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS357",
+      "title": "Optimization Techniques",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS348",
+      "title": "Game Theory",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS337",
+      "title": "Cognitive Science",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        5,
+        6
+      ],
+      "course_code": "CCS345",
+      "title": "Ethics and AI",
+      "credits": "3",
+      "category": "PEC",
+      "kind": "professional_elective",
+      "source_section": "Professional Elective Verticals",
+      "source_pdf_page": 10,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3751",
+      "title": "Principles of Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3752",
+      "title": "Total Quality Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3753",
+      "title": "Engineering Economics and Financial Accounting",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3754",
+      "title": "Human Resource Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3755",
+      "title": "Knowledge Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": null,
+      "eligible_semesters": [
+        7,
+        8
+      ],
+      "course_code": "GE3792",
+      "title": "Industrial Management",
+      "credits": "3",
+      "category": "HSMC",
+      "kind": "management_elective",
+      "source_section": "Elective Management Courses",
+      "source_pdf_page": 8,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": true
+    }
+  ]
+}

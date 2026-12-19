@@ -45,3 +45,28 @@ def test_calculation_cannot_be_enabled_by_boolean_alone(monkeypatch):
     monkeypatch.setattr(api,"load_registry",lambda:registry)
     r=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","courses":[{"course_code":"MA3151","grade":"O","credits":4}]})
     assert r.status_code==422 and "complete programme credit catalogue" in r.json()["detail"]
+
+def test_catalogue_registry_lists_distinct_curriculum_versions():
+    r=client.get("/api/v1/catalogues")
+    assert r.status_code==200
+    ids={x["catalogue_id"] for x in r.json()}
+    assert "AU_BTECH_AIDS_R2021_REVISED_CURRENT" in ids
+    assert "AU_BTECH_AIDS_R2025_2025_26" in ids
+    assert "AU_BTECH_AIDS_R2025_REV1_2026_27" in ids
+    assert all(x["enabled_for_calculation"] is False for x in r.json())
+def test_r2025_initial_curriculum_course_lookup():
+    r=client.get("/api/v1/catalogue/ai-ds/r2025/2025-26/ME25C04")
+    assert r.status_code==200 and r.json()["credits"]=="2"
+    assert r.json()["verified"] is False
+def test_r2025_revision_one_curriculum_course_lookup():
+    r=client.get("/api/v1/catalogue/ai-ds/r2025/2026-27-rev1/ME25C16")
+    assert r.status_code==200 and r.json()["credits"]=="1"
+    assert r.json()["verified"] is False
+def test_r2021_full_catalogue_has_all_semesters_and_summary_totals():
+    import json
+    from pathlib import Path
+    path=Path(__file__).resolve().parents[1]/"app"/"data"/"ai_ds_r2021_extracted.json"
+    data=json.loads(path.read_text())
+    assert {x["semester"] for x in data["courses"] if x["semester"]}==set(range(1,9))
+    assert data["official_semester_credit_totals"]["7_or_8"]==14
+    assert data["official_semester_credit_totals"]["8_or_7"]==10
