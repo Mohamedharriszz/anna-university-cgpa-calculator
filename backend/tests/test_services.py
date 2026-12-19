@@ -39,3 +39,6 @@ def test_verifier_numeric_credit_and_versioned_catalogue():
  cat={"ruleset_id":"TEST_ONLY","source_url":"https://example.edu/curriculum.pdf","enabled_for_calculation":False,"courses":[{"course_code":"CS101","credits":"4","source_section":"Semester I"}]}
  result=verify_course({"course_code":"CS101","grade":"O","credits":4.0},cat,FIXTURE)
  assert result.valid and result.warnings
+def test_client_cannot_exclude_course_using_untrusted_flag():
+ result=calculate_gpa([{"grade":"O","credits":4,"exclude_from_gpa":True},{"grade":"A","credits":4}],FIXTURE)
+ assert result==Decimal('9.00')

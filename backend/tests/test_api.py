@@ -15,3 +15,6 @@ def test_extract_pdf_text():
  assert r.status_code==200 and 'MA3151' in r.json()['raw_text'] and r.json()['review_required'] is True
 def test_homepage_served():
  r=client.get('/'); assert r.status_code==200 and 'CGPA Calculator' in r.text
+def test_client_cannot_submit_calculation_exclusion_flag():
+ r=client.post('/api/v1/calculate',json={'ruleset_id':'AU_R2021_UG','courses':[{'course_code':'MA3151','grade':'O','credits':4,'exclude_from_gpa':True}]})
+ assert r.status_code==422
