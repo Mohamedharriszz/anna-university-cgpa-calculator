@@ -59,6 +59,25 @@ def _annotate_candidates(parsed:dict,tokens:list):
         }
         candidate["requires_manual_review"]=True
     return parsed
+def _annotate_pdf_candidates_by_page(parsed:dict,page_texts:list[str],tokens_by_page:dict[int,list])->dict:
+    """Attach OCR confidence only from the page that produced each candidate."""
+    page_ranges=[]
+    first_line=1
+    for page_number,page_text in enumerate(page_texts,start=1):
+        line_count=sum(1 for line in page_text.splitlines() if line.strip())
+        last_line=first_line+line_count-1
+        page_ranges.append((first_line,last_line,page_number))
+        first_line=last_line+1
+    for candidate in parsed.get("course_candidates",[]):
+        line_number=candidate.get("source_line_number")
+        if not isinstance(line_number,int):
+            continue
+        page_number=next((number for start,end,number in page_ranges if start<=line_number<=end),None)
+        page_tokens=tokens_by_page.get(page_number,[]) if page_number is not None else []
+        if page_tokens:
+            _annotate_candidates({"course_candidates":[candidate]},page_tokens)
+    return parsed
+
 def extract_document(filename:str,data:bytes)->dict:
     if not data or len(data)>MAX_UPLOAD_BYTES: raise ValueError("File is empty or exceeds the 12 MB upload limit")
     suffix=Path(filename or "").suffix.lower()
@@ -71,7 +90,7 @@ def extract_document(filename:str,data:bytes)->dict:
                 raise ValueError("Password-protected PDFs are not supported")
             if len(reader.pages)>MAX_PDF_PAGES:
                 raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
-            page_texts=[]; token_pages=[]; all_tokens=[]
+            page_texts=[]; token_pages=[]; tokens_by_page={}
             needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
             if needs_ocr:
                 try:
@@ -84,7 +103,7 @@ def extract_document(filename:str,data:bytes)->dict:
                 if index in needs_ocr and pdf_doc is not None:
                     ocr_text,tokens=_ocr_pdf_page(pdf_doc[index])
                     if ocr_text.strip():
-                        text=ocr_text; all_tokens.extend(tokens)
+                        text=ocr_text; tokens_by_page[index+1]=tokens
                         token_pages.append({"page":index+1,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens]})
                 page_texts.append(text)
         except ValueError:
@@ -102,13 +121,8 @@ def extract_document(filename:str,data:bytes)->dict:
                 except Exception:
                     pass
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
-        if all_tokens:
-            _annotate_candidates(parsed,all_tokens)
-            for candidate in parsed.get("course_candidates",[]):
-                if candidate["ocr_calibration"]["course_code"]["confidence"]==0.0:
-                    candidate["ocr_calibration"]["course_code"]["confidence"]=confidence_for_token(all_tokens,candidate["course_code_candidate"])
-                if candidate.get("grade_candidate") and candidate["ocr_calibration"]["grade"]["confidence"]==0.0:
-                    candidate["ocr_calibration"]["grade"]["confidence"]=confidence_for_token(all_tokens,candidate["grade_candidate"])
+        if tokens_by_page:
+            _annotate_pdf_candidates_by_page(parsed,page_texts,tokens_by_page)
         return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
     if suffix in {".png",".jpg",".jpeg",".webp",".bmp"}:
         tokens=_ocr_tokens(validate_image(data)); raw_text=tokens_to_text(tokens); parsed=_annotate_candidates(parse_result_text(raw_text),tokens)
