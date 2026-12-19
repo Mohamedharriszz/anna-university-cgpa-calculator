@@ -2,7 +2,7 @@
 
 **Snapshot:** 2026-12-20  
 **Release posture:** BLOCKED — engineering CI is green, but external operational, academic, privacy, OCR and physical-device evidence is not yet available.  
-**Current release candidate:** `feature/stage-6-mobile-first-ui` at `160655f95b7d3a873be73843f8f956c008b56fd6`.  
+**Current release candidate:** `feature/stage-6-mobile-first-ui` at `dc5e245c50b9680c2571395c6f1cb56946afa6f5`.  
 **Hard safety rule:** Keep all official calculation rulesets/catalogues disabled. Do not process real student records in production, provision paid infrastructure, publish a service, or merge the draft PR without the required approvals.
 
 This tracker is deliberately evidence-driven. A gate changes to PASS only when the named evidence is attached or referenced and independently checked. A template, synthetic test, source-code inspection or plan is not proof of external completion.
@@ -24,8 +24,8 @@ This tracker is deliberately evidence-driven. A gate changes to PASS only when t
 
 ## G1 — exact-commit CI (PASS)
 
-- Commit: `160655f95b7d3a873be73843f8f956c008b56fd6`
-- Workflow run: [#301](https://github.com/Mohamedharriszz/anna-university-cgpa-calculator/actions/runs/50544124168)
+- Commit: `dc5e245c50b9680c2571395c6f1cb56946afa6f5` (documentation-only release-gate tracking update; prior application code unchanged)
+- Workflow run: [#303](https://github.com/Mohamedharriszz/anna-university-cgpa-calculator/actions/runs/50545201125)
 - Result: successful.
 - Backend: 220 passed, one non-blocking Starlette/httpx deprecation warning.
 - Chromium: 7 passed.
@@ -142,5 +142,5 @@ Deployment is a separate, explicit decision after G1–G9 are evidenced. Approva
 
 | Date | Gate | Evidence reference | Reviewer | Decision |
 |---|---|---|---|---|
-| 2026-12-20 | G1 | CI run #301, commit `160655f95b7d3a873be73843f8f956c008b56fd6` | Automated CI | PASS |
+| 2026-12-20 | G1 | CI run #303, commit `dc5e245c50b9680c2571395c6f1cb56946afa6f5` | Automated CI | PASS |
 | — | G2–G10 | Not yet supplied | — | BLOCKED |
