@@ -122,3 +122,10 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - The PDF's Open Elective I–IV slots are selected from offerings by other programmes; no AI&DS-only open-elective code list is implied. Actual institution/semester offering and student registration remain transcript-level checks.
 - This closes the published R2021 PE/management code-list transcription audit, but not college-specific availability or the full calculation-policy approval. R2021 remains disabled.
 
+### Grade-point table and denominator-policy audit
+
+- Rechecked the official R2017, R2021 and R2025 affiliated UG regulation grade tables.
+- Confirmed the key distinction: R2017 B = 6; R2021 B = 6; R2025 B = 6.5. R2025 also includes C+ = 6, while R2017/R2021 use C = 5.
+- Added exact regression assertions for every grade-point mapping and the configured excluded-grade versus zero-point-grade sets.
+- Official policy interpretation retained: R2017 RA is excluded while W is a zero-point grade; R2021 U is excluded while WD is a zero-point grade; R2025 U/SA/WC are zero-point grades and are not explicitly excluded in Clause 21. This is a clause-based implementation interpretation; all rulesets remain disabled pending full special-case approval.
+
