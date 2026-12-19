@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 initial curriculum",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "official curriculum extracted from semester summary; page-by-page reconciliation pending",
+  "source_status": "Initial R2025 AI&DS semester-summary rows checked against the official PDF: coded course codes/credits and code-less titles/credits are pinned by regression tests. Programme-elective stream titles have no fixed course codes; individual registration and transition applicability still require review.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -20,9 +20,11 @@
   },
   "notes": [
     "This catalogue is distinct from the R2021 programme catalogue.",
-    "Several course titles and elective slots have no fixed code in the curriculum table; transcript-level code/title mapping remains pending.",
+    "Coded Semester I–IV entries and code-less curriculum titles/credits across Semesters II–VIII are source-checked. Code-less rows are not exact transcript course-code matches.",
+    "Programme-elective streams are published as course titles without fixed course codes in the semester summary; use the actual registered transcript code and confirm local offering.",
+    "Registered curriculum PE/OE, Foreign Language, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA merely because the summary row has no fixed code.",
     "Honours/Minor additional courses are conditional and require separate policy handling.",
-    "No calculations may use this catalogue until source reconciliation and regulation-specific rules are audited."
+    "The catalogue and calculation route remain disabled pending full regulation, transition, institution-specific and transcript-matching validation."
   ],
   "courses": [
     {
