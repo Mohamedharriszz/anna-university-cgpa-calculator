@@ -158,3 +158,10 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - Latest complete CI: run #50541543489, successful. It reports 7 Chromium browser tests passed and 213 backend tests passed (one non-blocking Starlette/httpx deprecation warning).
 - Browser API responses are deterministic test fixtures; the browser tests do not claim live-backend OCR accuracy. TinyFish opened a public HTML preview but did not expose viewport/device emulation or console inspection; one preview report also returned element IDs inconsistent with the immutable GitHub source, so it was not used as a responsive acceptance result. Chromium mobile-device emulation is the verified substitute. Physical Android handset/browser testing remains outstanding. No Vercel preview is linked, and no production deployment was performed.
 - Official calculation switches remain disabled. Stage 6 completion is a frontend engineering milestone, not approval to calculate or deploy.
+
+## Stage 7 release audit expansion (2026-12-20)
+
+- Added release-path regression tests for cumulative CGPA fail-closed behavior, unknown catalogue coverage, empty batch rejection, academic-case capability discovery, and the application-served frontend controls.
+- Added `docs/STAGE_7_RELEASE_AUDIT.md` documenting the end-to-end release path, safety invariants, acceptance gates and outstanding non-automatable prerequisites.
+- These are test and audit additions only. All calculation gates remain disabled; no production deployment or PR merge occurred.
+- Stage 7 remains in progress until GitHub Actions validates the expanded suite on the exact new head commit.
