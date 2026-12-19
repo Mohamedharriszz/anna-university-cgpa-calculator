@@ -6,6 +6,12 @@ from app.services.calibration import calibrate_confidence
 from app.services.result_parser import parse_result_text
 MAX_UPLOAD_BYTES=12*1024*1024
 MAX_PDF_PAGES=30
+MAX_PDF_RENDER_PIXELS=9_000_000
+MAX_PDF_PAGE_DIMENSION=10_000
+def pdf_render_scale(width:float,height:float)->float:
+    if width<=0 or height<=0 or max(width,height)>MAX_PDF_PAGE_DIMENSION:
+        raise ValueError("PDF page dimensions exceed supported bounds")
+    return min(2.0,3000.0/max(width,height))
 def _ocr_tokens(image):
     processed=preprocess_image(image)
     try: return PaddleOCRAdapter().extract(processed)
@@ -15,7 +21,9 @@ def _ocr_tokens(image):
 def _ocr_pdf_page(page):
     import fitz
     from PIL import Image
-    pix=page.get_pixmap(matrix=fitz.Matrix(2,2),alpha=False)
+    scale=pdf_render_scale(float(page.rect.width),float(page.rect.height))
+    pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+    if pix.width*pix.height>MAX_PDF_RENDER_PIXELS: raise ValueError("PDF page raster exceeds the 9-megapixel safety limit")
     image=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
     tokens=_ocr_tokens(image)
     return tokens_to_text(tokens),tokens

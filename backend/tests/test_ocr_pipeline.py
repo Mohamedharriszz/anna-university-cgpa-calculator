@@ -81,3 +81,11 @@ def test_paddleocr_failure_falls_back_to_tesseract(monkeypatch):
     monkeypatch.setattr(extractor,"TesseractAdapter",lambda:types.SimpleNamespace(extract=lambda image:[OCRToken("MA3151",.98,(10,10,80,30),"tesseract")]))
     tokens=extractor._ocr_tokens(Image.new("RGB",(200,100),"white"))
     assert len(tokens)==1 and tokens[0].engine=="tesseract"
+
+def test_pdf_render_scale_is_bounded():
+    import pytest
+    from app.services.document_extractor import pdf_render_scale
+    assert pdf_render_scale(595,842)<=2.0
+    assert pdf_render_scale(2000,2000)==1.5
+    with pytest.raises(ValueError,match="dimensions exceed"):
+        pdf_render_scale(12000,8000)
