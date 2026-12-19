@@ -32,7 +32,7 @@ These policies remain research-only and all calculation APIs stay disabled until
 
 
 ## R2017 AI & DS programme catalogue
-The official R2017 AI & DS syllabus is available from Anna University. An initial transcription has now been added to `ai_ds_r2017_pending.json`: all eight semester summary tables, 183 total credits, and the five professional-elective option groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft: open-elective option lists, independent row-by-row verification, transcript mapping, and special PE/OE substitution rules remain incomplete. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
+The official R2017 AI & DS syllabus is available from Anna University. An initial transcription has now been added to `ai_ds_r2017_pending.json`: all eight semester summary tables, 183 total credits, and the five professional-elective option groups. The official semester totals (25, 25, 23, 23, 25, 22, 24, 16) sum to 183. The file remains a draft: independent row-by-row verification, institution-specific elective availability, transcript mapping, and special PE/OE substitution rules remain incomplete. R2017 calculations must not borrow credits from the R2021 or R2025 catalogues.
 
 
 ## Special academic-case implementation status (fail-closed)
@@ -53,5 +53,7 @@ The registry entry `AU_R2020_UG_UNVERIFIED` is retained only as a cohort-mapping
 
 - Official Anna University R2017 AI & DS curriculum PDF: https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf
 - The syllabus summary states 183 total credits and publishes eight semester totals; the extracted draft records those totals and the fixed courses/elective slots.
-- The official syllabus separately lists PE-I through PE-V option groups. Open Elective I-II option catalogues are not yet reconciled.
+- The official syllabus separately lists PE-I through PE-V option groups. The AI & DS-specific R2017 open-elective PDF has also been transcribed: OE-I has 24 options and OE-II has 26 options (including one four-credit option).
 - This is a transcription milestone, not independent verification. The R2017 catalogue and calculation route remain disabled.
+
+The official OE syllabus is: https://cac.annauniv.edu/aidetails/afug_2017_fu/OE/08.%20AIDS.pdf. The extracted options remain draft data pending independent review and local availability confirmation.
