@@ -26,7 +26,10 @@ def test_extract_pdf_text():
 def test_homepage_served():
     r=client.get("/"); assert r.status_code==200 and "CGPA Calculator" in r.text
     assert 'id="printReview"' in r.text and "window.print()" in r.text
-    assert 'value="r2017">R2017 — AI &amp; DS (source-checked; calculation locked)' in r.text
+    assert 'value="r2017">R2017 · AI &amp; DS</option>' in r.text
+    assert 'value="r2021">R2021 · AI &amp; DS</option>' in r.text
+    assert 'value="2025-26">R2025 · 2025–26 batch</option>' in r.text
+    assert 'value="2026-27-rev1">R2025 Revision 1 · 2026–27</option>' in r.text
 
 
 def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
@@ -38,6 +41,8 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert '/api/v1/resolve-regulation' in response.text
     assert 'id="catalogueVersion" disabled' in response.text
     assert "Resolve the academic profile first." in response.text
+    assert "Select your admission year and institution type to resolve the supported regulation." in response.text
+    assert "Select both your admission year and institution type first." in response.text
     assert "Upload-set notes:" in response.text
     assert "does not confirm transcript completeness" in response.text
     assert "File errors:" in response.text
