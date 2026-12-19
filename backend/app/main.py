@@ -61,8 +61,20 @@ def calculate(payload:CalculateRequest):
     if catalogue.get("ruleset_id")!=ruleset["id"] or catalogue.get("enabled_for_calculation") is not True:
         raise HTTPException(status_code=422,detail="Programme catalogue is not approved for this regulation")
     verified_courses=[]
+    seen_course_codes=set()
     for course in payload.courses:
         record=course.model_dump()
+        normalized_code=record["course_code"].strip().upper()
+        if normalized_code in seen_course_codes:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "course_code": normalized_code,
+                    "errors": ["duplicate course record; repeat-attempt resolution is not enabled for this regulation"],
+                    "warnings": [],
+                },
+            )
+        seen_course_codes.add(normalized_code)
         result=verify_course(record,catalogue,ruleset)
         if not result.valid or result.warnings:
             raise HTTPException(status_code=422,detail={"course_code":record["course_code"],"errors":list(result.errors),"warnings":list(result.warnings)})
