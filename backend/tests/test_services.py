@@ -222,7 +222,9 @@ def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
     rules={"id":"AU_R2017_UG","enabled":True,"grade_points":{"O":"10"}}
     valid=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":4},catalogue,rules)
     wrong_semester=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":5},catalogue,rules)
-    assert valid.valid and any("not approved" in warning for warning in valid.warnings)
+    assert not valid.valid
+    assert "institution-specific elective offering is not verified" in valid.errors
+    assert "student elective registration is not verified" in valid.errors
     assert not wrong_semester.valid
     assert "semester does not match the selected curriculum" in wrong_semester.errors
 
