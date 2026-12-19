@@ -47,7 +47,7 @@ class Course(BaseModel):
     def reject_boolean_or_string_credits(cls, value):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("credits must be supplied as a JSON number")
-        if not math.isfinite(value):
+        if isinstance(value, float) and not math.isfinite(value):
             raise ValueError("credits must be finite")
         return value
 class ResolveRegulationRequest(BaseModel):
