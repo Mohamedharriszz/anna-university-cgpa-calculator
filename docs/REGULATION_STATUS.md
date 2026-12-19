@@ -129,3 +129,10 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 - Added exact regression assertions for every grade-point mapping and the configured excluded-grade versus zero-point-grade sets.
 - Official policy interpretation retained: R2017 RA is excluded while W is a zero-point grade; R2021 U is excluded while WD is a zero-point grade; R2025 U/SA/WC are zero-point grades and are not explicitly excluded in Clause 21. This is a clause-based implementation interpretation; all rulesets remain disabled pending full special-case approval.
 
+### GPA eligibility correction for curriculum elective/SD slots (2026-12-20)
+
+- A deeper read of R2025 Clauses 17.14–17.16, 17.15 and 21.2/21.4 shows that curriculum Industry Oriented Courses, Skill Development courses, Self-Learning, Foreign Language and registered PE/OE courses are curriculum courses with evaluation/grades; they are not automatically excluded from GPA merely because the semester-summary table has no course code.
+- R2025 Clause 17.14 requires two curriculum IOCs; Clause 17.15 defines one SLC in the programme and its grade conversion; Clause 17.16 describes SD evaluation. Clause 21.2 uses registered courses, while Clause 21.4 excludes additional non-mandatory courses. Value Added courses are separately excluded under Clause 17.19(xi).
+- R2021 PE/OE slots are also curricular elective slots; once a student registers an actual eligible option, the course contributes under the R2021 GPA policy. Mandatory non-credit and NCC exclusions remain distinct.
+- Corrected all elective_slot rows in the R2017/R2021/R2025 catalogues to eligible_for_gpa: true; the actual course code/registration is still required for exact matching. This does not invent a course code or enable calculations.
+- Added a regression test requiring every curricular elective slot to remain GPA-eligible. The catalogue gates remain disabled pending transcript-specific course identification and remaining special-case validation.
