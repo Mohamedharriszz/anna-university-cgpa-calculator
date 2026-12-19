@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from reportlab.pdfgen import canvas
 
 from app.main import app
+from app.services.document_extractor import page_requires_ocr
 
 
 client = TestClient(app)
@@ -201,3 +202,18 @@ def test_release_smoke_frontend_served_by_same_application_exposes_locked_flow()
         "LOCKED",
     ):
         assert marker in html
+
+
+
+def test_pdf_ocr_fallback_detects_unusable_hidden_text_layers():
+    # Scanned PDFs sometimes carry long but unusable hidden text layers.
+    assert page_requires_ocr("This is a long hidden text layer without course rows") is True
+
+
+def test_pdf_ocr_fallback_skips_pages_with_parseable_course_rows():
+    assert page_requires_ocr("MA3151 Matrices and Calculus A+") is False
+
+
+def test_pdf_ocr_fallback_detects_empty_or_short_native_text():
+    assert page_requires_ocr("") is True
+    assert page_requires_ocr("Page 1") is True
