@@ -204,3 +204,12 @@ def test_r2017_ai_ds_draft_catalogue_semester_totals_and_safety_gate():
             assert Decimal(option["credits"])>0
             elective_codes.append(option["course_code"])
     assert len(elective_codes)==len(set(elective_codes))
+
+def test_r2017_elective_code_lookup_returns_slot_and_provenance():
+    from app.services.catalogue import lookup_course
+    pe=lookup_course("AD8001",catalogue_id="r2017")
+    oe=lookup_course("OCE551",catalogue_id="r2017")
+    assert pe["elective_slot"]=="PE-I" and pe["semester"]==4 and pe["credits"]=="3"
+    assert oe["elective_slot"]=="OE-I" and oe["semester"]==5 and oe["credits"]=="3"
+    assert pe["verified"] is False and pe["usable_for_calculation"] is False
+    assert oe["source_url"].endswith("08.%20AIDS.pdf")
