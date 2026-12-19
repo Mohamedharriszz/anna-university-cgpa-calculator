@@ -287,3 +287,12 @@ def test_enabled_calculation_rejects_missing_semester(monkeypatch):
     response=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4}]})
     assert response.status_code==422
     assert "semester is required" in str(response.json()["detail"])
+
+def test_2020_21_non_autonomous_affiliated_cohort_maps_to_r2017_not_new_regulation():
+    registry=client.get("/api/v1/regulations").json()
+    mapping=next(x for x in registry["rulesets"] if x["id"]=="AU_R2020_UG_UNVERIFIED")
+    assert mapping["status"]=="verified_applicability_mapping"
+    assert mapping["mapped_ruleset_id"]=="AU_R2017_UG"
+    assert mapping["admission_cohort"]=="2020-2021"
+    assert mapping["enabled"] is False and mapping["calculation_api_ready"] is False
+    assert "not a separate R2020 regulation" in mapping["scope"]
