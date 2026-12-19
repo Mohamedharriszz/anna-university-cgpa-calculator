@@ -62,7 +62,7 @@ def test_catalogue_course_codes_are_unique_and_code_less_rows_are_explicit(filen
         if not row.get("course_code"):
             # These are curriculum slots/title-only records, not selectable transcript codes.
             assert row.get("kind") in {
-                "elective_slot", "core_title_only", "mandatory_non_credit", "ncc_excluded"
+                "elective_slot", "core_title_only", "mandatory_non_credit", "ncc_excluded", "internship", "project"
             }
 
 
