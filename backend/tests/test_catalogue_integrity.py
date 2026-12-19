@@ -105,6 +105,8 @@ def test_all_extracted_catalogues_remain_disabled():
     for filename in CATALOGUES:
         catalogue = load(filename)
         assert catalogue["enabled_for_calculation"] is False
+        assert catalogue["source_verified"] is True
+        assert catalogue["calculation_approval_status"].startswith("not_approved")
 
 
 
