@@ -1,3 +1,4 @@
+from app.services.catalogue import catalogue_coverage_report
 import json
 from pathlib import Path
 
@@ -473,3 +474,36 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
         (6, "Mandatory Course II"): "Non-credit course",
         (6, "NCC Credit Course Level 3"): None,
     }
+
+
+
+@pytest.mark.parametrize(
+    "catalogue_id,expected_rows",
+    [
+        ("r2017", 61),
+        ("r2021", 114),
+        ("r2025_2025_26", 61),
+        ("r2025_rev1_2026_27", 62),
+    ],
+)
+def test_catalogue_coverage_report_is_transparent_and_never_approves_calculation(catalogue_id, expected_rows):
+    report = catalogue_coverage_report(catalogue_id)
+    coverage = report["coverage"]
+    assert coverage["course_rows"] == expected_rows
+    assert coverage["coded_rows"] + coverage["code_less_rows"] == expected_rows
+    assert coverage["unique_fixed_course_codes"] <= coverage["coded_rows"]
+    assert coverage["by_semester"]
+    assert report["review_required"] is True
+    assert report["calculation_enabled"] is False
+    assert "does not approve" in report["limitations"][2]
+
+
+def test_catalogue_coverage_report_includes_elective_group_counts_for_r2017():
+    report = catalogue_coverage_report("r2017")
+    groups = {item["slot"]: item["option_count"] for item in report["coverage"]["elective_groups"]}
+    assert groups == {"PE-I": 5, "PE-II": 5, "PE-III": 5, "PE-IV": 5, "PE-V": 5, "OE-I": 24, "OE-II": 26}
+
+
+def test_catalogue_coverage_report_rejects_unknown_catalogue():
+    with pytest.raises(KeyError):
+        catalogue_coverage_report("unknown")
