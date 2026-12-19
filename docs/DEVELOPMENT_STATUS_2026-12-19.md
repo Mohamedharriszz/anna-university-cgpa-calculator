@@ -108,3 +108,8 @@ A new `POST /api/v1/resolve-regulation` endpoint and resolver service map the su
 - [ ] Stage 6 — Mobile-first frontend; admission resolver and mobile review cards are implemented, but final browser/E2E review remains.
 - [ ] Stage 7 — End-to-end testing and release audit; automated tests pass, but full student-specific workflow validation remains.
 - [ ] Stage 8 — Deployment and final handover; not started.
+
+## Explicit first-attempt confirmation gate (2026-12-20)
+
+- Calculation requests no longer default a course to a regular first attempt. Each course must explicitly submit academic_case=regular; omitted or null values are rejected for manual review.
+- This prevents an arrear/repeat or otherwise exceptional course from being silently treated as an ordinary first attempt. Unsupported academic cases remain rejected even when explicitly declared.
