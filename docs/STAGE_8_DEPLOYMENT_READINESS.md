@@ -65,3 +65,17 @@ Every official ruleset and catalogue remains disabled. The service must not pres
 - Production gateway: not configured.
 - Official CGPA calculation: locked.
 - PR #2: draft and unmerged.
+
+
+## Final repository-side CI verification — 2026-12-20
+
+The earlier handover bullets above that describe OCR regression tests as pending are superseded by the completed CI run below.
+
+- GitHub Actions run #301 (`50544124168`) passed on `160655f95b7d3a873be73843f8f956c008b56fd6`.
+- Backend regression suite: **220 passed**, one non-blocking Starlette/httpx deprecation warning.
+- Chromium browser suite: **7 passed**.
+- Python compilation and frontend JavaScript validation: passed.
+- Docker image build, security-default verification and runtime smoke test: passed.
+- CI verified the configurable Uvicorn concurrency setting and non-root container defaults.
+
+This closes the repository-side CI verification for that exact commit only. It does not close any external deployment gate. The evidence-based checklist and required closure artifacts are now tracked in [`RELEASE_GATE_TRACKER.md`](RELEASE_GATE_TRACKER.md). G2–G10 remain blocked until actual hosting, independent review, authorized evaluation data and physical-device evidence are supplied. Calculation remains disabled; no production deployment or paid resource has been provisioned.
