@@ -251,3 +251,40 @@ def test_live_tesseract_smoke_extracts_synthetic_course_code():
     extracted = tokens_to_text(tokens).upper().replace(" ", "")
     assert "MA3151" in extracted
     assert "A+" in extracted
+
+
+
+def test_image_validation_rejects_corrupt_and_oversized_pixel_inputs(monkeypatch):
+    from app.services import ocr
+    with pytest.raises(ValueError, match="Unsupported or corrupt image"):
+        validate_image(b"not an image")
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20), "white").save(buffer, format="PNG")
+    monkeypatch.setattr(ocr, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(ValueError, match="30-megapixel safety limit"):
+        validate_image(buffer.getvalue())
+
+
+def test_document_extractor_rejects_empty_oversized_and_unsupported_uploads():
+    from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
+    with pytest.raises(ValueError, match="empty or exceeds"):
+        extract_document("result.pdf", b"")
+    with pytest.raises(ValueError, match="empty or exceeds"):
+        extract_document("result.pdf", b"x" * (MAX_UPLOAD_BYTES + 1))
+    with pytest.raises(ValueError, match="Only PDF"):
+        extract_document("result.exe", b"valid bytes")
+
+
+def test_document_extractor_rejects_corrupt_pdf_without_leaking_parser_error():
+    from app.services.document_extractor import extract_document
+    with pytest.raises(ValueError, match="Unreadable or corrupt PDF"):
+        extract_document("result.pdf", b"%PDF-1.7\nnot a valid pdf")
+
+
+def test_pdf_render_scale_rejects_invalid_or_extreme_page_dimensions():
+    from app.services.document_extractor import pdf_render_scale
+    with pytest.raises(ValueError, match="dimensions exceed"):
+        pdf_render_scale(0, 100)
+    with pytest.raises(ValueError, match="dimensions exceed"):
+        pdf_render_scale(10001, 100)
+    assert pdf_render_scale(612, 792) > 0
