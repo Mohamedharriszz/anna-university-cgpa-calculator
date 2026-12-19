@@ -1,5 +1,6 @@
 from io import BytesIO
 from pathlib import Path
+import math
 from pypdf import PdfReader
 from app.services.ocr import OCREngineUnavailable,PaddleOCRAdapter,TesseractAdapter,preprocess_image,tokens_to_text,validate_image,confidence_for_token
 from app.services.calibration import calibrate_confidence
@@ -11,7 +12,9 @@ MAX_PDF_PAGE_DIMENSION=10_000
 def pdf_render_scale(width:float,height:float)->float:
     if width<=0 or height<=0 or max(width,height)>MAX_PDF_PAGE_DIMENSION:
         raise ValueError("PDF page dimensions exceed supported bounds")
-    return min(2.0,3000.0/max(width,height))
+    dimension_scale=min(2.0,3000.0/max(width,height))
+    pixel_budget_scale=math.sqrt(MAX_PDF_RENDER_PIXELS/(width*height))
+    return min(dimension_scale,pixel_budget_scale)
 def _ocr_tokens(image):
     processed=preprocess_image(image)
     try: return PaddleOCRAdapter().extract(processed)
