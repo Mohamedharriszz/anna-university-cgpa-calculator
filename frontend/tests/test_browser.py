@@ -453,3 +453,59 @@ def test_chromium_unrecognised_g_and_h_grades_show_manual_review_warning(browser
         assert "manual review only" in hint.inner_text()
         assert hint.evaluate("el => getComputedStyle(el).display") == "block"
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_page):
+    page, page_errors = browser_page
+    calls = []
+
+    def extract_one(route):
+        calls.append(route.request.method)
+        semester = len(calls)
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "course_candidates": [{
+                    "course_code_candidate": f"MA31{semester}1",
+                    "grade_candidate": "A",
+                    "result_candidate": "PASS",
+                    "semester_candidate": None,
+                    "source_line": f"MA31{semester}1 A PASS",
+                    "source_line_number": 1,
+                }],
+                "raw_text": f"Semester {semester} synthetic OCR text",
+            }),
+        )
+
+    page.route("**/api/v1/extract", extract_one)
+    assert page.get_by_role("button", name="Single Semester").get_attribute("aria-pressed") == "true"
+    assert page.locator("#semesterCards .semester-card").count() == 1
+
+    page.get_by_role("button", name="Multiple Semesters").click()
+    page.locator("#semesterCount").select_option("3")
+    assert page.locator("#semesterCards .semester-card").count() == 3
+
+    for index in (1, 2):
+        card = page.locator("#semesterCards .semester-card").nth(index)
+        card.locator('input[type="file"]').set_input_files({
+            "name": f"semester-{index + 1}.pdf",
+            "mimeType": "application/pdf",
+            "buffer": b"%PDF-1.4 synthetic semester fixture",
+        })
+        card.get_by_role("button", name="Upload & extract").click()
+        page.locator(f"#review tr[data-filename]:nth-child({index + 1})").wait_for(timeout=5000)
+
+    assert len(calls) == 2, "Each semester should make its own single-file API request"
+    rows = page.locator("#review tr[data-filename]")
+    assert rows.count() == 2
+    assert "semester-2.pdf" in rows.nth(0).inner_text()
+    assert "semester-3.pdf" in rows.nth(1).inner_text()
+    assert rows.nth(0).locator('input[type="number"]').input_value() == "2"
+    assert rows.nth(1).locator('input[type="number"]').input_value() == "3"
+    assert "2 / 3 semesters processed" in page.locator("#semesterProgress").inner_text()
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+    page.get_by_role("button", name="Single Semester").click()
+    assert page.locator("#semesterCards .semester-card").count() == 1
+    assert page.locator("#semesterConfig").is_hidden()
