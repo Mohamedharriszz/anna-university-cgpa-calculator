@@ -130,3 +130,27 @@ Legends
     ]
     assert all(row["result_candidate"] == "PASS" for row in rows)
     assert all(row["semester_candidate"] == 1 for row in rows)
+
+
+def test_parses_whitespace_collapsed_rows_and_preserves_semester_six():
+    text = """Result for April / May Examination, 2026
+Semester Subject Code Grade Result
+06 CCS353 B+ PASS
+06 CCS354 A PASS
+06 CCS366 A PASS
+06 CCS372 A PASS
+06 CS3691 A PASS
+06 MX3089 O PASS
+06 SBB015 O PASS
+"""
+    rows = parse_result_text(text)["course_candidates"]
+    assert len(rows) == 7
+    assert [(row["course_code_candidate"], row["semester_candidate"], row["grade_candidate"], row["result_candidate"]) for row in rows] == [
+        ("CCS353", 6, "B+", "PASS"),
+        ("CCS354", 6, "A", "PASS"),
+        ("CCS366", 6, "A", "PASS"),
+        ("CCS372", 6, "A", "PASS"),
+        ("CS3691", 6, "A", "PASS"),
+        ("MX3089", 6, "O", "PASS"),
+        ("SBB015", 6, "O", "PASS"),
+    ]

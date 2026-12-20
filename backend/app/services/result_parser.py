@@ -153,6 +153,16 @@ def parse_result_text(raw_text: str) -> dict:
                 row["source_line_number"] = line_number
                 candidates.append(row)
                 continue
+            # Some OCR providers collapse a four-column table into whitespace-separated rows.
+            # Only accept this shape when the first token is a valid semester and the
+            # next tokens match course-code / grade / result columns.
+            parts = line.split()
+            if len(parts) >= 4 and _semester_value(parts[0]) is not None:
+                whitespace_row = _row_candidate(parts[0], parts[1], parts[2], parts[3], line)
+                if whitespace_row and whitespace_row["grade_candidate"] is not None and whitespace_row["result_candidate"] is not None:
+                    whitespace_row["source_line_number"] = line_number
+                    candidates.append(whitespace_row)
+                    continue
             code_value, code_status, code_suggestions = _course_code_candidate(line)
             if not code_value:
                 continue
