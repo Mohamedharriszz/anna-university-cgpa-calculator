@@ -486,8 +486,9 @@ def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_p
     page.locator("#semesterCount").select_option("3")
     assert page.locator("#semesterCards .semester-card").count() == 3
 
-    for index in (1, 2):
+    for index, semester_number in ((1, 4), (2, 6)):
         card = page.locator("#semesterCards .semester-card").nth(index)
+        card.locator(".semester-select").select_option(str(semester_number))
         card.locator('input[type="file"]').set_input_files({
             "name": f"semester-{index + 1}.pdf",
             "mimeType": "application/pdf",
@@ -501,8 +502,8 @@ def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_p
     assert rows.count() == 2
     assert "semester-2.pdf" in rows.nth(0).inner_text()
     assert "semester-3.pdf" in rows.nth(1).inner_text()
-    assert rows.nth(0).locator('input[type="number"]').input_value() == "2"
-    assert rows.nth(1).locator('input[type="number"]').input_value() == "3"
+    assert rows.nth(0).locator('input[type="number"]').input_value() == "4"
+    assert rows.nth(1).locator('input[type="number"]').input_value() == "6"
     assert "2 / 3 semesters processed" in page.locator("#semesterProgress").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
