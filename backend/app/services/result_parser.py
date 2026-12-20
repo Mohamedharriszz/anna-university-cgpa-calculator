@@ -66,57 +66,117 @@ def _table_row(line: str):
     }
 
 
+def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict], int]:
+    """Read OCR tables where each column value is emitted on its own line."""
+    candidates = []
+    index = start
+    pending_semester = None
+    while index < len(lines):
+        line = lines[index].strip()
+        upper = line.upper().strip(":")
+        if upper.startswith(("LEGENDS", "DISCLAIMER", "CONTENT OWNED", "DESIGNED AND DEVELOPED")):
+            break
+        if upper in {"SEMESTER", "SUBJECT CODE", "GRADE", "RESULT"}:
+            index += 1
+            continue
+        if upper in {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"} or re.fullmatch(r"[1-8]", upper):
+            pending_semester = _semester_value(upper)
+            index += 1
+            continue
+        code, code_status, suggestions = _course_code_candidate(line)
+        if not code or pending_semester is None:
+            index += 1
+            continue
+        source_line = line
+        source_line_number = index + 1
+        index += 1
+        grade_raw = lines[index].strip().upper() if index < len(lines) else ""
+        if grade_raw in RESULT_TOKENS:
+            result = grade_raw
+            grade_raw = ""
+        else:
+            index += 1
+            result = lines[index].strip().upper() if index < len(lines) and lines[index].strip().upper() in RESULT_TOKENS else None
+        grade = grade_raw if grade_raw in GRADE_TOKENS else None
+        hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
+        candidates.append({
+            "course_code_candidate": code,
+            "course_code_status": code_status,
+            "possible_course_code_corrections": suggestions,
+            "grade_candidate": grade,
+            "grade_raw_candidate": grade_raw or None,
+            "grade_review_hint": hint,
+            "result_candidate": result,
+            "credit_hint_unverified": None,
+            "semester_candidate": pending_semester,
+            "source_line": source_line,
+            "source_line_number": source_line_number,
+            "requires_manual_review": True,
+        })
+        if result is not None:
+            index += 1
+    return candidates, index
+
+
 def parse_result_text(raw_text: str) -> dict:
     candidates = []
     current_semester = None
     lines = [line.strip() for line in (raw_text or "").splitlines() if line.strip()]
-    table_mode = False
-    for line_number, line in enumerate(lines, start=1):
-        if TABLE_HEADER_RE.search(line):
-            table_mode = True
-            continue
-        sem = SEMESTER_RE.search(line)
-        if sem:
-            current_semester = _semester_value(sem.group(1))
-        row = _table_row(line) if "|" in line else None
-        if row:
-            row["source_line_number"] = line_number
-            row["requires_manual_review"] = True
-            candidates.append(row)
-            continue
-        code_value, code_status, code_suggestions = _course_code_candidate(line)
-        if not code_value:
-            continue
-        parts = line.split()
-        grade = None
-        credit_hint = None
-        result = None
-        for token in reversed(parts):
-            upper = token.strip("|,;:").upper()
-            if result is None and upper in RESULT_TOKENS:
-                result = upper
-            elif grade is None and upper in GRADE_TOKENS:
-                grade = upper
-        if parts and re.fullmatch(r"\d+(?:\.\d+)?", parts[-1]):
-            credit_hint = parts[-1]
-        candidates.append({
-            "course_code_candidate": code_value,
-            "course_code_status": code_status,
-            "possible_course_code_corrections": code_suggestions,
-            "grade_candidate": grade,
-            "result_candidate": result,
-            "credit_hint_unverified": credit_hint,
-            "semester_candidate": current_semester,
-            "source_line": line,
-            "source_line_number": line_number,
-            "requires_manual_review": True,
-        })
+    vertical_header = False
+    for i, line in enumerate(lines):
+        if line.upper() == "SEMESTER" and i + 3 < len(lines):
+            header = [x.upper().strip(":") for x in lines[i:i+4]]
+            if header == ["SEMESTER", "SUBJECT CODE", "GRADE", "RESULT"]:
+                vertical_header = True
+                break
+    if vertical_header:
+        start = next(i for i, line in enumerate(lines) if line.upper() == "SEMESTER") + 4
+        vertical_rows, _ = _vertical_table_candidates(lines, start)
+        candidates.extend(vertical_rows)
+    else:
+        for line_number, line in enumerate(lines, start=1):
+            sem = SEMESTER_RE.search(line)
+            if sem:
+                current_semester = _semester_value(sem.group(1))
+            row = _table_row(line) if "|" in line else None
+            if row:
+                row["source_line_number"] = line_number
+                row["requires_manual_review"] = True
+                candidates.append(row)
+                continue
+            code_value, code_status, code_suggestions = _course_code_candidate(line)
+            if not code_value:
+                continue
+            parts = line.split()
+            grade = None
+            credit_hint = None
+            result = None
+            for token in reversed(parts):
+                upper = token.strip("|,;:").upper()
+                if result is None and upper in RESULT_TOKENS:
+                    result = upper
+                elif grade is None and upper in GRADE_TOKENS:
+                    grade = upper
+            if parts and re.fullmatch(r"\d+(?:\.\d+)?", parts[-1]):
+                credit_hint = parts[-1]
+            candidates.append({
+                "course_code_candidate": code_value,
+                "course_code_status": code_status,
+                "possible_course_code_corrections": code_suggestions,
+                "grade_candidate": grade,
+                "grade_raw_candidate": grade,
+                "result_candidate": result,
+                "credit_hint_unverified": credit_hint,
+                "semester_candidate": current_semester,
+                "source_line": line,
+                "source_line_number": line_number,
+                "requires_manual_review": True,
+            })
     # Preserve repeated rows: duplicate course codes can be legitimate separate
     # entries/attempts in an official result table. Never collapse table rows.
-    unique = candidates
     return {
-        "course_candidates": unique,
-        "candidate_count": len(unique),
+        "course_candidates": candidates,
+        "candidate_count": len(candidates),
         "review_required": True,
         "warning": "These are parsing candidates only. Verify every course, grade, result and semester against the original result. OCR credit hints are never trusted or used for calculation."
     }
