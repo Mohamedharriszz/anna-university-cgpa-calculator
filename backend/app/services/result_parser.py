@@ -1,13 +1,13 @@
 import re
 
-COURSE_CODE_RE = re.compile(r"\\b(?:[A-Z]{2}\\d{2}[A-Z]\\d{2}|[A-Z]{2,4}\\d{3,5}[A-Z]?)\\b", re.IGNORECASE)
+COURSE_CODE_RE = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z]\d{2}|[A-Z]{2,4}\d{3,5}[A-Z]?)\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
 RESULT_TOKENS = {"PASS", "FAIL", "ABSENT", "WITHHELD", "RA", "SA", "WH"}
-AMBIGUOUS_CODE_RE = re.compile(r"\\b[A-Z0-9]{6,10}\\b", re.IGNORECASE)
+AMBIGUOUS_CODE_RE = re.compile(r"\b[A-Z0-9]{6,10}\b", re.IGNORECASE)
 OCR_DIGIT_CONFUSIONS = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
-SEMESTER_RE = re.compile(r"\\b(?:SEMESTER|SEM)\\s*[-:]?\\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\\b", re.IGNORECASE)
+SEMESTER_RE = re.compile(r"\b(?:SEMESTER|SEM)\s*[-:]?\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\b", re.IGNORECASE)
 ROMAN_TO_INT = {"I":1,"II":2,"III":3,"IV":4,"V":5,"VI":6,"VII":7,"VIII":8}
-TABLE_HEADER_RE = re.compile(r"SEMESTER.*SUBJECT\\s*CODE.*GRADE", re.IGNORECASE)
+TABLE_HEADER_RE = re.compile(r"SEMESTER.*SUBJECT\s*CODE.*GRADE", re.IGNORECASE)
 
 
 def _semester_value(value: str | None):
@@ -93,7 +93,7 @@ def parse_result_text(raw_text: str) -> dict:
                 result = upper
             elif grade is None and upper in GRADE_TOKENS:
                 grade = upper
-        if parts and re.fullmatch(r"\\d+(?:\\.\\d+)?", parts[-1]):
+        if parts and re.fullmatch(r"\d+(?:\.\d+)?", parts[-1]):
             credit_hint = parts[-1]
         candidates.append({
             "course_code_candidate": code_value,
