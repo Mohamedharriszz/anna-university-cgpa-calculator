@@ -124,7 +124,7 @@ const input=document.getElementById('files'),button=document.getElementById('ext
 const resolveButton=document.getElementById('resolveRegulation'),admissionYear=document.getElementById('admissionYear'),joiningYear=document.getElementById('joiningYear'),batchDisplay=document.getElementById('batchDisplay'),institutionType=document.getElementById('institutionType'),regulationStatus=document.getElementById('regulationStatus'),catalogueVersion=document.getElementById('catalogueVersion');
 const fileList=document.getElementById('fileList'),dropZone=document.getElementById('dropZone');
 const processingOverlay=document.getElementById('processingOverlay'),processingMessage=document.getElementById('processingMessage'),processingCount=document.getElementById('processingCount');
-function showProcessingOverlay(count){processingCount.textContent='0 of '+count+' files completed';processingMessage.textContent='Upload complete. Validating documents before OCR…';processingOverlay.hidden=false;document.body.style.overflow='hidden';}
+function showProcessingOverlay(count){processingCount.textContent='0 of '+count+' files completed';processingMessage.textContent='Uploading '+count+' result file(s)…';processingOverlay.hidden=false;document.body.style.overflow='hidden';}
 function hideProcessingOverlay(){processingOverlay.hidden=true;document.body.style.overflow='';}
 
 let resolvedCatalogue=null,selectedFiles=[];
@@ -213,13 +213,13 @@ exportButton.addEventListener('click',()=>{const rows=Array.from(review.querySel
 button.addEventListener('click',async()=>{
  const selected=Array.from(input.files);if(!selected.length){setStatus('Choose at least one result file.','warn');return}if(selected.length>8){setStatus('Maximum 8 files per batch.','warn');return}const total=selected.reduce((sum,file)=>sum+file.size,0);if(total>48*1024*1024){setStatus('Combined upload size exceeds 48 MB. Remove some files and try again.','warn');return}if(selected.some(file=>file.size>12*1024*1024)){setStatus('One or more files exceed the 12 MB per-file limit. Remove them and try again.','warn');return}
  const progress=document.getElementById('uploadProgress');
- button.disabled=true;button.textContent='Uploading files…';progress.hidden=false;progress.value=0;setStep(3);setStatus('Preparing '+selected.length+' file(s) for upload…','busy');review.replaceChildren();raw.textContent='';exportButton.disabled=true;printButton.disabled=true;
+ button.disabled=true;button.textContent='Uploading files…';progress.hidden=false;progress.value=0;showProcessingOverlay(selected.length);setStep(3);setStatus('Preparing '+selected.length+' file(s) for upload…','busy');review.replaceChildren();raw.textContent='';exportButton.disabled=true;printButton.disabled=true;
  try{
   const body=new FormData();selected.forEach(file=>body.append('files',file));
   const data=await new Promise((resolve,reject)=>{
    const xhr=new XMLHttpRequest();xhr.open('POST','/api/v1/extract/batch');xhr.responseType='text';xhr.timeout=300000;
-   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable){const percent=Math.min(100,Math.round(event.loaded/event.total*100));progress.value=percent;setStatus('Uploading files: '+percent+'% ('+formatSize(event.loaded)+' of '+formatSize(event.total)+').','busy')}});
-   xhr.upload.addEventListener('load',()=>{progress.removeAttribute('value');button.textContent='Reading results…';showProcessingOverlay(selected.length);setStatus('Upload complete. OCR is reading '+selected.length+' file(s). Scanned pages can take longer; please keep this page open.','busy')});
+   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable){const percent=Math.min(100,Math.round(event.loaded/event.total*100));progress.value=percent;processingMessage.textContent='Uploading files: '+percent+'% complete…';setStatus('Uploading files: '+percent+'% ('+formatSize(event.loaded)+' of '+formatSize(event.total)+').','busy')}});
+   xhr.upload.addEventListener('load',()=>{progress.removeAttribute('value');button.textContent='Reading results…';processingMessage.textContent='Upload complete. OCR is reading '+selected.length+' file(s). Scanned pages can take longer; please keep this page open.';setStatus('Upload complete. OCR is reading '+selected.length+' file(s). Scanned pages can take longer; please keep this page open.','busy')});
    xhr.addEventListener('load',()=>{let result;try{result=JSON.parse(xhr.responseText||'{}')}catch(_){const preview=(xhr.responseText||'').slice(0,140).replace(/\\s+/g,' ').trim();reject(new Error('The API returned a non-JSON response (HTTP '+xhr.status+'). '+(preview?'Response begins: '+preview:'Check the backend deployment and logs.')));return}if(xhr.status<200||xhr.status>=300){const detail=result.detail;reject(new Error(typeof detail==='string'?detail:JSON.stringify(detail||'Server error '+xhr.status)));return}resolve(result)});
    xhr.addEventListener('error',()=>reject(new Error('Network error while uploading. Check your connection and retry.')));
    xhr.addEventListener('timeout',()=>reject(new Error('The OCR request exceeded 5 minutes. Try fewer files or smaller images.')));
