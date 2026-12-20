@@ -142,7 +142,7 @@ async function resolveProfile(userConfirmed){
   catalogueVersion.value=resolvedCatalogue;
   const labels={r2017:'Anna University Regulation 2017',r2021:'Anna University Regulation 2021',r2025_2025_26:'Anna University Regulation 2025',r2025_rev1_2026_27:'Anna University Regulation 2025 · Revision 1'};
   document.getElementById('profileMetric').textContent='Matched';
-  regulationStatus.textContent='Suggested regulation: '+labels[resolvedCatalogue]+'. '+(result.reason||'The regulation is a candidate match only; calculation remains disabled.')+' '+(userConfirmed?'Academic profile confirmed.':'Please review the suggested regulation and confirm it.');
+  regulationStatus.textContent='Suggested regulation: '+labels[resolvedCatalogue]+'. '+(result.reason||'The regulation is a candidate match only; calculation remains disabled.')+' Calculation remains disabled. '+(userConfirmed?'Academic profile confirmed.':'Please review the suggested regulation and confirm it.');
   regulationStatus.className='status '+(userConfirmed?'good':'warn');
   resolveButton.textContent=userConfirmed?'Academic profile confirmed ✓':'Confirm '+labels[resolvedCatalogue];
   resolveButton.disabled=userConfirmed;
