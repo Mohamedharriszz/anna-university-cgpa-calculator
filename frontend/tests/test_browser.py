@@ -413,3 +413,43 @@ def test_chromium_navigation_active_state(browser_page):
         assert page.locator(".nav a.active").get_attribute("href") == href
 
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_unrecognised_g_and_h_grades_show_manual_review_warning(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "CCS353",
+                    grade_candidate: "G",
+                    grade_raw_candidate: "G",
+                    grade_review_hint: "Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | CCS353 | G | PASS"
+                },
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "CCS354",
+                    grade_candidate: "H",
+                    grade_raw_candidate: "H",
+                    grade_review_hint: "Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | CCS354 | H | PASS"
+                }
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    assert rows.count() == 2
+    for index, grade in enumerate(("G", "H")):
+        grade_input = rows.nth(index).locator("td").nth(2).locator("input")
+        hint = rows.nth(index).locator(".grade-review-hint")
+        assert grade_input.input_value() == grade
+        assert hint.is_visible()
+        assert "manual review only" in hint.inner_text()
+        assert hint.evaluate("el => getComputedStyle(el).display") == "block"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
