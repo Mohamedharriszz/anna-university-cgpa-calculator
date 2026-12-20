@@ -498,7 +498,7 @@ def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_p
         card.get_by_role("button", name="Upload & extract").click()
         page.wait_for_function(
             "(expected) => document.querySelectorAll('#review tr[data-filename]').length >= expected",
-            len(calls),
+            arg=len(calls),
             timeout=5000,
         )
 
