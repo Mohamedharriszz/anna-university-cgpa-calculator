@@ -343,3 +343,51 @@ def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(bro
 
     overlay.wait_for(state="hidden", timeout=8000)
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "MX3689",
+                    grade_candidate: null,
+                    grade_raw_candidate: "0",
+                    grade_review_hint: "OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | MX3689 | 0 | PASS"
+                },
+                {
+                    filename: "semester-5.png",
+                    course_code_candidate: "CCS333",
+                    grade_candidate: "O",
+                    grade_raw_candidate: "O",
+                    result_candidate: "PASS",
+                    semester_candidate: 5,
+                    source_line: "05 | CCS333 | O | PASS"
+                },
+                {
+                    filename: "semester-5.png",
+                    course_code_candidate: "CCS334",
+                    grade_candidate: "U",
+                    grade_raw_candidate: "U",
+                    result_candidate: "RA",
+                    semester_candidate: 5,
+                    source_line: "05 | CCS334 | U | RA"
+                }
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    assert rows.count() == 3
+    ambiguous_grade = rows.nth(0).locator("td").nth(2).locator("input")
+    assert ambiguous_grade.input_value() == ""
+    assert ambiguous_grade.get_attribute("placeholder") == "Needs verification"
+    assert "O (Outstanding)" in rows.nth(0).locator(".grade-review-hint").inner_text()
+    assert ambiguous_grade.evaluate("(el) => el.dataset.rawOcr") == "0"
+    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "O"
+    assert rows.nth(2).locator("td").nth(2).locator("input").input_value() == "U"
+    assert rows.nth(2).locator("td").nth(3).locator("input").input_value() == "RA"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
