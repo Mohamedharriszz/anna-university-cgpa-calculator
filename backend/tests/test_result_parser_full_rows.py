@@ -180,7 +180,9 @@ def test_does_not_flag_different_semesters_or_grades_as_exact_duplicates():
 
 
 def test_duplicate_detection_is_scoped_to_each_source_parse():
-    text = "Semester | Subject Code | Grade | Result\\n05 | CCS335 | B+ | PASS"
+    text = """Semester | Subject Code | Grade | Result
+05 | CCS335 | B+ | PASS
+"""
     first = parse_result_text(text)["course_candidates"][0]
     second = parse_result_text(text)["course_candidates"][0]
     assert first.get("possible_duplicate_in_source") is not True
