@@ -22,7 +22,7 @@ Every candidate remains marked for human review, even when the raw engine score 
 - Unit tests cover PaddleOCR v2/v3 response shapes, Tesseract token boxes, fallback selection, PDF page limits, scanned-PDF token propagation, field-specific thresholds and image-pixel limits.
 - Synthetic Tesseract smoke testing demonstrated that a Roman numeral can be misread (for example, I as a vertical mark). The parser therefore leaves the semester unresolved rather than guessing.
 - A human-labelled fixture from six user-supplied screenshots contains 61 expected course rows. The source image binaries are intentionally not stored in GitHub. The current `test_real_result_benchmark.py` synthesizes text from those labels and exercises the parser; it does **not** measure OCR-engine accuracy.
-- No real OCR engine has yet been scored against the six source images. Real-image field accuracy, row accuracy, precision/recall and course-code CER remain unknown until the private Colab benchmark notebook is run on the redacted originals.
+- No real OCR engine has yet been scored against the six source images. Real-image field accuracy, row accuracy and course-code CER remain unknown until the private Colab benchmark notebook is run on the redacted originals.
 - PaddleOCR adapters are unit-tested with mocked API responses; a live PaddlePaddle/PaddleOCR model installation and real-image benchmark remain pending.
 - Real student result samples must be supplied voluntarily and handled locally/with consent before any accuracy claim or threshold recalibration.
 
