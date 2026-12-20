@@ -7,6 +7,7 @@ or requiring real student records.
 import json
 import socket
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -297,3 +298,40 @@ def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height)
 
         context.close()
         browser.close()
+
+def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(browser_page):
+    page, page_errors = browser_page
+
+    def delayed_extraction(route):
+        # Hold the mocked API response briefly so the real processing UI can be
+        # observed while the request is in flight.
+        time.sleep(0.6)
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "file_count": 1,
+                "successful_files": 1,
+                "candidate_count": 0,
+                "course_candidates": [],
+                "files": [{"filename": "semester-1.pdf", "status": "extracted", "result": {"raw_text": ""}}],
+                "submission_audit": {"review_required": True, "warnings": []},
+            }),
+        )
+
+    page.route("**/api/v1/extract/batch", delayed_extraction)
+    page.locator("#files").set_input_files({
+        "name": "semester-1.pdf",
+        "mimeType": "application/pdf",
+        "buffer": b"%PDF-1.4 synthetic browser fixture",
+    })
+    page.locator("#extract").click()
+
+    overlay = page.locator("#processingOverlay")
+    overlay.wait_for(state="visible", timeout=5000)
+    assert page.get_by_role("heading", name="Reading your result files").is_visible()
+    assert page.locator("#processingMessage").inner_text().startswith("Upload complete")
+    assert page.locator(".processing-track span").is_visible()
+
+    overlay.wait_for(state="hidden", timeout=8000)
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
