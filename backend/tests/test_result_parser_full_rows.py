@@ -1,0 +1,32 @@
+from app.services.result_parser import parse_result_text
+
+
+def test_parses_anna_university_pipe_table_with_semester_grade_and_result():
+    text = """Result for April / May Examination, 2026
+Semester | Subject Code | Grade | Result
+06 | CCS353 | B+ | PASS
+06 | CCS354 | A | PASS
+06 | CCS366 | A | PASS
+06 | CCS372 | A | PASS
+06 | CS3691 | A | PASS
+06 | MX3089 | O | PASS
+06 | SBB015 | O | PASS
+"""
+    parsed = parse_result_text(text)
+    assert parsed["candidate_count"] == 7
+    assert [row["course_code_candidate"] for row in parsed["course_candidates"]] == [
+        "CCS353", "CCS354", "CCS366", "CCS372", "CS3691", "MX3089", "SBB015"
+    ]
+    assert all(row["semester_candidate"] == 6 for row in parsed["course_candidates"])
+    assert [row["grade_candidate"] for row in parsed["course_candidates"]] == [
+        "B+", "A", "A", "A", "A", "O", "O"
+    ]
+    assert all(row["result_candidate"] == "PASS" for row in parsed["course_candidates"])
+
+
+def test_does_not_invent_missing_grade_or_semester():
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | CCS353 | [unclear] | PASS")
+    row = parsed["course_candidates"][0]
+    assert row["semester_candidate"] == 6
+    assert row["grade_candidate"] is None
+    assert row["result_candidate"] == "PASS"
