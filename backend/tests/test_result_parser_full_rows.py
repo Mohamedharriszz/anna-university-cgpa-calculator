@@ -41,8 +41,8 @@ def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o()
 
 def test_preserves_outstanding_u_grade_and_ra_result_tokens():
     parsed = parse_result_text(
-        "Semester | Subject Code | Grade | Result\\n"
-        "05 | CCS333 | O | PASS\\n"
+        "Semester | Subject Code | Grade | Result\n"
+        "05 | CCS333 | O | PASS\n"
         "05 | CCS334 | U | RA"
     )
     rows = parsed["course_candidates"]
