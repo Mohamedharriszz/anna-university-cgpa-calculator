@@ -34,7 +34,7 @@ Every candidate remains marked for human review, even when the raw engine score 
 
 ## Reproducible labelled evaluation harness
 
-A standard-library evaluator is available at `backend/tools/evaluate_ocr.py`. A Colab runbook at `notebooks/Anna_Real_Result_OCR_Benchmark.ipynb` compares raw Tesseract, Tesseract with project preprocessing, and the deployed Gemini-first AURA API against the 61-row fixture. It reports exact-match accuracy, course-code CER and percentage-point deltas; it stores only aggregate metrics in the user's private Drive. It reports per-field exact-match accuracy, missing predictions, and course-code character error rate (CER). Dataset rows are JSON Lines with `expected` and `predicted` objects:
+A standard-library evaluator is available at `backend/tools/evaluate_ocr.py`; it reports per-field exact-match accuracy, missing predictions and course-code character error rate (CER). Dataset rows are JSON Lines with `expected` and `predicted` objects. The Colab runbook at `notebooks/Anna_Real_Result_OCR_Benchmark.ipynb` compares raw Tesseract, Tesseract with project preprocessing, and the deployed Gemini-first AURA API against the 61-row fixture. It reports field and row accuracy, course-code CER and percentage-point deltas, storing only aggregate metrics in the user's private Drive:
 
 ```json
 {"expected":{"course_code":"MA3151","grade":"A+","semester":1},"predicted":{"course_code":"MA3151","grade":"A+","semester":1}}
