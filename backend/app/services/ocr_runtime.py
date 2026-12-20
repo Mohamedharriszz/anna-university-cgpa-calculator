@@ -56,7 +56,7 @@ def _gemini_client(api_key: str, timeout_ms: int):
 class GeminiOCRAdapter:
     def __init__(self) -> None:
         self.api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        self.model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.8-flash").strip()
+        self.model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.5-flash-lite").strip()
         self.timeout_ms = max(5000, min(
             int(os.getenv("GEMINI_OCR_TIMEOUT_MS", "25000")), 60000
         ))
@@ -105,7 +105,7 @@ def extract_pdf_text(pdf_bytes: bytes) -> str | None:
         timeout_ms = max(5000, min(
             int(os.getenv("GEMINI_OCR_TIMEOUT_MS", "25000")), 60000
         ))
-        model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.8-flash").strip()
+        model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.5-flash-lite").strip()
         client = _gemini_client(api_key, timeout_ms)
         response = client.models.generate_content(
             model=model,
