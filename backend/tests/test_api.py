@@ -198,7 +198,8 @@ def _enable_test_r2021(monkeypatch):
 
 def test_enabled_calculation_still_checks_course_credit_and_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})    assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
+    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})
+    assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
     wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2,"academic_case":"regular"}]})
     assert wrong_semester.status_code==422 and "semester does not match" in str(wrong_semester.json()["detail"])
 
