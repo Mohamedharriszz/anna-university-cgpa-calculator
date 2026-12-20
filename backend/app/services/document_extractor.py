@@ -1,9 +1,11 @@
 from io import BytesIO
 from pathlib import Path
+import logging
 import math
 from pypdf import PdfReader
 from app.services.ocr import preprocess_image,tokens_to_text,validate_image,confidence_for_token
-from app.services.ocr_runtime import extract_tokens
+from app.services.ocr_runtime import extract_tokens,extract_pdf_text
+logger=logging.getLogger(__name__)
 from app.services.calibration import calibrate_confidence
 from app.services.result_parser import parse_result_text
 MAX_UPLOAD_BYTES=12*1024*1024
@@ -97,6 +99,13 @@ def extract_document(filename:str,data:bytes)->dict:
                 raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
             page_texts=[]; token_pages=[]; tokens_by_page={}
             needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
+            # One Gemini request can transcribe all pages of a scanned/mixed PDF.
+            # If unavailable or over quota, continue with the bounded local page OCR.
+            if needs_ocr:
+                gemini_text=extract_pdf_text(data)
+                if gemini_text:
+                    parsed=parse_result_text(gemini_text)
+                    return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":gemini_text,**parsed,"ocr_pages":[],"ocr_provider":"gemini","message":"Gemini transcribed the PDF. Extracted fields are candidates only; verify every field against the original result."}
             if needs_ocr:
                 try:
                     import fitz
