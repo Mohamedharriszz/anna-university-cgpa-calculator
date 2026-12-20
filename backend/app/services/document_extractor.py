@@ -2,7 +2,8 @@ from io import BytesIO
 from pathlib import Path
 import math
 from pypdf import PdfReader
-from app.services.ocr import OCREngineUnavailable,PaddleOCRAdapter,TesseractAdapter,preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr import preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr_runtime import extract_tokens
 from app.services.calibration import calibrate_confidence
 from app.services.result_parser import parse_result_text
 MAX_UPLOAD_BYTES=12*1024*1024
@@ -33,11 +34,9 @@ def pdf_render_scale(width:float,height:float)->float:
     pixel_budget_scale=math.sqrt(MAX_PDF_RENDER_PIXELS/(width*height))
     return min(dimension_scale,pixel_budget_scale)
 def _ocr_tokens(image):
+    # Preprocess once, then use Gemini (when configured) or cached local OCR.
     processed=preprocess_image(image)
-    try: return PaddleOCRAdapter().extract(processed)
-    except OCREngineUnavailable as paddle_error:
-        try: return TesseractAdapter().extract(processed)
-        except OCREngineUnavailable as tess_error: raise RuntimeError(f"No OCR engine is available. PaddleOCR: {paddle_error}. Tesseract: {tess_error}") from tess_error
+    return extract_tokens(processed)
 def _ocr_pdf_page(page):
     import fitz
     from PIL import Image
