@@ -11,6 +11,10 @@ def _course_code_candidate(line: str):
         raw = token_match.group(0).upper()
         suggestions = set()
         for position in (2, 3, 5, 6):
+            # Ambiguous tokens can be as short as six characters. Never index
+            # beyond the token while checking optional OCR-confusion positions.
+            if position >= len(raw):
+                continue
             replacement = OCR_DIGIT_CONFUSIONS.get(raw[position])
             if replacement:
                 corrected = raw[:position] + replacement + raw[position + 1:]
