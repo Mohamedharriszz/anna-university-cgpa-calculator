@@ -111,14 +111,9 @@ def parse_result_text(raw_text: str) -> dict:
             "source_line_number": line_number,
             "requires_manual_review": True,
         })
-    # De-duplicate only exact source repeats; never collapse distinct attempts.
-    unique = []
-    seen = set()
-    for item in candidates:
-        key = (item["course_code_candidate"], item.get("semester_candidate"), item.get("grade_candidate"), item.get("source_line"))
-        if key not in seen:
-            seen.add(key)
-            unique.append(item)
+    # Preserve repeated rows: duplicate course codes can be legitimate separate
+    # entries/attempts in an official result table. Never collapse table rows.
+    unique = candidates
     return {
         "course_candidates": unique,
         "candidate_count": len(unique),
