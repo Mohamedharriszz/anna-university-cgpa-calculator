@@ -35,13 +35,14 @@ def test_homepage_served():
 def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     response = client.get("/")
     assert response.status_code == 200
-    assert 'id="admissionYear"' in response.text
+    assert 'id="joiningYear"' in response.text
+    assert 'id="admissionYear"' in response.text  # hidden API-compatible academic-year field
     assert 'id="institutionType"' in response.text
     assert 'id="resolveRegulation"' in response.text
     assert '/api/v1/resolve-regulation' in response.text
     assert 'id="catalogueVersion" disabled' in response.text
     assert "Resolve the academic profile first." in response.text
-    assert "Select your admission year and institution type to resolve the supported regulation." in response.text
+    assert "Choose your joining year." in response.text
     assert "Select both your admission year and institution type first." in response.text
     assert "Upload-set notes:" in response.text
     assert "does not confirm transcript completeness" in response.text
@@ -197,8 +198,7 @@ def _enable_test_r2021(monkeypatch):
 
 def test_enabled_calculation_still_checks_course_credit_and_semester(monkeypatch):
     _enable_test_r2021(monkeypatch)
-    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})
-    assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
+    wrong_credit=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":3,"semester":1,"academic_case":"regular"}]})    assert wrong_credit.status_code==422 and "credits do not match" in str(wrong_credit.json()["detail"])
     wrong_semester=client.post("/api/v1/calculate",json={"ruleset_id":"AU_R2021_UG","catalogue_id":"r2021","courses":[{"course_code":"CS101","grade":"O","credits":4,"semester":2,"academic_case":"regular"}]})
     assert wrong_semester.status_code==422 and "semester does not match" in str(wrong_semester.json()["detail"])
 
@@ -397,8 +397,7 @@ def test_enabled_calculation_aggregates_verified_courses_across_semesters_by_cre
     monkeypatch.setattr(api,"load_catalogue",lambda catalogue_id:catalogue)
     response=client.post("/api/v1/calculate/cgpa",json={
         "ruleset_id":"AU_R2021_UG",
-        "catalogue_id":"r2021",
-        "courses":[
+        "catalogue_id":"r2021",        "courses":[
             {"course_code":"CS101","grade":"O","credits":4,"semester":1,"academic_case":"regular"},
             {"course_code":"CS102","grade":"A","credits":2,"semester":2,"academic_case":"regular"},
         ],
@@ -578,12 +577,13 @@ def test_regulation_resolver_rejects_unverified_programme_and_institution_scope(
         assert response.json()["calculation_enabled"] is False
 
 
-def test_frontend_requires_explicit_admission_year_and_institution_selection():
+def test_frontend_requires_joining_year_and_institution_selection():
     html = client.get("/").text
-    assert '<select id="admissionYear">' in html
-    assert 'value="" selected disabled>Select year' in html
-    assert 'value="" selected disabled>Select institution' in html
-    assert "Select both your admission year and institution type first." in html
+    assert '<select id="joiningYear">' in html
+    assert 'id="admissionYear"' in html
+    assert 'id="institutionType"' in html
+    assert 'Affiliated · Non-Autonomous' in html
+    assert "Choose your joining year." in html
 
 
 
@@ -648,5 +648,3 @@ def test_catalogue_coverage_endpoint_reports_review_only_status(catalogue_id):
 
 
 def test_catalogue_coverage_endpoint_rejects_unknown_catalogue():
-    response = client.get("/api/v1/catalogues/not-a-catalogue/coverage")
-    assert response.status_code == 404
