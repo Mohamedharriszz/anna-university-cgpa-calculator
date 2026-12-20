@@ -71,3 +71,36 @@ def test_submission_audit_accepts_parser_candidate_field_names():
     assert result["detected_semesters"] == [1, 3]
     assert result["missing_intermediate_semesters"] == [2]
     assert result["duplicate_course_codes"] == []
+
+
+def test_identical_rows_in_same_file_are_duplicate_candidates_not_deleted():
+    result = audit_submission([
+        {"course_code_candidate": "CCS335", "semester_candidate": 5, "grade_candidate": "A", "result_candidate": "PASS", "filename": "Nov-Dec-2025.pdf", "source_line_number": 8},
+        {"course_code_candidate": "CCS335", "semester_candidate": 5, "grade_candidate": "A", "result_candidate": "PASS", "filename": "Nov-Dec-2025.pdf", "source_line_number": 9},
+    ])
+    assert result["candidate_count"] == 2
+    assert len(result["exact_duplicate_candidates"]) == 1
+    assert result["exact_duplicate_candidates"][0]["classification"] == "exact_same_source_row_collision"
+    assert result["exact_duplicate_candidates"][0]["source_line_numbers"] == [8, 9]
+    assert result["repeat_attempt_candidates"] == []
+
+
+def test_same_course_in_different_exam_files_is_preserved_as_repeat_attempt_candidate():
+    result = audit_submission([
+        {"course_code_candidate": "AD3491", "semester_candidate": 4, "grade_candidate": "U", "result_candidate": "RA", "filename": "Apr-May-2025.pdf"},
+        {"course_code_candidate": "AD3491", "semester_candidate": 4, "grade_candidate": "A", "result_candidate": "PASS", "filename": "Nov-Dec-2025.pdf"},
+    ])
+    assert result["candidate_count"] == 2
+    assert result["exact_duplicate_candidates"] == []
+    assert len(result["repeat_attempt_candidates"]) == 1
+    assert result["repeat_attempt_candidates"][0]["classification"] == "possible_repeat_or_cross_session_attempt"
+    assert len(result["repeat_attempt_candidates"][0]["outcomes"]) == 2
+
+
+def test_same_course_code_different_semesters_is_not_an_exact_duplicate():
+    result = audit_submission([
+        {"course_code_candidate": "CCS335", "semester_candidate": 5, "grade_candidate": "A", "result_candidate": "PASS", "filename": "sem5.pdf"},
+        {"course_code_candidate": "CCS335", "semester_candidate": 6, "grade_candidate": "A", "result_candidate": "PASS", "filename": "sem6.pdf"},
+    ])
+    assert result["exact_duplicate_candidates"] == []
+    assert len(result["repeat_attempt_candidates"]) == 1
