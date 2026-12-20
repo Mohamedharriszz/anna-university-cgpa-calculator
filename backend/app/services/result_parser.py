@@ -48,13 +48,17 @@ def _table_row(line: str):
     code, status, suggestions = _course_code_candidate(parts[1])
     if semester is None or not code:
         return None
-    grade = parts[2].upper() if parts[2].upper() in GRADE_TOKENS else None
+    grade_raw = parts[2].upper() if len(parts) > 2 else ""
+    grade = grade_raw if grade_raw in GRADE_TOKENS else None
+    grade_review_hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
     result = parts[3].upper() if len(parts) > 3 and parts[3].upper() in RESULT_TOKENS else None
     return {
         "course_code_candidate": code,
         "course_code_status": status,
         "possible_course_code_corrections": suggestions,
         "grade_candidate": grade,
+        "grade_raw_candidate": grade_raw or None,
+        "grade_review_hint": grade_review_hint,
         "result_candidate": result,
         "credit_hint_unverified": None,
         "semester_candidate": semester,
