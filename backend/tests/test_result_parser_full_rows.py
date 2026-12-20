@@ -46,7 +46,7 @@ Semester\tSubject Code\tGrade\tResult
 
 
 def test_does_not_invent_missing_grade_or_semester():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | CCS353 | [unclear] | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | CCS353 | [unclear] | PASS")
     row = parsed["course_candidates"][0]
     assert row["semester_candidate"] == 6
     assert row["grade_candidate"] is None
@@ -54,7 +54,7 @@ def test_does_not_invent_missing_grade_or_semester():
 
 
 def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | MX3689 | 0 | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | MX3689 | 0 | PASS")
     row = parsed["course_candidates"][0]
     assert row["grade_candidate"] is None
     assert row["grade_raw_candidate"] == "0"
@@ -63,8 +63,8 @@ def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o()
 
 def test_preserves_outstanding_u_grade_and_ra_result_tokens():
     parsed = parse_result_text(
-        "Semester | Subject Code | Grade | Result\n"
-        "05 | CCS333 | O | PASS\n"
+        "Semester | Subject Code | Grade | Result\\n"
+        "05 | CCS333 | O | PASS\\n"
         "05 | CCS334 | U | RA"
     )
     rows = parsed["course_candidates"]
@@ -130,3 +130,27 @@ Legends
     ]
     assert all(row["result_candidate"] == "PASS" for row in rows)
     assert all(row["semester_candidate"] == 1 for row in rows)
+
+
+def test_parses_whitespace_collapsed_rows_and_preserves_semester_six():
+    text = """Result for April / May Examination, 2026
+Semester Subject Code Grade Result
+06 CCS353 B+ PASS
+06 CCS354 A PASS
+06 CCS366 A PASS
+06 CCS372 A PASS
+06 CS3691 A PASS
+06 MX3089 O PASS
+06 SBB015 O PASS
+"""
+    rows = parse_result_text(text)["course_candidates"]
+    assert len(rows) == 7
+    assert [(row["course_code_candidate"], row["semester_candidate"], row["grade_candidate"], row["result_candidate"]) for row in rows] == [
+        ("CCS353", 6, "B+", "PASS"),
+        ("CCS354", 6, "A", "PASS"),
+        ("CCS366", 6, "A", "PASS"),
+        ("CCS372", 6, "A", "PASS"),
+        ("CS3691", 6, "A", "PASS"),
+        ("MX3089", 6, "O", "PASS"),
+        ("SBB015", 6, "O", "PASS"),
+    ]
