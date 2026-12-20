@@ -206,7 +206,7 @@
       "calculation_policy": null,
       "credit_catalogue": "not_verified",
       "calculation_api_ready": false,
-      "scope": "This is not a separate R2020 regulation. For full-time B.E./B.Tech. students in non-autonomous affiliated colleges admitted in AY 2020-2021, use AU_R2017_UG unless an individual institutional transition/order says otherwise. Autonomous colleges are outside this mapping.",
+      "scope": "This is not a separate R2020 regulation. For full-time B.E./B.Tech. students in non-autonomous affiliated colleges admitted in AY 2020-2021, use AU_R2017_UG under R2017 applicability clause 1, subject to applicable R2017 amendments including the 22 September 2021 circular. Autonomous colleges, University Departments, and individual readmission/transfer/lateral-entry/special-order cases are outside this mapping.",
       "mapped_ruleset_id": "AU_R2017_UG",
       "admission_cohort": "2020-2021",
       "mapping_basis": "R2017 Clause 1 applies to affiliated non-autonomous institutions from AY 2017-2018 onwards; R2021 Clause 1 applies from AY 2021-2022 onwards. The 30th Academic Council minutes VC 30.21 refer to 2020-2021 non-autonomous affiliated-college students under R-2017 specifically for the Hons./Minor pathway. The 22 September 2021 R2017 amendment circular must also be considered for applicable passing/co-curricular requirements.",
