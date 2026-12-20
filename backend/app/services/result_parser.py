@@ -1,7 +1,7 @@
 import re
 COURSE_CODE_RE = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z]\d{2}|[A-Z]{2,4}\d{3,5}[A-Z]?)\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
-AMBIGUOUS_CODE_RE = re.compile(r"\\b[A-Z0-9]{6,10}\\b", re.IGNORECASE)
+AMBIGUOUS_CODE_RE = re.compile(r"\b[A-Z0-9]{6,10}\b", re.IGNORECASE)
 OCR_DIGIT_CONFUSIONS = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
 def _course_code_candidate(line: str):
     match = COURSE_CODE_RE.search(line)
