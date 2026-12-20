@@ -1,5 +1,6 @@
 from pathlib import Path
 import asyncio
+import logging
 import math
 import threading
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
@@ -16,6 +17,7 @@ from app.services.verifier import verify_course
 from app.services.submission_audit import audit_submission
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
 from app.services.regulation_resolver import resolve_affiliated_cohort
+logger = logging.getLogger(__name__)
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
 # Per-process OCR admission control. OCR runs off the event loop and at most two
@@ -371,6 +373,11 @@ async def extract_batch(files:list[UploadFile]=File(...)):
             return {"filename":filename,"status":"extracted","result":result}
         except (ValueError,RuntimeError) as exc:
             return {"filename":filename,"status":"error","error":str(exc)}
+        except Exception:
+            # Keep one unexpected OCR failure from turning the whole batch into
+            # an HTML 500 page. Full diagnostics stay in Render logs.
+            logger.exception("Unexpected OCR failure for uploaded file %s", filename)
+            return {"filename":filename,"status":"error","error":"Unexpected extraction error. Check the image/PDF and retry this file."}
 
     # _ocr_semaphore caps actual OCR work at two documents per worker process.
     # gather preserves input order while allowing the CPU-bound work to overlap.
