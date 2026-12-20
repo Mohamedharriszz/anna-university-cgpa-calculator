@@ -1,0 +1,116 @@
+name: Production OCR Smoke Test
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  production-ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install fixture dependencies
+        run: python -m pip install requests reportlab pillow
+      - name: Test live production upload endpoints
+        env:
+          API_BASE: https://anna-university-cgpa-api.onrender.com
+        run: |
+          python - <<'PY'
+          import io
+          import os
+          import time
+          import requests
+          from reportlab.pdfgen import canvas
+
+          base = os.environ["API_BASE"].rstrip("/")
+          session = requests.Session()
+
+          # Wait for Render cold start, but fail on a real health/API problem.
+          last = None
+          for _ in range(18):
+              try:
+                  health = session.get(base + "/health", timeout=15)
+                  if health.status_code == 200:
+                      break
+                  last = f"health HTTP {health.status_code}: {health.text[:300]}"
+              except requests.RequestException as exc:
+                  last = str(exc)
+              time.sleep(5)
+          else:
+              raise SystemExit(f"Production health did not recover: {last}")
+
+          assert health.json().get("status") == "ok", health.text
+
+          catalogues = session.get(base + "/api/v1/catalogues", timeout=20)
+          catalogues.raise_for_status()
+          records = catalogues.json()
+          ids = [row["catalogue_id"] for row in records]
+          assert len(ids) >= 4, ids
+          for catalogue_id in ids:
+              response = session.get(
+                  f"{base}/api/v1/catalogues/{catalogue_id}/coverage",
+                  timeout=20,
+              )
+              response.raise_for_status()
+              body = response.json()
+              assert body.get("review_required") is True, body
+              assert body.get("calculation_enabled") is False, body
+          print(f"PASS: production health and coverage for {len(ids)} catalogues")
+
+          def make_pdf():
+              data = io.BytesIO()
+              pdf = canvas.Canvas(data)
+              pdf.drawString(45, 750, "SEMESTER I")
+              pdf.drawString(45, 725, "MA3151 Matrices and Calculus A+ 4")
+              pdf.showPage()
+              pdf.drawString(45, 750, "SEMESTER II")
+              pdf.drawString(45, 725, "PH3151 Engineering Physics A 3")
+              pdf.save()
+              return data.getvalue()
+
+          pdf_bytes = make_pdf()
+          single = session.post(
+              base + "/api/v1/extract",
+              files={"file": ("production-smoke.pdf", pdf_bytes, "application/pdf")},
+              timeout=90,
+          )
+          single.raise_for_status()
+          single_body = single.json()
+          assert single_body.get("page_count") == 2, single_body
+          assert isinstance(single_body.get("course_candidates"), list), single_body
+          assert single_body.get("submission_audit", {}).get("review_required") is True
+          print("PASS: production multi-page PDF upload and extraction response")
+
+          batch = session.post(
+              base + "/api/v1/extract/batch",
+              files=[
+                  ("files", ("valid.pdf", pdf_bytes, "application/pdf")),
+                  ("files", ("unsupported.txt", b"not a result file", "text/plain")),
+              ],
+              timeout=120,
+          )
+          batch.raise_for_status()
+          batch_body = batch.json()
+          assert batch_body.get("file_count") == 2, batch_body
+          assert batch_body.get("successful_files") == 1, batch_body
+          assert batch_body.get("candidate_count", 0) >= 1, batch_body
+          assert any(
+              item.get("filename") == "unsupported.txt" and item.get("status") == "error"
+              for item in batch_body.get("files", [])
+          ), batch_body
+          print("PASS: production batch upload preserves valid file and reports invalid file")
+
+          invalid = session.post(
+              base + "/api/v1/extract",
+              files={"file": ("invalid.txt", b"invalid", "text/plain")},
+              timeout=30,
+          )
+          assert invalid.status_code == 400, (invalid.status_code, invalid.text[:500])
+          print("PASS: unsupported single-file upload rejected with HTTP 400")
+          print("PRODUCTION OCR SMOKE TEST: ALL CHECKS PASSED")
+          PY
