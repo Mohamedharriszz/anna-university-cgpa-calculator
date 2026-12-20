@@ -89,6 +89,43 @@ class GeminiOCRAdapter:
         return [OCRToken(text=text, confidence=0.0, box=None, engine="gemini")]
 
 
+def extract_pdf_text(pdf_bytes: bytes) -> str | None:
+    """Transcribe a scanned/mixed PDF in one Gemini request when configured.
+
+    Returns None when Gemini is not configured or the request fails, allowing
+    the caller to use the page-by-page local OCR fallback.
+    """
+    if os.getenv("OCR_PROVIDER", "gemini").strip().lower() == "local":
+        return None
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        from google.genai import types
+        timeout_ms = max(5000, min(
+            int(os.getenv("GEMINI_OCR_TIMEOUT_MS", "25000")), 60000
+        ))
+        model = os.getenv("GEMINI_OCR_MODEL", "gemini-3.8-flash").strip()
+        client = _gemini_client(api_key, timeout_ms)
+        response = client.models.generate_content(
+            model=model,
+            contents=[
+                PROMPT + " Transcribe every page in this PDF, in page order. "
+                "Start each page with a clear PAGE N heading.",
+                types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+            ],
+            config=types.GenerateContentConfig(
+                temperature=0,
+                max_output_tokens=12000,
+            ),
+        )
+        text = (getattr(response, "text", None) or "").strip()
+        return text or None
+    except Exception as exc:
+        logger.warning("Gemini PDF OCR failed; using page-level fallback (%s)", type(exc).__name__)
+        return None
+
+
 def extract_tokens(image: Image.Image) -> list[OCRToken]:
     """Use Gemini first when configured; otherwise use cached local OCR.
 
