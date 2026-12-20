@@ -50,3 +50,60 @@ def test_preserves_outstanding_u_grade_and_ra_result_tokens():
         ("O", "PASS"),
         ("U", "RA"),
     ]
+
+def test_preserves_grades_and_results_in_stacked_vertical_ocr_table():
+    text = """Result for Nov. / Dec. Examination, 2023
+Semester
+Subject Code
+Grade
+Result
+01
+BS3171
+O
+PASS
+01
+CY3151
+A
+PASS
+01
+GE3151
+B+
+PASS
+01
+GE3152
+A
+PASS
+01
+GE3171
+A
+PASS
+01
+GE3172
+A+
+PASS
+01
+HS3152
+B+
+PASS
+01
+MA3151
+B+
+PASS
+01
+PH3151
+B+
+PASS
+Legends
+"""
+    parsed = parse_result_text(text)
+    rows = parsed["course_candidates"]
+    assert len(rows) == 9
+    assert [row["course_code_candidate"] for row in rows] == [
+        "BS3171", "CY3151", "GE3151", "GE3152", "GE3171",
+        "GE3172", "HS3152", "MA3151", "PH3151",
+    ]
+    assert [row["grade_candidate"] for row in rows] == [
+        "O", "A", "B+", "A", "A", "A+", "B+", "B+", "B+",
+    ]
+    assert all(row["result_candidate"] == "PASS" for row in rows)
+    assert all(row["semester_candidate"] == 1 for row in rows)
