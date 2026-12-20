@@ -48,11 +48,14 @@ main{min-width:0}.topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-botto
 <section class="card" id="regulationPanel">
 <div class="card-head"><div><div class="section-id">01 · Academic profile</div><h2>Let's identify your regulation</h2><p class="card-desc">Your admission year and institution type determine which academic framework can be checked.</p></div><span class="step-chip">SETUP</span></div>
 <div class="scope-grid">
-<div class="field"><label for="admissionYear">Admission academic year</label><select id="admissionYear"><option value="" selected disabled>Select year</option><option value="2017-18">2017–18</option><option value="2018-19">2018–19</option><option value="2019-20">2019–20</option><option value="2020-21">2020–21</option><option value="2021-22">2021–22</option><option value="2022-23">2022–23</option><option value="2023-24">2023–24</option><option value="2024-25">2024–25</option><option value="2025-26">2025–26</option><option value="2026-27">2026–27</option></select></div>
-<div class="field"><label for="institutionType">Institution type</label><select id="institutionType"><option value="" selected disabled>Select institution</option><option value="non_autonomous_affiliated">Affiliated · Non-autonomous</option><option value="autonomous_affiliated">Affiliated · Autonomous</option><option value="university_department">Anna University · University Department</option></select></div>
+<div class="field"><label for="joiningYear">Engineering joining year</label><select id="joiningYear"><option value="" selected disabled>Select joining year</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div>
+<div class="field"><label>Four-year academic batch</label><div id="batchDisplay" class="status" style="margin-top:0">Select joining year to calculate your batch</div></div>
+<div class="field"><label for="institutionType">Institution category</label><select id="institutionType"><option value="non_autonomous_affiliated" selected>Affiliated · Non-Autonomous</option><option value="autonomous_affiliated">Affiliated · Autonomous</option><option value="university_department">Anna University · University Department</option></select></div>
+<div class="field"><label>University affiliation</label><div class="status" style="margin-top:0">Anna University</div></div>
 </div>
-<button class="btn btn-primary scope-action" id="resolveRegulation">Confirm academic profile <span aria-hidden="true">→</span></button>
-<div id="regulationStatus" class="status" role="status" aria-live="polite">Select your admission year and institution type to resolve the supported regulation.</div>
+<input type="hidden" id="admissionYear">
+<button class="btn btn-primary scope-action" id="resolveRegulation" disabled>Confirm suggested regulation <span aria-hidden="true">→</span></button>
+<div id="regulationStatus" class="status" role="status" aria-live="polite">Choose your joining year. The app will derive your batch and suggest the applicable regulation automatically.</div>
 <div class="field" style="margin-top:13px"><label for="catalogueVersion">Matched AI &amp; DS curriculum</label><select id="catalogueVersion" disabled><option value="">Resolve your profile first</option><option value="r2017">R2017 · AI &amp; DS</option><option value="r2021">R2021 · AI &amp; DS</option><option value="2025-26">R2025 · 2025–26 batch</option><option value="2026-27-rev1">R2025 Revision 1 · 2026–27</option></select></div>
 <div class="scope-warning">Regulation mapping is a candidate match, not proof of your college's approved curriculum or transition order. Autonomous colleges, University Departments and special academic cases are not inferred into this scope.</div>
 </section>
@@ -88,35 +91,72 @@ main{min-width:0}.topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-botto
 </div>
 <script>
 const input=document.getElementById('files'),button=document.getElementById('extract'),status=document.getElementById('status'),review=document.getElementById('review'),raw=document.getElementById('raw'),exportButton=document.getElementById('exportReview'),printButton=document.getElementById('printReview');
-const resolveButton=document.getElementById('resolveRegulation'),admissionYear=document.getElementById('admissionYear'),institutionType=document.getElementById('institutionType'),regulationStatus=document.getElementById('regulationStatus'),catalogueVersion=document.getElementById('catalogueVersion');
+const resolveButton=document.getElementById('resolveRegulation'),admissionYear=document.getElementById('admissionYear'),joiningYear=document.getElementById('joiningYear'),batchDisplay=document.getElementById('batchDisplay'),institutionType=document.getElementById('institutionType'),regulationStatus=document.getElementById('regulationStatus'),catalogueVersion=document.getElementById('catalogueVersion');
 const fileList=document.getElementById('fileList'),dropZone=document.getElementById('dropZone');
 let resolvedCatalogue=null,selectedFiles=[];
 function setStep(n){for(let i=1;i<=5;i++){const el=document.getElementById('step'+i);el.classList.toggle('current',i===n);el.classList.toggle('done',i<n);}}
 function setStatus(message,kind){status.textContent=message;status.className='status'+(kind?' '+kind:'');status.setAttribute('aria-busy',kind==='busy'?'true':'false');}
 function formatSize(bytes){return bytes<1024*1024?(bytes/1024).toFixed(0)+' KB':(bytes/1024/1024).toFixed(1)+' MB';}
+async function readApiResponse(response){
+ const type=(response.headers.get('content-type')||'').toLowerCase();
+ if(!type.includes('application/json')){
+  const preview=(await response.text()).slice(0,140).replace(/\\s+/g,' ').trim();
+  throw new Error('The API returned a non-JSON response (HTTP '+response.status+'). '+(preview?'Response begins: '+preview:'Check the backend URL and deployment.'));
+ }
+ try{return await response.json()}catch(_){throw new Error('The API returned invalid JSON (HTTP '+response.status+'). Check the backend logs.')}
+}
+const admissionAcademicYearFromJoiningYear=year=>String(year)+'-'+String(Number(year)+1).slice(-2);
+
 function updateFiles(files){selectedFiles=Array.from(files||[]);fileList.replaceChildren();selectedFiles.forEach(file=>{const row=document.createElement('div');row.className='file-item';const name=document.createElement('span');name.className='file-name';name.textContent=file.name;const size=document.createElement('span');size.className='file-size';size.textContent=formatSize(file.size);row.append(name,size);fileList.append(row)});document.getElementById('filesMetric').textContent=selectedFiles.length+' / 8';if(selectedFiles.length){setStep(2)}}
 input.addEventListener('change',()=>updateFiles(input.files));
 ['dragenter','dragover'].forEach(name=>dropZone.addEventListener(name,event=>{event.preventDefault();dropZone.classList.add('drag')}));
 ['dragleave','drop'].forEach(name=>dropZone.addEventListener(name,event=>{event.preventDefault();dropZone.classList.remove('drag')}));
 dropZone.addEventListener('drop',event=>{const dt=event.dataTransfer;if(!dt||!dt.files.length)return;const transfer=new DataTransfer();Array.from(dt.files).forEach(file=>transfer.items.add(file));input.files=transfer.files;updateFiles(input.files)});
-function clearRegulation(){resolvedCatalogue=null;catalogueVersion.value='';regulationStatus.textContent='Academic profile changed. Resolve again before using catalogue lookup.';document.getElementById('profileMetric').textContent='Not set';}
-admissionYear.addEventListener('change',clearRegulation);institutionType.addEventListener('change',clearRegulation);
-resolveButton.addEventListener('click',async()=>{
- if(!admissionYear.value||!institutionType.value){regulationStatus.textContent='Select both your admission year and institution type first.';return}
- resolveButton.disabled=true;clearRegulation();regulationStatus.textContent='Checking the admission cohort against the supported regulation registry…';
+function clearRegulation(){
+ resolvedCatalogue=null;catalogueVersion.value='';
+ document.getElementById('profileMetric').textContent='Not set';
+}
+function updateBatchAndSuggest(){
+ const year=joiningYear.value;
+ if(!year){admissionYear.value='';batchDisplay.textContent='Select joining year to calculate your batch';resolveButton.disabled=true;clearRegulation();return}
+ admissionYear.value=admissionAcademicYearFromJoiningYear(year);
+ batchDisplay.textContent=year+'–'+(Number(year)+4)+' · Admission academic year '+admissionYear.value;
+ resolveButton.disabled=false;
+ clearRegulation();
+ resolveProfile(false);
+}
+async function resolveProfile(userConfirmed){
+ if(!admissionYear.value||!institutionType.value)return;
+ resolveButton.disabled=true;
+ clearRegulation();
+ regulationStatus.textContent='Checking the admission cohort against the supported regulation registry…';
+ regulationStatus.className='status';
  try{
   const response=await fetch('/api/v1/resolve-regulation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admission_academic_year:admissionYear.value,institution_type:institutionType.value,programme:'AI_DS'})});
-  const result=await response.json();if(!response.ok)throw new Error(result.detail||'Regulation resolution failed');
+  const result=await readApiResponse(response);
+  if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:JSON.stringify(result.detail||'Regulation resolution failed'));
   if(!result.supported)throw new Error(result.reason||'This institution/cohort is outside the supported scope.');
   const versions={r2017:'r2017',r2021:'r2021',r2025_2025_26:'2025-26',r2025_rev1_2026_27:'2026-27-rev1'};
   resolvedCatalogue=versions[result.curriculum_id]||null;
   if(!resolvedCatalogue)throw new Error('No matching AI & DS catalogue version is registered.');
-  catalogueVersion.value=resolvedCatalogue;document.getElementById('profileMetric').textContent='Matched';
-  regulationStatus.textContent='Candidate match: '+result.ruleset_id+' / '+result.curriculum_id+'. Calculation remains disabled. '+(result.curriculum_id.startsWith('r2025_')?'R2025 Revision 1 transition applicability for continuing cohorts remains unresolved; confirm with your college.':'Verify any lateral-entry, readmission, transfer or special-order case with your college.');
+  catalogueVersion.value=resolvedCatalogue;
+  const labels={r2017:'Anna University Regulation 2017',r2021:'Anna University Regulation 2021',r2025_2025_26:'Anna University Regulation 2025',r2025_rev1_2026_27:'Anna University Regulation 2025 · Revision 1'};
+  document.getElementById('profileMetric').textContent='Matched';
+  regulationStatus.textContent='Suggested regulation: '+labels[resolvedCatalogue]+'. '+result.reason+' '+(userConfirmed?'Academic profile confirmed.':'Please review the suggested regulation and confirm it.');
+  regulationStatus.className='status '+(userConfirmed?'good':'warn');
+  resolveButton.textContent=userConfirmed?'Academic profile confirmed ✓':'Confirm '+labels[resolvedCatalogue];
+  resolveButton.disabled=userConfirmed;
+ }catch(error){
+  clearRegulation();
+  regulationStatus.textContent='Regulation could not be resolved: '+error.message;
   regulationStatus.className='status warn';
- }catch(error){clearRegulation();regulationStatus.textContent='Not supported / unresolved: '+error.message;regulationStatus.className='status warn';}
- finally{resolveButton.disabled=false;}
-});
+  resolveButton.textContent='Retry regulation check →';
+  resolveButton.disabled=false;
+ }
+}
+joiningYear.addEventListener('change',updateBatchAndSuggest);
+institutionType.addEventListener('change',()=>{if(joiningYear.value)updateBatchAndSuggest()});
+resolveButton.addEventListener('click',()=>resolveProfile(true));
 function cell(text){const td=document.createElement('td');td.textContent=text;return td}
 function field(value,type){const el=document.createElement('input');el.type=type||'text';el.value=value==null?'':value;el.setAttribute('aria-label','Editable extracted field');return el}
 function updateExportState(){const rows=Array.from(review.querySelectorAll('tr[data-filename]'));const ready=rows.length>0&&!rows.some(row=>!row.querySelector('input[type=checkbox]')?.checked);exportButton.disabled=!ready;printButton.disabled=!ready;document.getElementById('recordsMetric').textContent=rows.length?String(rows.length):'—';document.getElementById('reviewMetric').textContent=ready?'All checked':(rows.length?'In progress':'Pending');document.getElementById('reviewMetric').className=ready?'':'pending';}
@@ -128,7 +168,7 @@ function render(data){
   const code=field(item.course_code_candidate);code.dataset.original=item.course_code_candidate||'';const codeCell=document.createElement('td');codeCell.append(code);tr.append(codeCell);
   const grade=field(item.grade_candidate);grade.dataset.original=item.grade_candidate||'';const gradeCell=document.createElement('td');gradeCell.append(grade);tr.append(gradeCell);
   const semester=field(item.semester_candidate,'number');semester.dataset.original=item.semester_candidate??'';semester.min='1';semester.max='8';const semesterCell=document.createElement('td');semesterCell.append(semester);tr.append(semesterCell);
-  const td=document.createElement('td');const lookup=document.createElement('button');lookup.className='btn btn-light btn-small';lookup.textContent='Check course';const info=document.createElement('div');info.className='lookup-status';info.textContent='Not checked';lookup.addEventListener('click',async()=>{if(!resolvedCatalogue){info.textContent='Resolve the academic profile first.';return}lookup.disabled=true;info.textContent='Checking catalogue…';try{const version=resolvedCatalogue;const base=version==='r2017'?'/api/v1/catalogue/ai-ds/r2017/':(version==='r2021'?'/api/v1/catalogue/ai-ds/r2021/':'/api/v1/catalogue/ai-ds/r2025/'+version+'/');const res=await fetch(base+encodeURIComponent(code.value.trim()));const obj=await res.json();if(!res.ok)throw new Error(obj.detail||'Course not found');info.textContent=obj.title+' · '+obj.credits+' credits · '+(obj.source_verified?'source checked':'source not verified')+' · calculation '+(obj.calculation_approved?'approved':'locked');}catch(e){info.textContent=e.message}finally{lookup.disabled=false}});td.append(lookup,info);tr.append(td);
+  const td=document.createElement('td');const lookup=document.createElement('button');lookup.className='btn btn-light btn-small';lookup.textContent='Check course';const info=document.createElement('div');info.className='lookup-status';info.textContent='Not checked';lookup.addEventListener('click',async()=>{if(!resolvedCatalogue){info.textContent='Resolve the academic profile first.';return}lookup.disabled=true;info.textContent='Checking catalogue…';try{const version=resolvedCatalogue;const base=version==='r2017'?'/api/v1/catalogue/ai-ds/r2017/':(version==='r2021'?'/api/v1/catalogue/ai-ds/r2021/':'/api/v1/catalogue/ai-ds/r2025/'+version+'/');const res=await fetch(base+encodeURIComponent(code.value.trim()));const obj=await readApiResponse(res);if(!res.ok)throw new Error(obj.detail||'Course not found');info.textContent=obj.title+' · '+obj.credits+' credits · '+(obj.source_verified?'source checked':'source not verified')+' · calculation '+(obj.calculation_approved?'approved':'locked');}catch(e){info.textContent=e.message}finally{lookup.disabled=false}});td.append(lookup,info);tr.append(td);
   const reviewTd=document.createElement('td');const confirmed=document.createElement('input');confirmed.type='checkbox';confirmed.setAttribute('aria-label','I reviewed this record against the original marksheet');confirmed.addEventListener('change',updateExportState);reviewTd.append(confirmed);[code,grade,semester].forEach(el=>el.addEventListener('input',()=>{confirmed.checked=false;updateExportState()}));tr.append(reviewTd);review.append(tr);
  }
  updateExportState();setStep(4);
@@ -139,7 +179,7 @@ exportButton.addEventListener('click',()=>{const rows=Array.from(review.querySel
 button.addEventListener('click',async()=>{
  const selected=Array.from(input.files);if(!selected.length){setStatus('Choose at least one result file.','warn');return}if(selected.length>8){setStatus('Maximum 8 files per batch.','warn');return}const total=selected.reduce((sum,file)=>sum+file.size,0);if(total>48*1024*1024){setStatus('Combined upload size exceeds 48 MB. Remove some files and try again.','warn');return}if(selected.some(file=>file.size>12*1024*1024)){setStatus('One or more files exceed the 12 MB per-file limit.','warn');return}
  button.disabled=true;setStep(3);setStatus('AI extraction is processing '+selected.length+' file(s). This may take a moment…','busy');review.replaceChildren();raw.textContent='';exportButton.disabled=true;printButton.disabled=true;
- try{const body=new FormData();selected.forEach(file=>body.append('files',file));const response=await fetch('/api/v1/extract/batch',{method:'POST',body});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Extraction failed');render(data);const audit=data.submission_audit||{};const warnings=Array.isArray(audit.warnings)?audit.warnings:[];const warningText=warnings.length?' Upload-set notes: '+warnings.join(' '):' No obvious duplicate codes or intermediate semester gaps detected; this does not confirm transcript completeness.';const errors=(data.files||[]).filter(file=>file.status==='error').map(file=>file.filename+': '+file.error);const errorText=errors.length?' File errors: '+errors.join(' | '):'';setStatus('Processed '+data.successful_files+' of '+data.file_count+' files. Found '+data.candidate_count+' candidate subject records.'+errorText+warningText+' Check every field against your original marksheet.','good');}
+ try{const body=new FormData();selected.forEach(file=>body.append('files',file));const response=await fetch('/api/v1/extract/batch',{method:'POST',body});const data=await readApiResponse(response);if(!response.ok)throw new Error(data.detail||'Extraction failed');render(data);const audit=data.submission_audit||{};const warnings=Array.isArray(audit.warnings)?audit.warnings:[];const warningText=warnings.length?' Upload-set notes: '+warnings.join(' '):' No obvious duplicate codes or intermediate semester gaps detected; this does not confirm transcript completeness.';const errors=(data.files||[]).filter(file=>file.status==='error').map(file=>file.filename+': '+file.error);const errorText=errors.length?' File errors: '+errors.join(' | '):'';setStatus('Processed '+data.successful_files+' of '+data.file_count+' files. Found '+data.candidate_count+' candidate subject records.'+errorText+warningText+' Check every field against your original marksheet.','good');}
  catch(error){setStatus('Could not extract results: '+error.message,'warn');setStep(2)}
  finally{button.disabled=false;}
 });
