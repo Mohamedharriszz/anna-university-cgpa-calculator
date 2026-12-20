@@ -30,3 +30,11 @@ def test_does_not_invent_missing_grade_or_semester():
     assert row["semester_candidate"] == 6
     assert row["grade_candidate"] is None
     assert row["result_candidate"] == "PASS"
+
+
+def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o():
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | MX3689 | 0 | PASS")
+    row = parsed["course_candidates"][0]
+    assert row["grade_candidate"] is None
+    assert row["grade_raw_candidate"] == "0"
+    assert "O (Outstanding)" in row["grade_review_hint"]
