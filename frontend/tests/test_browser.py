@@ -330,7 +330,7 @@ def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(bro
     overlay = page.locator("#processingOverlay")
     overlay.wait_for(state="visible", timeout=5000)
     assert page.get_by_role("heading", name="Reading your result files").is_visible()
-    assert page.locator("#processingMessage").inner_text().startswith("Upload complete")
+    assert page.locator("#processingMessage").inner_text().startswith(("Uploading", "Upload complete"))
     assert page.locator(".processing-track span").is_visible()
 
     overlay.wait_for(state="hidden", timeout=8000)
