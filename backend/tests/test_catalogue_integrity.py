@@ -507,3 +507,19 @@ def test_catalogue_coverage_report_includes_elective_group_counts_for_r2017():
 def test_catalogue_coverage_report_rejects_unknown_catalogue():
     with pytest.raises(KeyError):
         catalogue_coverage_report("unknown")
+
+
+
+def test_r2021_mandatory_non_credit_courses_are_catalogued_but_excluded_from_gpa():
+    catalogue = load("ai_ds_r2021_extracted.json")
+    rows = {row["course_code"]: row for row in catalogue["courses"] if row.get("course_code")}
+    assert rows["MX3084"]["title"] == "Disaster Risk Reduction and Management"
+    assert rows["MX3084"]["semester"] == 5
+    assert rows["MX3084"]["credits"] == "0"
+    assert rows["MX3084"]["kind"] == "mandatory_non_credit"
+    assert rows["MX3084"]["eligible_for_gpa"] is False
+    assert rows["MX3089"]["title"] == "Industrial Safety"
+    assert rows["MX3089"]["semester"] == 6
+    assert rows["MX3089"]["credits"] == "0"
+    assert rows["MX3089"]["kind"] == "mandatory_non_credit"
+    assert rows["MX3089"]["eligible_for_gpa"] is False
