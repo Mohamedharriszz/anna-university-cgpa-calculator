@@ -186,9 +186,9 @@ def test_r2021_ai_ds_fixed_course_codes_and_credits_match_official_semester_tabl
         },
         5: {
             "AD3501": "3", "CW3551": "3", "CS3551": "3", "CCS334": "3",
-            "AD3511": "2", "AD3512": "2",
+            "AD3511": "2", "AD3512": "2", "MX3084": "0",
         },
-        6: {"CS3691": "4"},
+        6: {"CS3691": "4", "MX3089": "0"},
         7: {"GE3791": "2"},
         8: {"AD3811": "10"},
     }
@@ -481,7 +481,7 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
     "catalogue_id,expected_rows",
     [
         ("r2017", 61),
-        ("r2021", 114),
+        ("r2021", 116),
         ("r2025_2025_26", 61),
         ("r2025_rev1_2026_27", 62),
     ],
@@ -507,3 +507,19 @@ def test_catalogue_coverage_report_includes_elective_group_counts_for_r2017():
 def test_catalogue_coverage_report_rejects_unknown_catalogue():
     with pytest.raises(KeyError):
         catalogue_coverage_report("unknown")
+
+
+
+def test_r2021_mandatory_non_credit_courses_are_catalogued_but_excluded_from_gpa():
+    catalogue = load("ai_ds_r2021_extracted.json")
+    rows = {row["course_code"]: row for row in catalogue["courses"] if row.get("course_code")}
+    assert rows["MX3084"]["title"] == "Disaster Risk Reduction and Management"
+    assert rows["MX3084"]["semester"] == 5
+    assert rows["MX3084"]["credits"] == "0"
+    assert rows["MX3084"]["kind"] == "mandatory_non_credit"
+    assert rows["MX3084"]["eligible_for_gpa"] is False
+    assert rows["MX3089"]["title"] == "Industrial Safety"
+    assert rows["MX3089"]["semester"] == 6
+    assert rows["MX3089"]["credits"] == "0"
+    assert rows["MX3089"]["kind"] == "mandatory_non_credit"
+    assert rows["MX3089"]["eligible_for_gpa"] is False

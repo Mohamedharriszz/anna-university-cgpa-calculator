@@ -1628,6 +1628,32 @@
       "source_pdf_page": 8,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
       "eligible_for_gpa": true
+    },
+    {
+      "semester": 5,
+      "course_code": "MX3084",
+      "title": "Disaster Risk Reduction and Management",
+      "credits": "0",
+      "category": "MC",
+      "kind": "mandatory_non_credit",
+      "source_section": "Mandatory Courses I",
+      "source_pdf_page": 9,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false,
+      "source_credits": "0"
+    },
+    {
+      "semester": 6,
+      "course_code": "MX3089",
+      "title": "Industrial Safety",
+      "credits": "0",
+      "category": "MC",
+      "kind": "mandatory_non_credit",
+      "source_section": "Mandatory Courses II",
+      "source_pdf_page": 9,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "eligible_for_gpa": false,
+      "source_credits": "0"
     }
   ],
   "source_verified": true,
