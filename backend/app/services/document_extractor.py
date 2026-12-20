@@ -137,8 +137,8 @@ def extract_document(filename:str,data:bytes)->dict:
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
         if tokens_by_page:
             _annotate_pdf_candidates_by_page(parsed,page_texts,tokens_by_page)
-        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
+        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"ocr_provider":"local" if tokens_by_page else "embedded_text","message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
     if suffix in {".png",".jpg",".jpeg",".webp",".bmp"}:
         tokens=_ocr_tokens(validate_image(data)); raw_text=tokens_to_text(tokens); parsed=_annotate_candidates(parse_result_text(raw_text),tokens)
-        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
+        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"ocr_provider":tokens[0].engine if tokens else "local","message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
     raise ValueError("Only PDF, PNG, JPG, JPEG, WEBP and BMP files are supported")
