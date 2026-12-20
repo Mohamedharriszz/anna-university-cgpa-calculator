@@ -24,7 +24,7 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B
 - NCC Credit Course Levels 1–3 are excluded from CGPA and official programme-credit totals. The source table displays 2# for Level 1 and 3# for Level 2; the catalogue preserves these as source_credits while setting effective GPA credits to 0. Level 3 has no displayed credit value. Mandatory Courses I and II are explicitly non-credit.
 - The catalogue remains calculation-locked pending complete student-specific elective verification and policy approval.
 - Exact title/semester/credit assertions now also cover the seven R2017 code-less PE/OE slots and all sixteen R2021 code-less elective, mandatory non-credit and NCC rows. This distinguishes GPA-eligible registered elective slots from explicitly excluded NCC and non-credit entries.
-
+- The live catalogue coverage endpoint reports 116 fixed rows: 100 coded rows and 16 code-less rows. This includes the two mandatory non-credit course codes MX3084 and MX3089 added in PR #9.
 
 ## R2025 initial curriculum — B.Tech. AI & DS
 
@@ -55,7 +55,7 @@ The CI integrity tests reconcile each catalogue's semester credit totals, check 
 | Curriculum | Fixed rows | Coded rows | Code-less rows | Elective-slot rows |
 |---|---:|---:|---:|---:|
 | R2017 AI & DS | 61 | 54 | 7 | 7 |
-| R2021 AI & DS | 114 | 98 | 16 | 11 |
+| R2021 AI & DS | 116 | 100 | 16 | 11 |
 | R2025 initial (2025–26) | 61 | 33 | 28 | 13 |
 | R2025 Revision 1 (2026–27) | 62 | 34 | 28 | 13 |
 
