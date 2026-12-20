@@ -496,7 +496,11 @@ def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_p
             "buffer": b"%PDF-1.4 synthetic semester fixture",
         })
         card.get_by_role("button", name="Upload & extract").click()
-        page.locator(f"#review tr[data-filename]:nth-child({index + 1})").wait_for(timeout=5000)
+        page.wait_for_function(
+            "(expected) => document.querySelectorAll('#review tr[data-filename]').length >= expected",
+            len(calls),
+            timeout=5000,
+        )
 
     assert len(calls) == 2, "Each semester should make its own single-file API request"
     rows = page.locator("#review tr[data-filename]")
