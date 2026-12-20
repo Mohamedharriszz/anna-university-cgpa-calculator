@@ -14,7 +14,7 @@ Set these on the existing Render web service (do not commit secrets):
 | Variable | Value | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | Secret from Google AI Studio | Enables Gemini OCR |
-| `GEMINI_OCR_MODEL` | `gemini-3.8-flash` | Configurable multimodal model |
+| `GEMINI_OCR_MODEL` | `gemini-3.5-flash-lite` | Configurable multimodal model |
 | `GEMINI_OCR_TIMEOUT_MS` | `25000` | Per-request cloud OCR timeout |
 | `OCR_PROVIDER` | `gemini` | Gemini-first; set to `local` to disable cloud OCR |
 
