@@ -194,13 +194,11 @@
       "status": "verified_applicability_mapping",
       "enabled": false,
       "source": {
-        "url": "https://cac.annauniv.edu/AC%20Minutes/30th%20AC%20Minutes.pdf",
+        "url": "https://cac.annauniv.edu/aidetails/reg/2017/00.%20UG%20%28Aff%29%20Reg%20%282017%29%20-%205.9.18.pdf",
         "clauses": [
-          "VC 30.21",
-          "R2017 applicability clause 1"
+          "1"
         ],
         "pages": [
-          42,
           1
         ]
       },
@@ -211,7 +209,43 @@
       "scope": "This is not a separate R2020 regulation. For full-time B.E./B.Tech. students in non-autonomous affiliated colleges admitted in AY 2020-2021, use AU_R2017_UG unless an individual institutional transition/order says otherwise. Autonomous colleges are outside this mapping.",
       "mapped_ruleset_id": "AU_R2017_UG",
       "admission_cohort": "2020-2021",
-      "mapping_basis": "R2017 is applicable from AY 2017-2018 onwards; R2021 starts from AY 2021-2022 onwards. Anna University 30th Academic Council minutes VC 30.21 explicitly refer to 2020-2021 non-autonomous affiliated-college students under R-2017."
+      "mapping_basis": "R2017 Clause 1 applies to affiliated non-autonomous institutions from AY 2017-2018 onwards; R2021 Clause 1 applies from AY 2021-2022 onwards. The 30th Academic Council minutes VC 30.21 refer to 2020-2021 non-autonomous affiliated-college students under R-2017 specifically for the Hons./Minor pathway. The 22 September 2021 R2017 amendment circular must also be considered for applicable passing/co-curricular requirements.",
+      "supporting_sources": [
+        {
+          "url": "https://cac.annauniv.edu/aidetails/reg/UG%20R%202021.pdf",
+          "clauses": [
+            "1"
+          ],
+          "pages": [
+            1
+          ],
+          "note": "R2021 applicability begins AY 2021-2022; this sets the next cohort boundary."
+        },
+        {
+          "url": "https://cac.annauniv.edu/AC%20Minutes/30th%20AC%20Minutes.pdf",
+          "clauses": [
+            "VC 30.21 — Hons./Minor pathway only"
+          ],
+          "pages": [
+            42
+          ],
+          "note": "Corroborates R-2017 treatment for 2020-2021 non-autonomous affiliated-college students in the Hons./Minor pathway; not used as the sole general applicability basis."
+        },
+        {
+          "url": "https://jit.ac.in/files/coe/notifications/2021/2021-10-01---Letter%20Amendments%20-%20R-2017.pdf",
+          "clauses": [
+            "15.2",
+            "14.2",
+            "14.3"
+          ],
+          "pages": [
+            2,
+            3,
+            4
+          ],
+          "note": "2021 R2017 amendments for non-autonomous affiliated colleges; passing/co-curricular requirements, not a separate R2020 regulation or new grade-point table."
+        }
+      ]
     },
     {
       "id": "AU_R2019_UD",
