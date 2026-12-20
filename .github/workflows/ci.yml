@@ -2,7 +2,7 @@ name: Backend CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/stage-6-mobile-first-ui, feature/stage-7-fast-gemini-ocr]
   pull_request:
     branches: [main]
 permissions:

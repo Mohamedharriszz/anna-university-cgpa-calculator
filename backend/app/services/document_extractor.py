@@ -1,8 +1,11 @@
 from io import BytesIO
 from pathlib import Path
+import logging
 import math
 from pypdf import PdfReader
-from app.services.ocr import OCREngineUnavailable,PaddleOCRAdapter,TesseractAdapter,preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr import preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr_runtime import extract_tokens,extract_pdf_text
+logger=logging.getLogger(__name__)
 from app.services.calibration import calibrate_confidence
 from app.services.result_parser import parse_result_text
 MAX_UPLOAD_BYTES=12*1024*1024
@@ -33,11 +36,9 @@ def pdf_render_scale(width:float,height:float)->float:
     pixel_budget_scale=math.sqrt(MAX_PDF_RENDER_PIXELS/(width*height))
     return min(dimension_scale,pixel_budget_scale)
 def _ocr_tokens(image):
+    # Preprocess once, then use Gemini (when configured) or cached local OCR.
     processed=preprocess_image(image)
-    try: return PaddleOCRAdapter().extract(processed)
-    except OCREngineUnavailable as paddle_error:
-        try: return TesseractAdapter().extract(processed)
-        except OCREngineUnavailable as tess_error: raise RuntimeError(f"No OCR engine is available. PaddleOCR: {paddle_error}. Tesseract: {tess_error}") from tess_error
+    return extract_tokens(processed)
 def _ocr_pdf_page(page):
     import fitz
     from PIL import Image
@@ -98,6 +99,13 @@ def extract_document(filename:str,data:bytes)->dict:
                 raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
             page_texts=[]; token_pages=[]; tokens_by_page={}
             needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
+            # One Gemini request can transcribe all pages of a scanned/mixed PDF.
+            # If unavailable or over quota, continue with the bounded local page OCR.
+            if needs_ocr:
+                gemini_text=extract_pdf_text(data)
+                if gemini_text:
+                    parsed=parse_result_text(gemini_text)
+                    return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":gemini_text,**parsed,"ocr_pages":[],"ocr_provider":"gemini","message":"Gemini transcribed the PDF. Extracted fields are candidates only; verify every field against the original result."}
             if needs_ocr:
                 try:
                     import fitz
@@ -129,8 +137,8 @@ def extract_document(filename:str,data:bytes)->dict:
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
         if tokens_by_page:
             _annotate_pdf_candidates_by_page(parsed,page_texts,tokens_by_page)
-        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
+        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"ocr_provider":"local" if tokens_by_page else "embedded_text","message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
     if suffix in {".png",".jpg",".jpeg",".webp",".bmp"}:
         tokens=_ocr_tokens(validate_image(data)); raw_text=tokens_to_text(tokens); parsed=_annotate_candidates(parse_result_text(raw_text),tokens)
-        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
+        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"ocr_provider":tokens[0].engine if tokens else "local","message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
     raise ValueError("Only PDF, PNG, JPG, JPEG, WEBP and BMP files are supported")
