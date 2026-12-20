@@ -302,11 +302,20 @@ def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height)
 def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(browser_page):
     page, page_errors = browser_page
 
-    def delayed_extraction(route):
-        # Hold the mocked API response briefly so the real processing UI can be
-        # observed while the request is in flight.
-        time.sleep(0.6)
-        route.fulfill(
+    # Delay the real XHR send without blocking Playwright's event loop.
+    # A synchronous sleep inside a route callback prevents Chromium from
+    # painting the overlay, making the original test timing-dependent.
+    page.evaluate(
+        """() => {
+            const originalSend = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.send = function(body) {
+                setTimeout(() => originalSend.call(this, body), 700);
+            };
+        }"""
+    )
+    page.route(
+        "**/api/v1/extract/batch",
+        lambda route: route.fulfill(
             status=200,
             content_type="application/json",
             body=json.dumps({
@@ -317,9 +326,8 @@ def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(bro
                 "files": [{"filename": "semester-1.pdf", "status": "extracted", "result": {"raw_text": ""}}],
                 "submission_audit": {"review_required": True, "warnings": []},
             }),
-        )
-
-    page.route("**/api/v1/extract/batch", delayed_extraction)
+        ),
+    )
     page.locator("#files").set_input_files({
         "name": "semester-1.pdf",
         "mimeType": "application/pdf",
