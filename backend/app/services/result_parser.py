@@ -1,13 +1,12 @@
 import re
 
-COURSE_CODE_RE = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z]\d{2}|[A-Z]{2,4}\d{3,5}[A-Z]?)\b", re.IGNORECASE)
+COURSE_CODE_RE = re.compile(r"\\b(?:[A-Z]{2}\\d{2}[A-Z]\\d{2}|[A-Z]{2,4}\\d{3,5}[A-Z]?)\\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
 RESULT_TOKENS = {"PASS", "FAIL", "ABSENT", "WITHHELD", "RA", "SA", "WH"}
-AMBIGUOUS_CODE_RE = re.compile(r"\b[A-Z0-9]{6,10}\b", re.IGNORECASE)
+AMBIGUOUS_CODE_RE = re.compile(r"\\b[A-Z0-9]{6,10}\\b", re.IGNORECASE)
 OCR_DIGIT_CONFUSIONS = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
-SEMESTER_RE = re.compile(r"\b(?:SEMESTER|SEM)\s*[-:]?\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\b", re.IGNORECASE)
+SEMESTER_RE = re.compile(r"\\b(?:SEMESTER|SEM)\\s*[-:]?\\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\\b", re.IGNORECASE)
 ROMAN_TO_INT = {"I":1,"II":2,"III":3,"IV":4,"V":5,"VI":6,"VII":7,"VIII":8}
-TABLE_HEADER_RE = re.compile(r"SEMESTER.*SUBJECT\s*CODE.*GRADE", re.IGNORECASE)
 
 
 def _semester_value(value: str | None):
@@ -39,31 +38,42 @@ def _course_code_candidate(line: str):
     return None, None, []
 
 
-def _table_row(line: str):
-    """Parse pipe-delimited Anna University result rows without guessing fields."""
-    parts = [part.strip() for part in line.strip().strip("|").split("|")]
-    if len(parts) < 3:
-        return None
-    semester = _semester_value(parts[0])
-    code, status, suggestions = _course_code_candidate(parts[1])
+def _row_candidate(semester_raw: str, code_raw: str, grade_raw: str, result_raw: str, line: str):
+    semester = _semester_value(semester_raw)
+    code, status, suggestions = _course_code_candidate(code_raw)
     if semester is None or not code:
         return None
-    grade_raw = parts[2].upper() if len(parts) > 2 else ""
+    grade_raw = grade_raw.strip().upper()
     grade = grade_raw if grade_raw in GRADE_TOKENS else None
-    grade_review_hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
-    result = parts[3].upper() if len(parts) > 3 and parts[3].upper() in RESULT_TOKENS else None
+    hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
+    result_token = result_raw.strip().upper()
+    result = result_token if result_token in RESULT_TOKENS else None
     return {
         "course_code_candidate": code,
         "course_code_status": status,
         "possible_course_code_corrections": suggestions,
         "grade_candidate": grade,
         "grade_raw_candidate": grade_raw or None,
-        "grade_review_hint": grade_review_hint,
+        "grade_review_hint": hint,
         "result_candidate": result,
         "credit_hint_unverified": None,
         "semester_candidate": semester,
         "source_line": line.strip(),
+        "requires_manual_review": True,
     }
+
+
+def _table_row(line: str):
+    """Parse pipe-delimited or tab-delimited Anna University result rows."""
+    if "|" in line:
+        parts = [part.strip() for part in line.strip().strip("|").split("|")]
+    elif "\\t" in line:
+        parts = [part.strip() for part in line.split("\\t") if part.strip()]
+    else:
+        return None
+    if len(parts) < 4:
+        return None
+    return _row_candidate(parts[0], parts[1], parts[2], parts[3], line)
 
 
 def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict], int]:
@@ -138,10 +148,9 @@ def parse_result_text(raw_text: str) -> dict:
             sem = SEMESTER_RE.search(line)
             if sem:
                 current_semester = _semester_value(sem.group(1))
-            row = _table_row(line) if "|" in line else None
+            row = _table_row(line)
             if row:
                 row["source_line_number"] = line_number
-                row["requires_manual_review"] = True
                 candidates.append(row)
                 continue
             code_value, code_status, code_suggestions = _course_code_candidate(line)
@@ -149,7 +158,6 @@ def parse_result_text(raw_text: str) -> dict:
                 continue
             parts = line.split()
             grade = None
-            credit_hint = None
             result = None
             for token in reversed(parts):
                 upper = token.strip("|,;:").upper()
@@ -157,8 +165,6 @@ def parse_result_text(raw_text: str) -> dict:
                     result = upper
                 elif grade is None and upper in GRADE_TOKENS:
                     grade = upper
-            if parts and re.fullmatch(r"\d+(?:\.\d+)?", parts[-1]):
-                credit_hint = parts[-1]
             candidates.append({
                 "course_code_candidate": code_value,
                 "course_code_status": code_status,
@@ -166,14 +172,12 @@ def parse_result_text(raw_text: str) -> dict:
                 "grade_candidate": grade,
                 "grade_raw_candidate": grade,
                 "result_candidate": result,
-                "credit_hint_unverified": credit_hint,
+                "credit_hint_unverified": None,
                 "semester_candidate": current_semester,
                 "source_line": line,
                 "source_line_number": line_number,
                 "requires_manual_review": True,
             })
-    # Preserve repeated rows: duplicate course codes can be legitimate separate
-    # entries/attempts in an official result table. Never collapse table rows.
     return {
         "course_candidates": candidates,
         "candidate_count": len(candidates),
