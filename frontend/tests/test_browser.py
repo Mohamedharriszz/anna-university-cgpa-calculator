@@ -62,6 +62,26 @@ def _mock_api(page):
         ),
     )
     page.route(
+        "**/api/v1/extract",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "course_candidates": [{
+                    "course_code_candidate": "MA3151",
+                    "grade_candidate": "A+",
+                    "result_candidate": "PASS",
+                    "semester_candidate": 1,
+                    "source_line": "MA3151 Matrices and Calculus A+",
+                    "source_line_number": 1,
+                    "ocr_calibration": {"engine": "synthetic-browser-fixture"},
+                }],
+                "raw_text": "MA3151 Matrices and Calculus A+",
+                "ocr_provider": "synthetic-browser-fixture",
+            }),
+        ),
+    )
+    page.route(
         "**/api/v1/extract/batch",
         lambda route: route.fulfill(
             status=200,
@@ -138,9 +158,10 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     page, page_errors = browser_page
     _mock_api(page)
 
-    # Empty upload is rejected in the browser before an API request.
-    page.locator("#extract").click()
-    assert "Choose at least one result file" in page.locator("#status").inner_text()
+    # The single-semester card starts disabled until a file is selected.
+    upload_card = page.locator("#semesterCards .semester-card").first
+    upload_button = upload_card.get_by_role("button", name="Upload & extract")
+    assert upload_button.is_disabled()
 
     # Resolve academic context using a deterministic test response.
     page.locator("#joiningYear").select_option("2023")
@@ -150,23 +171,14 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
     assert "Calculation remains disabled" in page.locator("#regulationStatus").inner_text()
 
-    # Upload a synthetic PDF and render one candidate record.
-    page.locator("#files").set_input_files({
+    upload_card.locator('input[type="file"]').set_input_files({
         "name": "semester-1.pdf",
         "mimeType": "application/pdf",
         "buffer": b"%PDF-1.4 synthetic browser fixture",
     })
-    page.locator("#extract").click()
+    upload_card.get_by_role("button", name="Upload & extract").click()
     row_locator = page.locator("#review tr[data-filename]")
-    try:
-        row_locator.wait_for(timeout=8000)
-    except Exception as error:
-        raise AssertionError(
-            "Synthetic extraction did not render a review row. "
-            f"Status={page.locator('#status').inner_text()!r}; "
-            f"files={page.locator('#fileList').inner_text()!r}; "
-            f"browser_errors={page_errors!r}"
-        ) from error
+    row_locator.wait_for(timeout=8000)
     row = row_locator.first
     assert row.locator('input[type="text"]').first.input_value() == "MA3151"
     assert "MA3151 Matrices and Calculus A+" in page.locator("#raw").inner_text()
@@ -195,29 +207,29 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     with page.expect_download() as download_info:
         export_button.click()
     download = download_info.value
-    saved_path = download.path()
-    payload = json.loads(Path(saved_path).read_text(encoding="utf-8"))
+    payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
     assert payload["review_status"] == "human_reviewed_extraction_not_academically_verified"
     assert payload["records"][0]["grade"] == "O"
     assert "Do not use it as an official CGPA calculation" in payload["warning"]
 
-    # Print control is gated by the same human-review condition.
     page.evaluate("window.print = () => { window.__printCalled = true; }")
     page.locator("#printReview").click()
     assert page.evaluate("window.__printCalled === true")
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
-def test_chromium_upload_batch_limit(browser_page):
+def test_chromium_single_file_size_limit(browser_page):
     page, page_errors = browser_page
-    files = [
-        {"name": f"semester-{index}.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"}
-        for index in range(9)
-    ]
-    page.locator("#files").set_input_files(files)
-    page.locator("#extract").click()
-    assert "Maximum 8 files per batch" in page.locator("#status").inner_text()
+    card = page.locator("#semesterCards .semester-card").first
+    card.locator('input[type="file"]').set_input_files({
+        "name": "oversized-semester.pdf",
+        "mimeType": "application/pdf",
+        "buffer": b"%PDF" + (b"x" * (12 * 1024 * 1024 + 1)),
+    })
+    card.get_by_role("button", name="Upload & extract").click()
+    assert "exceeds the 12 MB limit" in card.locator(".status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
 
 def test_chromium_drag_drop_and_reduced_motion(browser_page):
     page, page_errors = browser_page
@@ -299,50 +311,39 @@ def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height)
         context.close()
         browser.close()
 
-def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(browser_page):
+def test_chromium_semester_upload_reports_processing_and_completion(browser_page):
     page, page_errors = browser_page
-
-    # Delay the real XHR send without blocking Playwright's event loop.
-    # A synchronous sleep inside a route callback prevents Chromium from
-    # painting the overlay, making the original test timing-dependent.
-    page.evaluate(
-        """() => {
-            const originalSend = XMLHttpRequest.prototype.send;
-            XMLHttpRequest.prototype.send = function(body) {
-                setTimeout(() => originalSend.call(this, body), 700);
-            };
-        }"""
-    )
     page.route(
-        "**/api/v1/extract/batch",
+        "**/api/v1/extract",
         lambda route: route.fulfill(
             status=200,
             content_type="application/json",
             body=json.dumps({
-                "file_count": 1,
-                "successful_files": 1,
-                "candidate_count": 0,
-                "course_candidates": [],
-                "files": [{"filename": "semester-1.pdf", "status": "extracted", "result": {"raw_text": ""}}],
-                "submission_audit": {"review_required": True, "warnings": []},
+                "course_candidates": [{
+                    "course_code_candidate": "MA3151",
+                    "grade_candidate": "A+",
+                    "result_candidate": "PASS",
+                    "semester_candidate": 1,
+                    "source_line": "MA3151 A+ PASS",
+                    "source_line_number": 1,
+                }],
+                "raw_text": "MA3151 A+ PASS",
             }),
         ),
     )
-    page.locator("#files").set_input_files({
+    card = page.locator("#semesterCards .semester-card").first
+    card.locator('input[type="file"]').set_input_files({
         "name": "semester-1.pdf",
         "mimeType": "application/pdf",
         "buffer": b"%PDF-1.4 synthetic browser fixture",
     })
-    page.locator("#extract").click()
-
-    overlay = page.locator("#processingOverlay")
-    overlay.wait_for(state="visible", timeout=5000)
-    assert page.get_by_role("heading", name="Reading your result files").is_visible()
-    assert page.locator("#processingMessage").inner_text().startswith(("Uploading", "Upload complete"))
-    assert page.locator(".processing-track span").is_visible()
-
-    overlay.wait_for(state="hidden", timeout=8000)
+    card.get_by_role("button", name="Upload & extract").click()
+    page.locator("#semesterCards .semester-state.done").wait_for(timeout=8000)
+    assert "1 / 1 semesters processed" in page.locator("#semesterProgress").inner_text()
+    assert "Semester 1 completed" in page.locator("#semesterStatus").inner_text()
+    assert page.locator("#review tr[data-filename]").count() == 1
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
 
 def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(browser_page):
     page, page_errors = browser_page
