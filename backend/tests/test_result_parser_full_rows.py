@@ -38,3 +38,15 @@ def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o()
     assert row["grade_candidate"] is None
     assert row["grade_raw_candidate"] == "0"
     assert "O (Outstanding)" in row["grade_review_hint"]
+
+def test_preserves_outstanding_u_grade_and_ra_result_tokens():
+    parsed = parse_result_text(
+        "Semester | Subject Code | Grade | Result\\n"
+        "05 | CCS333 | O | PASS\\n"
+        "05 | CCS334 | U | RA"
+    )
+    rows = parsed["course_candidates"]
+    assert [(row["grade_candidate"], row["result_candidate"]) for row in rows] == [
+        ("O", "PASS"),
+        ("U", "RA"),
+    ]
