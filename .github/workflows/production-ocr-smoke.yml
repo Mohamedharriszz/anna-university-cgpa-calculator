@@ -86,6 +86,46 @@ jobs:
           assert single_body.get("submission_audit", {}).get("review_required") is True
           print("PASS: production multi-page PDF upload and extraction response")
 
+          # A raster image exercises the actual OCR path, not only embedded PDF text.
+          from PIL import Image, ImageDraw, ImageFont
+          image = Image.new("RGB", (1400, 500), "white")
+          draw = ImageDraw.Draw(image)
+          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          font = ImageFont.truetype(font_path, 62)
+          draw.text((70, 70), "ANNA UNIVERSITY", fill="black", font=font)
+          draw.text((70, 190), "SEMESTER I", fill="black", font=font)
+          draw.text((70, 310), "MA3151 MATRICES AND CALCULUS A+ 4", fill="black", font=font)
+          image_bytes = io.BytesIO()
+          image.save(image_bytes, format="PNG")
+          image_payload = image_bytes.getvalue()
+
+          image_response = session.post(
+              base + "/api/v1/extract",
+              files={"file": ("production-smoke.png", image_payload, "image/png")},
+              timeout=120,
+          )
+          image_response.raise_for_status()
+          image_body = image_response.json()
+          assert image_body.get("document_type") == "image", image_body
+          assert image_body.get("page_count") == 1, image_body
+          assert isinstance(image_body.get("tokens"), list), image_body
+          assert image_body.get("submission_audit", {}).get("review_required") is True
+          print("PASS: production PNG upload traverses OCR and returns review-only candidates")
+
+          scanned_pdf = io.BytesIO()
+          image.save(scanned_pdf, format="PDF", resolution=180.0)
+          scanned_response = session.post(
+              base + "/api/v1/extract",
+              files={"file": ("production-scanned.pdf", scanned_pdf.getvalue(), "application/pdf")},
+              timeout=120,
+          )
+          scanned_response.raise_for_status()
+          scanned_body = scanned_response.json()
+          assert scanned_body.get("document_type") == "pdf", scanned_body
+          assert scanned_body.get("page_count") == 1, scanned_body
+          assert isinstance(scanned_body.get("ocr_pages"), list), scanned_body
+          print("PASS: production scanned-PDF upload traverses PDF OCR fallback")
+
           batch = session.post(
               base + "/api/v1/extract/batch",
               files=[
