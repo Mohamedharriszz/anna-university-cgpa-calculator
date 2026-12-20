@@ -174,9 +174,10 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     # Catalogue lookup is provenance-only, never calculation approval.
     row.get_by_role("button", name="Check course").click()
     page.wait_for_function(
-        "() => document.querySelector('.lookup-status')?.textContent.includes('4 credits')"
+        "() => document.querySelector('#review tr[data-filename] td:nth-child(7) span')?.textContent.includes('4 credits')"
     )
-    assert "4 credits" in row.locator(".lookup-status").inner_text()
+    assert "Matrices and Calculus" in row.locator("td:nth-child(6)").inner_text()
+    assert "4 credits" in row.locator("td:nth-child(7)").inner_text()
     assert "calculation locked" in row.locator(".lookup-status").inner_text()
 
     review_checkbox = row.locator('input[type="checkbox"]')
