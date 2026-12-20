@@ -290,7 +290,7 @@ const semesterProgress=document.getElementById('semesterProgress');
 const semesterHint=document.getElementById('semesterHint');
 const semesterResults=new Map();
 let semesterMode='single';
-function setSemesterStatus(message,kind){semesterStatus.textContent=message;semesterStatus.className='status'+(kind?' '+kind);}
+function setSemesterStatus(message,kind){semesterStatus.textContent=message;semesterStatus.className='status'+(kind?' '+kind:'');}
 function activeSemesterCount(){return semesterMode==='single'?1:Number(semesterCountSelect.value);}
 function selectedSemesterNumbers(){return Array.from(semesterCards.querySelectorAll('.semester-select')).map(select=>Number(select.value));}
 function refreshSemesterSummary(){const selected=selectedSemesterNumbers();let done=0;for(const semester of selected)if(semesterResults.has(semester))done++;semesterProgress.textContent=done+' / '+selected.length+' semesters processed';semesterHint.textContent=done===selected.length?'All selected semester files have been processed. Review the combined subject table below.':(selected.length-done)+' semester upload(s) remaining. You can complete them one at a time.';}
