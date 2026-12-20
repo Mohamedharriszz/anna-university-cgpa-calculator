@@ -3,6 +3,7 @@ import asyncio
 import logging
 import math
 import threading
+import time
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -368,9 +369,11 @@ async def extract_batch(files:list[UploadFile]=File(...)):
             await upload.close()
 
     async def process_one(filename: str, data: bytes):
+        started=time.perf_counter()
         try:
             result=await _extract_document_bounded(filename,data)
-            return {"filename":filename,"status":"extracted","result":result}
+            result["processing_ms"]=round((time.perf_counter()-started)*1000)
+            return {"filename":filename,"status":"extracted","result":result,"processing_ms":result["processing_ms"]}
         except (ValueError,RuntimeError) as exc:
             return {"filename":filename,"status":"error","error":str(exc)}
         except Exception:
