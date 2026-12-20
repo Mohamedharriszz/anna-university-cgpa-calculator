@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -100,3 +101,22 @@ def test_jsonl_loader_accepts_missing_prediction_as_an_ocr_miss(tmp_path):
     result = evaluate_records(records)
     assert result["course_code"]["missing_predictions"] == 1
     assert result["semester"]["missing_predictions"] == 1
+
+
+def test_real_result_benchmark_notebook_json_and_python_cells_are_valid():
+    repo_root = Path(__file__).resolve().parents[2]
+    notebook_path = repo_root / "notebooks" / "Anna_Real_Result_OCR_Benchmark.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    assert notebook["nbformat"] == 4
+    assert len(notebook["cells"]) >= 7
+
+    for index, cell in enumerate(notebook["cells"]):
+        if cell.get("cell_type") != "code":
+            continue
+        source = "".join(cell.get("source", []))
+        # Strip top-level IPython shell escapes; the remaining Python must compile.
+        python_source = "\n".join(
+            line for line in source.splitlines()
+            if not line.lstrip().startswith("!")
+        )
+        compile(python_source, f"{notebook_path.name}:cell-{index}", "exec")
