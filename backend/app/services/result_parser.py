@@ -128,6 +128,33 @@ def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict]
     return candidates, index
 
 
+def _annotate_possible_duplicates(candidates: list[dict]) -> None:
+    """Flag exact repeated result rows within this one source document.
+
+    Rows remain separate. Different grades, results, or semesters are distinct
+    attempts and are never grouped together.
+    """
+    groups = {}
+    for index, row in enumerate(candidates):
+        key = (
+            row.get("course_code_candidate"),
+            row.get("semester_candidate"),
+            row.get("grade_candidate"),
+            row.get("result_candidate"),
+        )
+        if all(value is not None for value in key):
+            groups.setdefault(key, []).append(index)
+
+    for indexes in groups.values():
+        if len(indexes) < 2:
+            continue
+        line_numbers = [candidates[index].get("source_line_number") for index in indexes]
+        for index in indexes:
+            candidates[index]["possible_duplicate_in_source"] = True
+            candidates[index]["duplicate_occurrence_count"] = len(indexes)
+            candidates[index]["duplicate_source_line_numbers"] = line_numbers
+
+
 def parse_result_text(raw_text: str) -> dict:
     candidates = []
     current_semester = None
@@ -188,6 +215,8 @@ def parse_result_text(raw_text: str) -> dict:
                 "source_line_number": line_number,
                 "requires_manual_review": True,
             })
+    # One parser invocation represents one uploaded source; never merge attempts across files.
+    _annotate_possible_duplicates(candidates)
     return {
         "course_candidates": candidates,
         "candidate_count": len(candidates),

@@ -154,3 +154,36 @@ Semester Subject Code Grade Result
         ("MX3089", 6, "O", "PASS"),
         ("SBB015", 6, "O", "PASS"),
     ]
+
+
+def test_flags_exact_duplicate_rows_without_removing_either_candidate():
+    text = """Semester | Subject Code | Grade | Result
+05 | CCS335 | B+ | PASS
+05 | CCS335 | B+ | PASS
+"""
+    rows = parse_result_text(text)["course_candidates"]
+    assert len(rows) == 2
+    assert all(row["possible_duplicate_in_source"] is True for row in rows)
+    assert all(row["duplicate_occurrence_count"] == 2 for row in rows)
+    assert rows[0]["duplicate_source_line_numbers"] == [2, 3]
+
+
+def test_does_not_flag_different_semesters_or_grades_as_exact_duplicates():
+    text = """Semester | Subject Code | Grade | Result
+05 | CCS335 | U | RA
+05 | CCS335 | B+ | PASS
+04 | CCS335 | B+ | PASS
+"""
+    rows = parse_result_text(text)["course_candidates"]
+    assert len(rows) == 3
+    assert all(row.get("possible_duplicate_in_source") is not True for row in rows)
+
+
+def test_duplicate_detection_is_scoped_to_each_source_parse():
+    text = """Semester | Subject Code | Grade | Result
+05 | CCS335 | B+ | PASS
+"""
+    first = parse_result_text(text)["course_candidates"][0]
+    second = parse_result_text(text)["course_candidates"][0]
+    assert first.get("possible_duplicate_in_source") is not True
+    assert second.get("possible_duplicate_in_source") is not True
