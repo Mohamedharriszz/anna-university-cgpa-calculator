@@ -649,3 +649,6 @@ def test_catalogue_coverage_endpoint_reports_review_only_status(catalogue_id):
 
 
 def test_catalogue_coverage_endpoint_rejects_unknown_catalogue():
+    response = client.get("/api/v1/catalogues/not-a-catalogue/coverage")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Unknown catalogue version"
