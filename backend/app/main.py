@@ -1,4 +1,5 @@
 from pathlib import Path
+import asyncio
 import math
 import threading
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
@@ -346,31 +347,41 @@ async def extract_batch(files:list[UploadFile]=File(...)):
         raise HTTPException(status_code=400,detail="A batch can contain at most 8 files")
 
     total_bytes=0
-    results=[]
-    all_candidates=[]
+    payloads=[]
     try:
+        # Read and validate the bounded batch before starting OCR. This keeps the
+        # aggregate-size guard deterministic and lets the two-worker OCR limiter
+        # process independent files concurrently without unbounded task creation.
         for upload in files:
             filename=upload.filename or "upload"
-            try:
-                data=await upload.read(MAX_UPLOAD_BYTES+1)
-                total_bytes+=len(data)
-                if total_bytes>48*1024*1024:
-                    raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
-                result=await _extract_document_bounded(filename,data)
-                for candidate in result.get("course_candidates",[]):
-                    candidate["filename"]=filename
-                    all_candidates.append(candidate)
-                results.append({"filename":filename,"status":"extracted","result":result})
-            except HTTPException:
-                raise
-            except (ValueError,RuntimeError) as exc:
-                results.append({"filename":filename,"status":"error","error":str(exc)})
-            finally:
-                await upload.close()
+            data=await upload.read(MAX_UPLOAD_BYTES+1)
+            total_bytes+=len(data)
+            if len(data)>MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413,detail=f"{filename} exceeds the 12 MB per-file limit")
+            if total_bytes>48*1024*1024:
+                raise HTTPException(status_code=413,detail="Combined batch exceeds 48 MB")
+            payloads.append((filename,data))
     finally:
-        # Close every upload, including files not reached after an early batch-limit failure.
         for upload in files:
             await upload.close()
+
+    async def process_one(filename: str, data: bytes):
+        try:
+            result=await _extract_document_bounded(filename,data)
+            return {"filename":filename,"status":"extracted","result":result}
+        except (ValueError,RuntimeError) as exc:
+            return {"filename":filename,"status":"error","error":str(exc)}
+
+    # _ocr_semaphore caps actual OCR work at two documents per worker process.
+    # gather preserves input order while allowing the CPU-bound work to overlap.
+    results=await asyncio.gather(*(process_one(filename,data) for filename,data in payloads))
+    all_candidates=[]
+    for item in results:
+        if item["status"]=="extracted":
+            filename=item["filename"]
+            for candidate in item["result"].get("course_candidates",[]):
+                candidate["filename"]=filename
+                all_candidates.append(candidate)
 
     return {
         "file_count":len(files),
