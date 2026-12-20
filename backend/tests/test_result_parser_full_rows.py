@@ -46,7 +46,7 @@ Semester\tSubject Code\tGrade\tResult
 
 
 def test_does_not_invent_missing_grade_or_semester():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | CCS353 | [unclear] | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | CCS353 | [unclear] | PASS")
     row = parsed["course_candidates"][0]
     assert row["semester_candidate"] == 6
     assert row["grade_candidate"] is None
@@ -54,7 +54,7 @@ def test_does_not_invent_missing_grade_or_semester():
 
 
 def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | MX3689 | 0 | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | MX3689 | 0 | PASS")
     row = parsed["course_candidates"][0]
     assert row["grade_candidate"] is None
     assert row["grade_raw_candidate"] == "0"
@@ -63,8 +63,8 @@ def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o()
 
 def test_preserves_outstanding_u_grade_and_ra_result_tokens():
     parsed = parse_result_text(
-        "Semester | Subject Code | Grade | Result\\n"
-        "05 | CCS333 | O | PASS\\n"
+        "Semester | Subject Code | Grade | Result\n"
+        "05 | CCS333 | O | PASS\n"
         "05 | CCS334 | U | RA"
     )
     rows = parsed["course_candidates"]
