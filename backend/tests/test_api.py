@@ -357,6 +357,10 @@ def test_2020_21_non_autonomous_affiliated_cohort_maps_to_r2017_not_new_regulati
     assert mapping["admission_cohort"]=="2020-2021"
     assert mapping["enabled"] is False and mapping["calculation_api_ready"] is False
     assert "not a separate R2020 regulation" in mapping["scope"]
+    assert mapping["source"]["url"].endswith("00.%20UG%20%28Aff%29%20Reg%20%282017%29%20-%205.9.18.pdf")
+    assert mapping["source"]["clauses"] == ["1"]
+    assert any("VC 30.21" in item["clauses"][0] for item in mapping["supporting_sources"])
+    assert any("2021-10-01" in item["url"] for item in mapping["supporting_sources"])
 
 def test_resolve_regulation_api_maps_2020_cohort_to_r2017_and_never_enables_calculation():
     response=client.post("/api/v1/resolve-regulation",json={"admission_academic_year":"2020-21","institution_type":"non_autonomous_affiliated"})
