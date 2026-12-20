@@ -187,3 +187,29 @@ def test_duplicate_detection_is_scoped_to_each_source_parse():
     second = parse_result_text(text)["course_candidates"][0]
     assert first.get("possible_duplicate_in_source") is not True
     assert second.get("possible_duplicate_in_source") is not True
+
+
+def test_preserves_unrecognised_single_letter_grades_g_and_h_for_manual_review():
+    text = """Semester | Subject Code | Grade | Result
+06 | CCS353 | G | PASS
+06 | CCS354 | H | PASS
+"""
+    rows = parse_result_text(text)["course_candidates"]
+    assert [row["grade_candidate"] for row in rows] == ["G", "H"]
+    assert all("manual review only" in row["grade_review_hint"] for row in rows)
+    assert all(row["requires_manual_review"] is True for row in rows)
+
+
+def test_vertical_table_preserves_unrecognised_single_letter_grade_for_manual_review():
+    text = """Semester
+Subject Code
+Grade
+Result
+06
+CCS353
+H
+PASS
+"""
+    row = parse_result_text(text)["course_candidates"][0]
+    assert row["grade_candidate"] == "H"
+    assert "manual review only" in row["grade_review_hint"]
