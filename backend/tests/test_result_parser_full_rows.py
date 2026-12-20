@@ -24,8 +24,29 @@ Semester | Subject Code | Grade | Result
     assert all(row["result_candidate"] == "PASS" for row in parsed["course_candidates"])
 
 
+def test_parses_tab_delimited_ocr_rows_with_zero_padded_semesters():
+    text = """Result for Nov. / Dec. Examination, 2025
+Semester\tSubject Code\tGrade\tResult
+05\tAD3501\tA\tPASS
+05\tAD3511\tO\tPASS
+05\tAD3512\tO\tPASS
+04\tAD3491\tA\tPASS
+04\tGE3451\tA+\tPASS
+"""
+    parsed = parse_result_text(text)
+    rows = parsed["course_candidates"]
+    assert len(rows) == 5
+    assert [(row["course_code_candidate"], row["semester_candidate"], row["grade_candidate"], row["result_candidate"]) for row in rows] == [
+        ("AD3501", 5, "A", "PASS"),
+        ("AD3511", 5, "O", "PASS"),
+        ("AD3512", 5, "O", "PASS"),
+        ("AD3491", 4, "A", "PASS"),
+        ("GE3451", 4, "A+", "PASS"),
+    ]
+
+
 def test_does_not_invent_missing_grade_or_semester():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | CCS353 | [unclear] | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | CCS353 | [unclear] | PASS")
     row = parsed["course_candidates"][0]
     assert row["semester_candidate"] == 6
     assert row["grade_candidate"] is None
@@ -33,16 +54,17 @@ def test_does_not_invent_missing_grade_or_semester():
 
 
 def test_preserves_zero_as_ambiguous_grade_instead_of_silently_converting_to_o():
-    parsed = parse_result_text("Semester | Subject Code | Grade | Result\n06 | MX3689 | 0 | PASS")
+    parsed = parse_result_text("Semester | Subject Code | Grade | Result\\n06 | MX3689 | 0 | PASS")
     row = parsed["course_candidates"][0]
     assert row["grade_candidate"] is None
     assert row["grade_raw_candidate"] == "0"
     assert "O (Outstanding)" in row["grade_review_hint"]
 
+
 def test_preserves_outstanding_u_grade_and_ra_result_tokens():
     parsed = parse_result_text(
-        "Semester | Subject Code | Grade | Result\n"
-        "05 | CCS333 | O | PASS\n"
+        "Semester | Subject Code | Grade | Result\\n"
+        "05 | CCS333 | O | PASS\\n"
         "05 | CCS334 | U | RA"
     )
     rows = parsed["course_candidates"]
@@ -50,6 +72,7 @@ def test_preserves_outstanding_u_grade_and_ra_result_tokens():
         ("O", "PASS"),
         ("U", "RA"),
     ]
+
 
 def test_preserves_grades_and_results_in_stacked_vertical_ocr_table():
     text = """Result for Nov. / Dec. Examination, 2023
