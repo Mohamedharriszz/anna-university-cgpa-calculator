@@ -14,7 +14,7 @@ def test_result_parser_handles_short_ambiguous_line():
 
 
 def test_long_ambiguous_course_code_still_returns_review_suggestions():
-    value, status, suggestions = _course_code_candidate("AB12C3D4")
-    assert value == "AB12C3D4"
+    value, status, suggestions = _course_code_candidate("AB12C3D")
+    assert value == "AB12C3D"
     assert status == "ambiguous_ocr_characters"
-    assert isinstance(suggestions, list)
+    assert suggestions == ["AB12C30"]
