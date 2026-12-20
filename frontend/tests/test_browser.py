@@ -56,6 +56,7 @@ def _mock_api(page):
                 "ruleset_id": "AU_R2021_UG",
                 "curriculum_id": "r2021",
                 "calculation_enabled": False,
+                "reason": "Candidate mapping only; calculation remains disabled.",
             }),
         ),
     )
@@ -107,12 +108,13 @@ def test_chromium_responsive_layout_and_calculation_lock(browser_page):
     assert page.get_by_role("heading", name="Your academic journey, made clearer.").is_visible()
     assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
     assert "CGPA calculation stays unavailable" in page.locator("#calculationPanel").inner_text()
-    assert page.locator('label[for="admissionYear"]').count() == 1
+    assert page.locator('label[for="joiningYear"]').count() == 1
+    assert page.locator("#institutionType").input_value() == "non_autonomous_affiliated"
     assert page.locator('label[for="institutionType"]').count() == 1
     assert page.locator('label[for="files"]').count() == 1
 
-    page.locator("#admissionYear").focus()
-    assert page.evaluate("document.activeElement.id") == "admissionYear"
+    page.locator("#joiningYear").focus()
+    assert page.evaluate("document.activeElement.id") == "joiningYear"
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.id") == "institutionType"
     assert page.locator("#status").get_attribute("role") == "status"
@@ -140,8 +142,9 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     assert "Choose at least one result file" in page.locator("#status").inner_text()
 
     # Resolve academic context using a deterministic test response.
-    page.locator("#admissionYear").select_option("2023-24")
-    page.locator("#institutionType").select_option("non_autonomous_affiliated")
+    page.locator("#joiningYear").select_option("2023")
+    assert page.locator("#batchDisplay").inner_text().startswith("2023–2027")
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
     page.locator("#resolveRegulation").click()
     page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
     assert "Calculation remains disabled" in page.locator("#regulationStatus").inner_text()
@@ -287,8 +290,8 @@ def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height)
         nav.get_by_role("link", name="Upload results").click()
         assert page.url.endswith("#uploadPanel")
 
-        page.locator("#admissionYear").focus()
-        assert page.evaluate("document.activeElement.id") == "admissionYear"
+        page.locator("#joiningYear").focus()
+        assert page.evaluate("document.activeElement.id") == "joiningYear"
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.id") == "institutionType"
 
