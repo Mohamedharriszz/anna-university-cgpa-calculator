@@ -44,8 +44,8 @@ def _row_candidate(semester_raw: str, code_raw: str, grade_raw: str, result_raw:
     if semester is None or not code:
         return None
     grade_raw = grade_raw.strip().upper()
-    grade = grade_raw if grade_raw in GRADE_TOKENS else None
-    hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
+    grade = grade_raw if grade_raw in GRADE_TOKENS else (grade_raw if re.fullmatch(r"[A-Z]", grade_raw) else None)
+    hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it." if grade_raw and grade_raw not in GRADE_TOKENS and grade is not None else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None)))
     result_token = result_raw.strip().upper()
     result = result_token if result_token in RESULT_TOKENS else None
     return {
@@ -107,8 +107,8 @@ def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict]
         else:
             index += 1
             result = lines[index].strip().upper() if index < len(lines) and lines[index].strip().upper() in RESULT_TOKENS else None
-        grade = grade_raw if grade_raw in GRADE_TOKENS else None
-        hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None))
+        grade = grade_raw if grade_raw in GRADE_TOKENS else (grade_raw if re.fullmatch(r"[A-Z]", grade_raw) else None)
+        hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it." if grade_raw and grade_raw not in GRADE_TOKENS and grade is not None else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None)))
         candidates.append({
             "course_code_candidate": code,
             "course_code_status": code_status,
