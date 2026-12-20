@@ -186,9 +186,9 @@ def test_r2021_ai_ds_fixed_course_codes_and_credits_match_official_semester_tabl
         },
         5: {
             "AD3501": "3", "CW3551": "3", "CS3551": "3", "CCS334": "3",
-            "AD3511": "2", "AD3512": "2",
+            "AD3511": "2", "AD3512": "2", "MX3084": "0",
         },
-        6: {"CS3691": "4"},
+        6: {"CS3691": "4", "MX3089": "0"},
         7: {"GE3791": "2"},
         8: {"AD3811": "10"},
     }
@@ -481,7 +481,7 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
     "catalogue_id,expected_rows",
     [
         ("r2017", 61),
-        ("r2021", 114),
+        ("r2021", 116),
         ("r2025_2025_26", 61),
         ("r2025_rev1_2026_27", 62),
     ],
