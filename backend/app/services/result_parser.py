@@ -79,7 +79,7 @@ def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict]
         if upper in {"SEMESTER", "SUBJECT CODE", "GRADE", "RESULT"}:
             index += 1
             continue
-        if upper in {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"} or re.fullmatch(r"[1-8]", upper):
+        if upper in {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"} or re.fullmatch(r"0?[1-8]", upper):
             pending_semester = _semester_value(upper)
             index += 1
             continue
