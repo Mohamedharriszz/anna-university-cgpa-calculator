@@ -115,7 +115,7 @@ def test_real_result_benchmark_notebook_json_and_python_cells_are_valid():
             continue
         source = "".join(cell.get("source", []))
         # Strip top-level IPython shell escapes; the remaining Python must compile.
-        python_source = "\\n".join(
+        python_source = "\n".join(
             line for line in source.splitlines()
             if not line.lstrip().startswith("!")
         )
