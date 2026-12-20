@@ -391,3 +391,25 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
     assert rows.nth(2).locator("td").nth(2).locator("input").input_value() == "U"
     assert rows.nth(2).locator("td").nth(3).locator("input").input_value() == "RA"
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_navigation_active_state(browser_page):
+    page, page_errors = browser_page
+    links = page.locator(".nav a")
+    for index in range(links.count()):
+        link = links.nth(index)
+        href = link.get_attribute("href")
+        link.click()
+        assert page.locator(".nav a.active").get_attribute("href") == href
+        assert page.locator(".mobile-nav a.active").get_attribute("href") == href
+        assert page.locator(".nav a[aria-current='location']").get_attribute("href") == href
+
+    page.set_viewport_size({"width": 360, "height": 800})
+    for index in range(page.locator(".mobile-nav a").count()):
+        link = page.locator(".mobile-nav a").nth(index)
+        href = link.get_attribute("href")
+        link.click()
+        assert page.locator(".mobile-nav a.active").get_attribute("href") == href
+        assert page.locator(".nav a.active").get_attribute("href") == href
+
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
