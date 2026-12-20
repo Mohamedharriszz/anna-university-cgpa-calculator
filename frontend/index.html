@@ -100,7 +100,7 @@ function formatSize(bytes){return bytes<1024*1024?(bytes/1024).toFixed(0)+' KB':
 async function readApiResponse(response){
  const type=(response.headers.get('content-type')||'').toLowerCase();
  if(!type.includes('application/json')){
-  const preview=(await response.text()).slice(0,140).replace(/\\s+/g,' ').trim();
+  const preview=(await response.text()).slice(0,140).replace(/\s+/g,' ').trim();
   throw new Error('The API returned a non-JSON response (HTTP '+response.status+'). '+(preview?'Response begins: '+preview:'Check the backend URL and deployment.'));
  }
  try{return await response.json()}catch(_){throw new Error('The API returned invalid JSON (HTTP '+response.status+'). Check the backend logs.')}
