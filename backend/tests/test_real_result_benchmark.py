@@ -22,7 +22,7 @@ def test_six_real_result_screenshots_match_labelled_table_rows():
                 f'{row["grade"]} | {row["result"]}'
             )
 
-        parsed = parse_result_text("\\n".join(lines))
+        parsed = parse_result_text("\n".join(lines))
         actual = parsed["course_candidates"]
         assert len(actual) == len(expected), examination["session"]
         assert [
