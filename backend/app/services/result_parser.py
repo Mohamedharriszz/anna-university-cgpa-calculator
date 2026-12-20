@@ -1,11 +1,11 @@
 import re
 
-COURSE_CODE_RE = re.compile(r"\\b(?:[A-Z]{2}\\d{2}[A-Z]\\d{2}|[A-Z]{2,4}\\d{3,5}[A-Z]?)\\b", re.IGNORECASE)
+COURSE_CODE_RE = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z]\d{2}|[A-Z]{2,4}\d{3,5}[A-Z]?)\b", re.IGNORECASE)
 GRADE_TOKENS = {"O", "A+", "A", "B+", "B", "C+", "C", "S", "U", "RA", "SA", "WD", "W", "WC"}
 RESULT_TOKENS = {"PASS", "FAIL", "ABSENT", "WITHHELD", "RA", "SA", "WH"}
-AMBIGUOUS_CODE_RE = re.compile(r"\\b[A-Z0-9]{6,10}\\b", re.IGNORECASE)
+AMBIGUOUS_CODE_RE = re.compile(r"\b[A-Z0-9]{6,10}\b", re.IGNORECASE)
 OCR_DIGIT_CONFUSIONS = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8"}
-SEMESTER_RE = re.compile(r"\\b(?:SEMESTER|SEM)\\s*[-:]?\\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\\b", re.IGNORECASE)
+SEMESTER_RE = re.compile(r"\b(?:SEMESTER|SEM)\s*[-:]?\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])\b", re.IGNORECASE)
 ROMAN_TO_INT = {"I":1,"II":2,"III":3,"IV":4,"V":5,"VI":6,"VII":7,"VIII":8}
 
 
@@ -67,8 +67,8 @@ def _table_row(line: str):
     """Parse pipe-delimited or tab-delimited Anna University result rows."""
     if "|" in line:
         parts = [part.strip() for part in line.strip().strip("|").split("|")]
-    elif "\\t" in line:
-        parts = [part.strip() for part in line.split("\\t") if part.strip()]
+    elif "\t" in line:
+        parts = [part.strip() for part in line.split("\t") if part.strip()]
     else:
         return None
     if len(parts) < 4:
