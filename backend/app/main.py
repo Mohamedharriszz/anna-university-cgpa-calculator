@@ -404,8 +404,17 @@ async def extract_batch(files:list[UploadFile]=File(...)):
 def catalogues(): return list_catalogues()
 @app.get("/api/v1/catalogues/{catalogue_id}/coverage")
 def catalogue_coverage(catalogue_id: str):
+    # Public catalogue IDs are stable, descriptive IDs returned by
+    # GET /api/v1/catalogues. The coverage service uses internal file keys.
+    catalogue_keys = {
+        "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT": "r2017",
+        "AU_BTECH_AIDS_R2021_REVISED_CURRENT": "r2021",
+        "AU_BTECH_AIDS_R2025_2025_26": "r2025_2025_26",
+        "AU_BTECH_AIDS_R2025_REV1_2026_27": "r2025_rev1_2026_27",
+    }
+    internal_id = catalogue_keys.get(catalogue_id, catalogue_id)
     try:
-        return catalogue_coverage_report(catalogue_id)
+        return catalogue_coverage_report(internal_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Unknown catalogue version") from exc
 @app.get("/api/v1/catalogue/ai-ds/r2017/{course_code}")
