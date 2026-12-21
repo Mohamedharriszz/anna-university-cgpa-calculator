@@ -1,0 +1,190 @@
+"""Calculation-policy invariants for Anna University affiliated UG rulesets.
+
+These tests validate stored policy metadata and the deterministic calculator
+without enabling any official regulation or catalogue.
+"""
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from app.services.calculator import calculate_gpa, calculate_cgpa
+
+
+REGISTRY_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "app"
+    / "regulations"
+    / "registry.json"
+)
+
+
+def _rulesets():
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    return {
+        item["id"]: item
+        for item in registry["rulesets"]
+        if item["id"] in {
+            "AU_R2017_UG",
+            "AU_R2021_UG",
+            "AU_R2025_UG_AFFILIATED",
+        }
+    }
+
+
+def test_supported_ruleset_policy_metadata_is_internally_consistent():
+    rulesets = _rulesets()
+    assert set(rulesets) == {
+        "AU_R2017_UG",
+        "AU_R2021_UG",
+        "AU_R2025_UG_AFFILIATED",
+    }
+
+    for ruleset in rulesets.values():
+        policy = ruleset["calculation_policy"]
+        grade_points = ruleset["grade_points"]
+        excluded = set(policy["excluded_grades"])
+        zero_point = set(policy["zero_point_grades"])
+
+        assert excluded.isdisjoint(zero_point)
+        assert excluded <= set(grade_points)
+        assert zero_point <= set(grade_points)
+        assert all(Decimal(str(grade_points[g])) == 0 for g in zero_point)
+        assert all(Decimal(str(value)).is_finite() for value in grade_points.values())
+        assert policy["formula"] == "weighted_average_grade_points_by_credits"
+        assert policy["rounding"] == "two_decimal_places"
+        # Research-only policy must never be silently promoted by tests.
+        assert ruleset["enabled"] is False
+        assert ruleset["calculation_api_ready"] is False
+
+
+@pytest.mark.parametrize(
+    "ruleset_id,passing_grade,excluded_grade,zero_point_grade",
+    [
+        ("AU_R2017_UG", "O", "RA", "W"),
+        ("AU_R2021_UG", "O", "U", "WD"),
+        ("AU_R2025_UG_AFFILIATED", "S", None, "U"),
+    ],
+)
+def test_grade_policy_exclusion_and_zero_point_semantics(
+    ruleset_id, passing_grade, excluded_grade, zero_point_grade
+):
+    ruleset = dict(_rulesets()[ruleset_id])
+    ruleset["enabled"] = True  # isolated test fixture; registry remains disabled
+
+    grade_points = ruleset["grade_points"]
+    passing_points = Decimal(str(grade_points[passing_grade]))
+
+    # A zero-point registered course stays in the denominator.
+    result = calculate_gpa(
+        [
+            {"grade": passing_grade, "credits": 2},
+            {"grade": zero_point_grade, "credits": 2},
+        ],
+        ruleset,
+    )
+    assert result == (passing_points / 2).quantize(Decimal("0.01"))
+
+    # Explicitly excluded grade does not contribute credits to the denominator.
+    if excluded_grade is not None:
+        assert calculate_gpa(
+            [
+                {"grade": passing_grade, "credits": 2},
+                {"grade": excluded_grade, "credits": 2},
+            ],
+            ruleset,
+        ) == passing_points.quantize(Decimal("0.01"))
+
+
+@pytest.mark.parametrize(
+    "ruleset_id,zero_grade",
+    [
+        ("AU_R2025_UG_AFFILIATED", "U"),
+        ("AU_R2025_UG_AFFILIATED", "SA"),
+        ("AU_R2025_UG_AFFILIATED", "WC"),
+    ],
+)
+def test_each_r2025_zero_point_grade_remains_in_average(ruleset_id, zero_grade):
+    ruleset = dict(_rulesets()[ruleset_id])
+    ruleset["enabled"] = True
+
+    result = calculate_gpa(
+        [
+            {"grade": "S", "credits": 3},
+            {"grade": zero_grade, "credits": 3},
+        ],
+        ruleset,
+    )
+    assert result == Decimal("5.00")
+
+
+def test_gpa_is_order_independent_and_credit_weighted():
+    ruleset = {
+        "id": "CALCULATOR_TEST_ONLY",
+        "enabled": True,
+        "grade_points": {"S": "10", "A": "8", "C": "5"},
+        "calculation_policy": {"excluded_grades": []},
+    }
+    courses = [
+        {"grade": "S", "credits": 4},
+        {"grade": "A", "credits": 3},
+        {"grade": "C", "credits": 2},
+    ]
+
+    expected = Decimal("8.22")
+    assert calculate_gpa(courses, ruleset) == expected
+    assert calculate_gpa(list(reversed(courses)), ruleset) == expected
+
+
+def test_cgpa_uses_all_attempted_semester_course_credits_not_mean_of_semester_gpas():
+    ruleset = {
+        "id": "CALCULATOR_TEST_ONLY",
+        "enabled": True,
+        "grade_points": {"S": "10", "A": "8"},
+        "calculation_policy": {"excluded_grades": []},
+    }
+    semesters = [
+        [{"grade": "S", "credits": 1}],
+        [{"grade": "A", "credits": 9}],
+    ]
+
+    # Credit-weighted result is 8.20, not the unweighted semester mean of 9.00.
+    assert calculate_cgpa(semesters, ruleset) == Decimal("8.20")
+
+
+
+def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
+    rulesets = _rulesets()
+    expected = {
+        "AU_R2017_UG": {
+            "grade_points": {
+                "O": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6", "RA": "0", "SA": "0", "W": "0",
+            },
+            "excluded": {"RA", "SA"},
+            "zero_point": {"W"},
+        },
+        "AU_R2021_UG": {
+            "grade_points": {
+                "O": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6", "C": "5", "U": "0", "SA": "0", "WD": "0",
+            },
+            "excluded": {"U", "SA"},
+            "zero_point": {"WD"},
+        },
+        "AU_R2025_UG_AFFILIATED": {
+            "grade_points": {
+                "S": "10", "A+": "9", "A": "8", "B+": "7",
+                "B": "6.5", "C+": "6", "C": "5",
+                "U": "0", "SA": "0", "WC": "0",
+            },
+            "excluded": set(),
+            "zero_point": {"U", "SA", "WC"},
+        },
+    }
+    for ruleset_id, policy in expected.items():
+        ruleset = rulesets[ruleset_id]
+        assert ruleset["grade_points"] == policy["grade_points"]
+        assert set(ruleset["calculation_policy"]["excluded_grades"]) == policy["excluded"]
+        assert set(ruleset["calculation_policy"]["zero_point_grades"]) == policy["zero_point"]

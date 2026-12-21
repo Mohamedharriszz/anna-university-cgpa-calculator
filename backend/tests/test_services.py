@@ -211,7 +211,8 @@ def test_r2017_elective_code_lookup_returns_slot_and_provenance():
     oe=lookup_course("OCE551",catalogue_id="r2017")
     assert pe["elective_slot"]=="PE-I" and pe["semester"]==4 and pe["credits"]=="3"
     assert oe["elective_slot"]=="OE-I" and oe["semester"]==5 and oe["credits"]=="3"
-    assert pe["verified"] is False and pe["usable_for_calculation"] is False
+    assert pe["source_verified"] is True and pe["verified"] is True
+    assert pe["calculation_approved"] is False and pe["usable_for_calculation"] is False
     assert oe["source_url"].endswith("08.%20AIDS.pdf")
 
 def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
@@ -221,6 +222,72 @@ def test_r2017_elective_verifier_checks_selected_semester_and_provenance():
     rules={"id":"AU_R2017_UG","enabled":True,"grade_points":{"O":"10"}}
     valid=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":4},catalogue,rules)
     wrong_semester=verify_course({"course_code":"AD8001","grade":"O","credits":3,"semester":5},catalogue,rules)
-    assert valid.valid and any("not approved" in warning for warning in valid.warnings)
+    assert not valid.valid
+    assert "institution-specific elective offering is not verified" in valid.errors
+    assert "student elective registration is not verified" in valid.errors
     assert not wrong_semester.valid
     assert "semester does not match the selected curriculum" in wrong_semester.errors
+
+
+
+def test_live_tesseract_smoke_extracts_synthetic_course_code():
+    import shutil
+    import pytest
+    from PIL import ImageDraw, ImageFont
+    from app.services.ocr import TesseractAdapter, tokens_to_text
+
+    if not shutil.which("tesseract"):
+        pytest.skip("Tesseract binary is not installed")
+    pytest.importorskip("pytesseract")
+
+    image = Image.new("RGB", (1800, 1200), "white")
+    draw = ImageDraw.Draw(image)
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    try:
+        font = ImageFont.truetype(font_path, 110)
+    except OSError:
+        pytest.skip("DejaVu Sans test font is not installed")
+
+    draw.text((100, 150), "SEMESTER I", fill="black", font=font)
+    draw.text((100, 380), "MA3151 A+ 4", fill="black", font=font)
+    tokens = TesseractAdapter().extract(preprocess_image(image))
+    extracted = tokens_to_text(tokens).upper().replace(" ", "")
+    assert "MA3151" in extracted
+    assert "A+" in extracted
+
+
+
+def test_image_validation_rejects_corrupt_and_oversized_pixel_inputs(monkeypatch):
+    from app.services import ocr
+    with pytest.raises(ValueError, match="Unsupported or corrupt image"):
+        validate_image(b"not an image")
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20), "white").save(buffer, format="PNG")
+    monkeypatch.setattr(ocr, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(ValueError, match="30-megapixel safety limit"):
+        validate_image(buffer.getvalue())
+
+
+def test_document_extractor_rejects_empty_oversized_and_unsupported_uploads():
+    from app.services.document_extractor import extract_document, MAX_UPLOAD_BYTES
+    with pytest.raises(ValueError, match="empty or exceeds"):
+        extract_document("result.pdf", b"")
+    with pytest.raises(ValueError, match="empty or exceeds"):
+        extract_document("result.pdf", b"x" * (MAX_UPLOAD_BYTES + 1))
+    with pytest.raises(ValueError, match="Only PDF"):
+        extract_document("result.exe", b"valid bytes")
+
+
+def test_document_extractor_rejects_corrupt_pdf_without_leaking_parser_error():
+    from app.services.document_extractor import extract_document
+    with pytest.raises(ValueError, match="Unreadable or corrupt PDF"):
+        extract_document("result.pdf", b"%PDF-1.7\nnot a valid pdf")
+
+
+def test_pdf_render_scale_rejects_invalid_or_extreme_page_dimensions():
+    from app.services.document_extractor import pdf_render_scale
+    with pytest.raises(ValueError, match="dimensions exceed"):
+        pdf_render_scale(0, 100)
+    with pytest.raises(ValueError, match="dimensions exceed"):
+        pdf_render_scale(10001, 100)
+    assert pdf_render_scale(612, 792) > 0

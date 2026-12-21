@@ -1,0 +1,61 @@
+from PIL import Image
+
+from app.services import ocr_runtime
+
+
+def test_local_provider_uses_cached_paddle_without_gemini(monkeypatch):
+    calls = []
+
+    class Paddle:
+        def extract(self, image):
+            calls.append("paddle")
+            return [ocr_runtime.OCRToken("AU1234", 0.9, (0, 0, 10, 10), "paddleocr")]
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("OCR_PROVIDER", "gemini")
+    monkeypatch.setattr(ocr_runtime, "_paddle_engine", lambda: Paddle())
+    monkeypatch.setattr(ocr_runtime, "_tesseract_engine", lambda: None)
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].text == "AU1234"
+    assert calls == ["paddle"]
+
+
+def test_gemini_is_preferred_when_key_is_configured(monkeypatch):
+    class Gemini:
+        def extract(self, image):
+            return [ocr_runtime.OCRToken("SEMESTER IV", 0.0, None, "gemini")]
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("OCR_PROVIDER", "gemini")
+    monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", Gemini)
+    monkeypatch.setattr(
+        ocr_runtime, "_paddle_engine",
+        lambda: (_ for _ in ()).throw(AssertionError("local fallback should not run")),
+    )
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].engine == "gemini"
+    assert tokens[0].confidence == 0.0
+
+
+def test_gemini_failure_falls_back_to_local_ocr(monkeypatch):
+    class BrokenGemini:
+        def extract(self, image):
+            raise TimeoutError("simulated timeout")
+
+    class Paddle:
+        def extract(self, image):
+            return [ocr_runtime.OCRToken("CS3451", 0.8, (0, 0, 10, 10), "paddleocr")]
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("OCR_PROVIDER", "gemini")
+    monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", BrokenGemini)
+    monkeypatch.setattr(ocr_runtime, "_paddle_engine", lambda: Paddle())
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].text == "CS3451"
+    assert tokens[0].engine == "paddleocr"

@@ -1,23 +1,44 @@
 from io import BytesIO
 from pathlib import Path
+import logging
+import math
 from pypdf import PdfReader
-from app.services.ocr import OCREngineUnavailable,PaddleOCRAdapter,TesseractAdapter,preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr import preprocess_image,tokens_to_text,validate_image,confidence_for_token
+from app.services.ocr_runtime import extract_tokens,extract_pdf_text
+logger=logging.getLogger(__name__)
 from app.services.calibration import calibrate_confidence
 from app.services.result_parser import parse_result_text
 MAX_UPLOAD_BYTES=12*1024*1024
 MAX_PDF_PAGES=30
 MAX_PDF_RENDER_PIXELS=9_000_000
 MAX_PDF_PAGE_DIMENSION=10_000
+
+
+def page_requires_ocr(native_text: str) -> bool:
+    """Use OCR when a PDF page has little text or no parseable course row.
+
+    Some scanned PDFs contain an invisible OCR/text layer that is long enough
+    to look non-empty but is unusable for result extraction. Candidate-aware
+    fallback catches those pages without needlessly rasterizing clean pages.
+    """
+    text = (native_text or "").strip()
+    parsed = parse_result_text(text)
+    # A row containing only a likely OCR-confused course code is not a clean
+    # native-text match; let OCR produce an independent review candidate.
+    return len(text) < 20 or not any(
+        candidate.get("course_code_status") == "pattern_match"
+        for candidate in parsed.get("course_candidates", [])
+    )
 def pdf_render_scale(width:float,height:float)->float:
     if width<=0 or height<=0 or max(width,height)>MAX_PDF_PAGE_DIMENSION:
         raise ValueError("PDF page dimensions exceed supported bounds")
-    return min(2.0,3000.0/max(width,height))
+    dimension_scale=min(2.0,3000.0/max(width,height))
+    pixel_budget_scale=math.sqrt(MAX_PDF_RENDER_PIXELS/(width*height))
+    return min(dimension_scale,pixel_budget_scale)
 def _ocr_tokens(image):
+    # Preprocess once, then use Gemini (when configured) or cached local OCR.
     processed=preprocess_image(image)
-    try: return PaddleOCRAdapter().extract(processed)
-    except OCREngineUnavailable as paddle_error:
-        try: return TesseractAdapter().extract(processed)
-        except OCREngineUnavailable as tess_error: raise RuntimeError(f"No OCR engine is available. PaddleOCR: {paddle_error}. Tesseract: {tess_error}") from tess_error
+    return extract_tokens(processed)
 def _ocr_pdf_page(page):
     import fitz
     from PIL import Image
@@ -45,43 +66,79 @@ def _annotate_candidates(parsed:dict,tokens:list):
         }
         candidate["requires_manual_review"]=True
     return parsed
+def _annotate_pdf_candidates_by_page(parsed:dict,page_texts:list[str],tokens_by_page:dict[int,list])->dict:
+    """Attach OCR confidence only from the page that produced each candidate."""
+    page_ranges=[]
+    first_line=1
+    for page_number,page_text in enumerate(page_texts,start=1):
+        line_count=sum(1 for line in page_text.splitlines() if line.strip())
+        last_line=first_line+line_count-1
+        page_ranges.append((first_line,last_line,page_number))
+        first_line=last_line+1
+    for candidate in parsed.get("course_candidates",[]):
+        line_number=candidate.get("source_line_number")
+        if not isinstance(line_number,int):
+            continue
+        page_number=next((number for start,end,number in page_ranges if start<=line_number<=end),None)
+        page_tokens=tokens_by_page.get(page_number,[]) if page_number is not None else []
+        if page_tokens:
+            _annotate_candidates({"course_candidates":[candidate]},page_tokens)
+    return parsed
+
 def extract_document(filename:str,data:bytes)->dict:
     if not data or len(data)>MAX_UPLOAD_BYTES: raise ValueError("File is empty or exceeds the 12 MB upload limit")
     suffix=Path(filename or "").suffix.lower()
     if suffix==".pdf":
+        pdf_doc=None
+        reader=None
         try:
             reader=PdfReader(BytesIO(data),strict=False)
-            if len(reader.pages)>MAX_PDF_PAGES: raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
-            page_texts=[]; token_pages=[]; all_tokens=[]
-            needs_ocr=[i for i,p in enumerate(reader.pages) if len((p.extract_text() or "").strip())<20]
-            pdf_doc=None
+            if reader.is_encrypted:
+                raise ValueError("Password-protected PDFs are not supported")
+            if len(reader.pages)>MAX_PDF_PAGES:
+                raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
+            page_texts=[]; token_pages=[]; tokens_by_page={}
+            needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
+            # One Gemini request can transcribe all pages of a scanned/mixed PDF.
+            # If unavailable or over quota, continue with the bounded local page OCR.
+            if needs_ocr:
+                gemini_text=extract_pdf_text(data)
+                if gemini_text:
+                    parsed=parse_result_text(gemini_text)
+                    return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":gemini_text,**parsed,"ocr_pages":[],"ocr_provider":"gemini","message":"Gemini transcribed the PDF. Extracted fields are candidates only; verify every field against the original result."}
             if needs_ocr:
                 try:
                     import fitz
                     pdf_doc=fitz.open(stream=data,filetype="pdf")
-                except ImportError: pdf_doc=None
+                except ImportError:
+                    pdf_doc=None
             for index,page in enumerate(reader.pages):
                 text=page.extract_text() or ""
                 if index in needs_ocr and pdf_doc is not None:
                     ocr_text,tokens=_ocr_pdf_page(pdf_doc[index])
                     if ocr_text.strip():
-                        text=ocr_text; all_tokens.extend(tokens)
+                        text=ocr_text; tokens_by_page[index+1]=tokens
                         token_pages.append({"page":index+1,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens]})
                 page_texts.append(text)
-            if pdf_doc is not None: pdf_doc.close()
-        except ValueError: raise
-        except RuntimeError: raise
-        except Exception as exc: raise ValueError("Unreadable or corrupt PDF") from exc
+        except ValueError:
+            raise
+        except RuntimeError:
+            raise
+        except Exception as exc:
+            raise ValueError("Unreadable or corrupt PDF") from exc
+        finally:
+            if pdf_doc is not None:
+                pdf_doc.close()
+            if reader is not None:
+                try:
+                    reader.stream.close()
+                except Exception:
+                    pass
         raw_text="\n".join(page_texts); parsed=parse_result_text(raw_text)
-        if all_tokens:
-            _annotate_candidates(parsed,all_tokens)
-            for candidate in parsed.get("course_candidates",[]):
-                if candidate["ocr_calibration"]["course_code"]["confidence"]==0.0:
-                    candidate["ocr_calibration"]["course_code"]["confidence"]=confidence_for_token(all_tokens,candidate["course_code_candidate"])
-                if candidate.get("grade_candidate") and candidate["ocr_calibration"]["grade"]["confidence"]==0.0:
-                    candidate["ocr_calibration"]["grade"]["confidence"]=confidence_for_token(all_tokens,candidate["grade_candidate"])
-        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
+        if tokens_by_page:
+            _annotate_pdf_candidates_by_page(parsed,page_texts,tokens_by_page)
+        return {"filename":filename,"document_type":"pdf","page_count":len(reader.pages),"raw_text":raw_text,**parsed,"ocr_pages":token_pages,"ocr_provider":"local" if tokens_by_page else "embedded_text","message":"Extracted text and OCR fields are candidates only. Verify all fields against the original result."}
     if suffix in {".png",".jpg",".jpeg",".webp",".bmp"}:
         tokens=_ocr_tokens(validate_image(data)); raw_text=tokens_to_text(tokens); parsed=_annotate_candidates(parse_result_text(raw_text),tokens)
-        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
+        return {"filename":filename,"document_type":"image","page_count":1,"raw_text":raw_text,**parsed,"tokens":[{"text":t.text,"confidence":t.confidence,"box":t.box,"engine":t.engine} for t in tokens],"ocr_provider":tokens[0].engine if tokens else "local","message":"OCR tokens and parsed fields are unverified candidates. Confirm course codes, grades and semester manually."}
     raise ValueError("Only PDF, PNG, JPG, JPEG, WEBP and BMP files are supported")

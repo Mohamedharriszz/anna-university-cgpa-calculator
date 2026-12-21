@@ -1,0 +1,411 @@
+{
+  "dataset_id": "anna-au-result-screenshots-6-v1",
+  "purpose": "Human-verified OCR regression benchmark; not model fine-tuning data.",
+  "privacy": "No student name, register number, date of birth, login details, or image binaries are included.",
+  "source_count": 6,
+  "row_count": 61,
+  "notes": [
+    "Labels transcribed from six user-supplied screenshots.",
+    "Repeated CCS335 row in Nov/Dec 2025 is intentionally preserved as a separate row.",
+    "U with result RA is retained exactly as shown; do not infer a grade-point value from this fixture.",
+    "Image-level benchmark evaluation requires separately stored redacted source images and a recorded OCR run."
+  ],
+  "examinations": [
+    {
+      "session": "Nov/Dec 2023",
+      "rows": [
+        {
+          "semester": 1,
+          "subject_code": "BS3171",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "CY3151",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "GE3151",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "GE3152",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "GE3171",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "GE3172",
+          "grade": "A+",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "HS3152",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "MA3151",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 1,
+          "subject_code": "PH3151",
+          "grade": "B+",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "session": "April/May 2024",
+      "rows": [
+        {
+          "semester": 2,
+          "subject_code": "AD3251",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "AD3271",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 2,
+          "subject_code": "BE3251",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3251",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3252",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3271",
+          "grade": "A+",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3272",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "HS3252",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "MA3251",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 2,
+          "subject_code": "PH3256",
+          "grade": "B",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "session": "Nov/Dec 2024",
+      "rows": [
+        {
+          "semester": 3,
+          "subject_code": "AD3301",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "AD3311",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "AD3351",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "AD3381",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "AD3391",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "AL3391",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "CS3351",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "GE3361",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 3,
+          "subject_code": "MA3354",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "AD3271",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3251",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 2,
+          "subject_code": "MA3251",
+          "grade": "B+",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "session": "April/May 2025",
+      "rows": [
+        {
+          "semester": 4,
+          "subject_code": "AD3411",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "AD3461",
+          "grade": "A+",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "AD3491",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 4,
+          "subject_code": "AL3451",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "AL3452",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "CS3591",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "GE3451",
+          "grade": "U",
+          "result": "RA"
+        },
+        {
+          "semester": 4,
+          "subject_code": "MA3391",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "NM1074",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 2,
+          "subject_code": "GE3251",
+          "grade": "B+",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "session": "Nov/Dec 2025",
+      "rows": [
+        {
+          "semester": 5,
+          "subject_code": "AD3501",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "AD3511",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "AD3512",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CCS334",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CCS335",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CCS335",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CCS341",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CS3551",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "CW3551",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "MX3084",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 5,
+          "subject_code": "NM1020",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "AD3491",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 4,
+          "subject_code": "GE3451",
+          "grade": "A+",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "session": "April/May 2026",
+      "rows": [
+        {
+          "semester": 6,
+          "subject_code": "CCS353",
+          "grade": "B+",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "CCS354",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "CCS366",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "CCS372",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "CS3691",
+          "grade": "A",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "MX3089",
+          "grade": "O",
+          "result": "PASS"
+        },
+        {
+          "semester": 6,
+          "subject_code": "SB8015",
+          "grade": "O",
+          "result": "PASS"
+        }
+      ]
+    }
+  ]
+}

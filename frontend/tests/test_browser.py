@@ -1,0 +1,455 @@
+"""Real Chromium browser checks for the AURA Stage 6 frontend.
+
+The frontend is served locally and backend endpoints are stubbed. This verifies
+browser rendering and client-side workflow behavior without touching production
+or requiring real student records.
+"""
+import json
+import socket
+import threading
+import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FRONTEND = ROOT / "frontend"
+
+
+@pytest.fixture(scope="module")
+def app_url():
+    handler = partial(SimpleHTTPRequestHandler, directory=str(FRONTEND))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+@pytest.fixture
+def browser_page(app_url):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(accept_downloads=True)
+        page_errors = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.goto(app_url, wait_until="domcontentloaded")
+        yield page, page_errors
+        browser.close()
+
+
+def _mock_api(page):
+    page.route(
+        "**/api/v1/resolve-regulation",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "supported": True,
+                "ruleset_id": "AU_R2021_UG",
+                "curriculum_id": "r2021",
+                "calculation_enabled": False,
+                "reason": "Candidate mapping only; calculation remains disabled.",
+            }),
+        ),
+    )
+    page.route(
+        "**/api/v1/extract/batch",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "file_count": 1,
+                "successful_files": 1,
+                "candidate_count": 1,
+                "course_candidates": [{
+                    "filename": "semester-1.pdf",
+                    "course_code_candidate": "MA3151",
+                    "grade_candidate": "A+",
+                    "semester_candidate": 1,
+                    "source_line": "MA3151 Matrices and Calculus A+",
+                    "source_line_number": 1,
+                    "ocr_calibration": {"engine": "synthetic-browser-fixture"},
+                }],
+                "files": [{
+                    "filename": "semester-1.pdf",
+                    "status": "extracted",
+                    "result": {"raw_text": "MA3151 Matrices and Calculus A+"},
+                }],
+                "submission_audit": {"review_required": True, "warnings": []},
+            }),
+        ),
+    )
+    page.route(
+        "**/api/v1/catalogue/ai-ds/r2021/MA3151",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "title": "Matrices and Calculus",
+                "credits": "4",
+                "source_verified": True,
+                "calculation_approved": False,
+            }),
+        ),
+    )
+
+
+def test_chromium_responsive_layout_and_calculation_lock(browser_page):
+    page, page_errors = browser_page
+    assert "AURA" in page.title()
+    assert page.get_by_role("heading", name="Your academic journey, made clearer.").is_visible()
+    assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
+    assert "CGPA calculation stays unavailable" in page.locator("#calculationPanel").inner_text()
+    assert page.locator('label[for="joiningYear"]').count() == 1
+    assert page.locator("#institutionType").input_value() == "non_autonomous_affiliated"
+    assert page.locator('label[for="institutionType"]').count() == 1
+    assert page.locator('label[for="files"]').count() == 1
+
+    page.locator("#joiningYear").focus()
+    assert page.evaluate("document.activeElement.id") == "joiningYear"
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.id") == "institutionType"
+    assert page.locator("#status").get_attribute("role") == "status"
+    assert page.locator("#status").get_attribute("aria-live") == "polite"
+
+    for width, height in [(360, 800), (390, 844), (768, 1024), (1365, 900)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(80)
+        dimensions = page.evaluate(
+            "() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})"
+        )
+        assert dimensions["document"] <= dimensions["viewport"], (
+            f"Horizontal page overflow at {width}px: {dimensions}"
+        )
+
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_review_workflow_and_export_safety(browser_page):
+    page, page_errors = browser_page
+    _mock_api(page)
+
+    # Empty upload is rejected in the browser before an API request.
+    page.locator("#extract").click()
+    assert "Choose at least one result file" in page.locator("#status").inner_text()
+
+    # Resolve academic context using a deterministic test response.
+    page.locator("#joiningYear").select_option("2023")
+    assert page.locator("#batchDisplay").inner_text().startswith("2023–2027")
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
+    page.locator("#resolveRegulation").click()
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
+    assert "Calculation remains disabled" in page.locator("#regulationStatus").inner_text()
+
+    # Upload a synthetic PDF and render one candidate record.
+    page.locator("#files").set_input_files({
+        "name": "semester-1.pdf",
+        "mimeType": "application/pdf",
+        "buffer": b"%PDF-1.4 synthetic browser fixture",
+    })
+    page.locator("#extract").click()
+    row_locator = page.locator("#review tr[data-filename]")
+    try:
+        row_locator.wait_for(timeout=8000)
+    except Exception as error:
+        raise AssertionError(
+            "Synthetic extraction did not render a review row. "
+            f"Status={page.locator('#status').inner_text()!r}; "
+            f"files={page.locator('#fileList').inner_text()!r}; "
+            f"browser_errors={page_errors!r}"
+        ) from error
+    row = row_locator.first
+    assert row.locator('input[type="text"]').first.input_value() == "MA3151"
+    assert "MA3151 Matrices and Calculus A+" in page.locator("#raw").inner_text()
+
+    # Catalogue lookup is provenance-only, never calculation approval.
+    page.wait_for_function(
+        "() => { const row = document.querySelector('#review tr[data-filename]'); return row?.querySelector('td:nth-child(7) span')?.textContent.includes('4 credits') && row.querySelector('.lookup-status')?.textContent.includes('calculation locked'); }"
+    )
+    assert "Matrices and Calculus" in row.locator("td:nth-child(6)").inner_text()
+    assert "4 credits" in row.locator("td:nth-child(7)").inner_text()
+    assert "calculation locked" in row.locator(".lookup-status").inner_text()
+
+    review_checkbox = row.locator('input[type="checkbox"]')
+    export_button = page.locator("#exportReview")
+    assert export_button.is_disabled()
+    review_checkbox.check()
+    assert export_button.is_enabled()
+
+    # Any subsequent edit invalidates the prior human confirmation.
+    row.locator('input[type="text"]').nth(1).fill("O")
+    assert review_checkbox.is_checked() is False
+    assert export_button.is_disabled()
+    review_checkbox.check()
+
+    # Export must clearly identify the artifact as reviewed OCR, not official CGPA.
+    with page.expect_download() as download_info:
+        export_button.click()
+    download = download_info.value
+    saved_path = download.path()
+    payload = json.loads(Path(saved_path).read_text(encoding="utf-8"))
+    assert payload["review_status"] == "human_reviewed_extraction_not_academically_verified"
+    assert payload["records"][0]["grade"] == "O"
+    assert "Do not use it as an official CGPA calculation" in payload["warning"]
+
+    # Print control is gated by the same human-review condition.
+    page.evaluate("window.print = () => { window.__printCalled = true; }")
+    page.locator("#printReview").click()
+    assert page.evaluate("window.__printCalled === true")
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_upload_batch_limit(browser_page):
+    page, page_errors = browser_page
+    files = [
+        {"name": f"semester-{index}.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"}
+        for index in range(9)
+    ]
+    page.locator("#files").set_input_files(files)
+    page.locator("#extract").click()
+    assert "Maximum 8 files per batch" in page.locator("#status").inner_text()
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_drag_drop_and_reduced_motion(browser_page):
+    page, page_errors = browser_page
+    added = page.evaluate(
+        """() => {
+            const transfer = new DataTransfer();
+            transfer.items.add(new File(
+                [new Uint8Array([37, 80, 68, 70])],
+                "dragged-semester.pdf",
+                {type: "application/pdf"}
+            ));
+            const zone = document.querySelector("#dropZone");
+            zone.dispatchEvent(new DragEvent("dragover", {
+                bubbles: true, cancelable: true, dataTransfer: transfer
+            }));
+            const dragClassApplied = zone.classList.contains("drag");
+            zone.dispatchEvent(new DragEvent("drop", {
+                bubbles: true, cancelable: true, dataTransfer: transfer
+            }));
+            return {
+                count: document.querySelector("#files").files.length,
+                fileList: document.querySelector("#fileList").innerText,
+                dragClassApplied
+            };
+        }"""
+    )
+    assert added["count"] == 1
+    assert "dragged-semester.pdf" in added["fileList"]
+    assert added["dragClassApplied"] is True
+
+    page.emulate_media(reduced_motion="reduce")
+    motion = page.evaluate(
+        """() => ({
+            scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+            transitionDuration: getComputedStyle(document.querySelector(".btn")).transitionDuration
+        })"""
+    )
+    assert motion["scrollBehavior"] == "auto"
+    assert motion["transitionDuration"] == "0s"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+@pytest.mark.parametrize("width,height", [(360, 800), (390, 844), (768, 1024)])
+def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height):
+    """Exercise real Chromium mobile emulation, not only desktop viewport resizing."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        context = browser.new_context(
+            viewport={"width": width, "height": height},
+            device_scale_factor=2,
+            is_mobile=True,
+            has_touch=True,
+        )
+        page = context.new_page()
+        page.goto(app_url, wait_until="domcontentloaded")
+
+        assert page.locator(".mobile-nav").is_visible()
+        assert page.locator(".sidebar").is_hidden()
+        assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
+        assert page.locator("#status").get_attribute("role") == "status"
+        assert page.locator("#status").get_attribute("aria-live") == "polite"
+
+        dimensions = page.evaluate(
+            "() => ({viewport: innerWidth, document: document.documentElement.scrollWidth})"
+        )
+        assert dimensions["document"] <= dimensions["viewport"], (
+            f"Mobile document overflow at {width}px: {dimensions}"
+        )
+
+        nav = page.locator(".mobile-nav")
+        assert nav.get_by_role("link", name="Upload results").is_visible()
+        nav.get_by_role("link", name="Upload results").click()
+        assert page.url.endswith("#uploadPanel")
+
+        page.locator("#joiningYear").focus()
+        assert page.evaluate("document.activeElement.id") == "joiningYear"
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.id") == "institutionType"
+
+        context.close()
+        browser.close()
+
+def test_chromium_processing_overlay_stays_visible_until_extraction_finishes(browser_page):
+    page, page_errors = browser_page
+
+    # Delay the real XHR send without blocking Playwright's event loop.
+    # A synchronous sleep inside a route callback prevents Chromium from
+    # painting the overlay, making the original test timing-dependent.
+    page.evaluate(
+        """() => {
+            const originalSend = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.send = function(body) {
+                setTimeout(() => originalSend.call(this, body), 700);
+            };
+        }"""
+    )
+    page.route(
+        "**/api/v1/extract/batch",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps({
+                "file_count": 1,
+                "successful_files": 1,
+                "candidate_count": 0,
+                "course_candidates": [],
+                "files": [{"filename": "semester-1.pdf", "status": "extracted", "result": {"raw_text": ""}}],
+                "submission_audit": {"review_required": True, "warnings": []},
+            }),
+        ),
+    )
+    page.locator("#files").set_input_files({
+        "name": "semester-1.pdf",
+        "mimeType": "application/pdf",
+        "buffer": b"%PDF-1.4 synthetic browser fixture",
+    })
+    page.locator("#extract").click()
+
+    overlay = page.locator("#processingOverlay")
+    overlay.wait_for(state="visible", timeout=5000)
+    assert page.get_by_role("heading", name="Reading your result files").is_visible()
+    assert page.locator("#processingMessage").inner_text().startswith(("Uploading", "Upload complete"))
+    assert page.locator(".processing-track span").is_visible()
+
+    overlay.wait_for(state="hidden", timeout=8000)
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "MX3689",
+                    grade_candidate: null,
+                    grade_raw_candidate: "0",
+                    grade_review_hint: "OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | MX3689 | 0 | PASS"
+                },
+                {
+                    filename: "semester-5.png",
+                    course_code_candidate: "CCS333",
+                    grade_candidate: "O",
+                    grade_raw_candidate: "O",
+                    result_candidate: "PASS",
+                    semester_candidate: 5,
+                    source_line: "05 | CCS333 | O | PASS"
+                },
+                {
+                    filename: "semester-5.png",
+                    course_code_candidate: "CCS334",
+                    grade_candidate: "U",
+                    grade_raw_candidate: "U",
+                    result_candidate: "RA",
+                    semester_candidate: 5,
+                    source_line: "05 | CCS334 | U | RA"
+                }
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    assert rows.count() == 3
+    ambiguous_grade = rows.nth(0).locator("td").nth(2).locator("input")
+    assert ambiguous_grade.input_value() == ""
+    assert ambiguous_grade.get_attribute("placeholder") == "Needs verification"
+    assert "O (Outstanding)" in rows.nth(0).locator(".grade-review-hint").inner_text()
+    assert ambiguous_grade.evaluate("(el) => el.dataset.rawOcr") == "0"
+    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "O"
+    assert rows.nth(2).locator("td").nth(2).locator("input").input_value() == "U"
+    assert rows.nth(2).locator("td").nth(3).locator("input").input_value() == "RA"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_navigation_active_state(browser_page):
+    page, page_errors = browser_page
+    links = page.locator(".nav a")
+    for index in range(links.count()):
+        link = links.nth(index)
+        href = link.get_attribute("href")
+        link.click()
+        assert page.locator(".nav a.active").get_attribute("href") == href
+        assert page.locator(".mobile-nav a.active").get_attribute("href") == href
+        assert page.locator(".nav a[aria-current='location']").get_attribute("href") == href
+
+    page.set_viewport_size({"width": 360, "height": 800})
+    for index in range(page.locator(".mobile-nav a").count()):
+        link = page.locator(".mobile-nav a").nth(index)
+        href = link.get_attribute("href")
+        link.click()
+        assert page.locator(".mobile-nav a.active").get_attribute("href") == href
+        assert page.locator(".nav a.active").get_attribute("href") == href
+
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+def test_chromium_unrecognised_g_and_h_grades_show_manual_review_warning(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "CCS353",
+                    grade_candidate: "G",
+                    grade_raw_candidate: "G",
+                    grade_review_hint: "Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | CCS353 | G | PASS"
+                },
+                {
+                    filename: "semester-6.png",
+                    course_code_candidate: "CCS354",
+                    grade_candidate: "H",
+                    grade_raw_candidate: "H",
+                    grade_review_hint: "Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it.",
+                    result_candidate: "PASS",
+                    semester_candidate: 6,
+                    source_line: "06 | CCS354 | H | PASS"
+                }
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    assert rows.count() == 2
+    for index, grade in enumerate(("G", "H")):
+        grade_input = rows.nth(index).locator("td").nth(2).locator("input")
+        hint = rows.nth(index).locator(".grade-review-hint")
+        assert grade_input.input_value() == grade
+        assert hint.is_visible()
+        assert "manual review only" in hint.inner_text()
+        assert hint.evaluate("el => getComputedStyle(el).display") == "block"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"

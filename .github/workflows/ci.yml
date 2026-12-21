@@ -2,14 +2,18 @@ name: Backend CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/stage-6-mobile-first-ui, feature/stage-7-fast-gemini-ocr, feature/auto-populate-full-result-records]
   pull_request:
-    branches: [main]
+    branches: [main, feature/stage-6-mobile-first-ui]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +29,61 @@ jobs:
         run: python -m pip install -r backend/requirements.txt
       - name: Compile Python
         run: python -m compileall -q backend/app
-      - name: Run tests
+      - name: Validate frontend JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("frontend/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
+          if not scripts:
+              raise SystemExit("No inline frontend script found")
+          Path("/tmp/anna-cgpa-frontend.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/anna-cgpa-frontend.js
+      - name: Build deployment container image
+        run: docker build -f backend/Dockerfile -t anna-cgpa:ci .
+      - name: Verify container security defaults
+        run: |
+          test "$(docker image inspect anna-cgpa:ci --format '{{.Config.User}}')" = "10001:10001"
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Healthcheck}}' | grep -q '127.0.0.1:8000/health'
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Env}}' | grep -q 'UVICORN_LIMIT_CONCURRENCY=32'
+          docker image inspect anna-cgpa:ci --format '{{json .Config.Cmd}}' | grep -q -- '--limit-concurrency'
+      - name: Smoke-test deployment container runtime
+        run: |
+          docker run -d --name anna-cgpa-ci --memory=1g --cpus=2 --pids-limit=128 -p 8000:8000 anna-cgpa:ci
+          trap 'docker logs anna-cgpa-ci || true; docker rm -f anna-cgpa-ci >/dev/null 2>&1 || true' EXIT
+          python - <<'PY'
+          import time
+          from urllib.error import URLError
+          from urllib.request import urlopen
+
+          base = "http://127.0.0.1:8000"
+          last_error = None
+          for _ in range(30):
+              try:
+                  with urlopen(base + "/health", timeout=2) as response:
+                      assert response.status == 200
+                      assert b'"status":"ok"' in response.read()
+                  break
+              except (URLError, OSError, TimeoutError, AssertionError) as exc:
+                  last_error = exc
+                  time.sleep(1)
+          else:
+              raise SystemExit(f"Container health check failed: {last_error}")
+
+          with urlopen(base + "/", timeout=5) as response:
+              html = response.read().decode("utf-8")
+              assert response.status == 200
+              assert "AURA" in html
+          print("Non-root container, bounded CI runtime, /health and AURA route: PASS")
+          PY
+      - name: Install Chromium browser test runtime
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run frontend Chromium browser tests
+        run: python -m pytest -q frontend/tests/test_browser.py
+      - name: Run backend tests
         working-directory: backend
         run: python -m pytest -q

@@ -75,10 +75,13 @@ def test_paddleocr_v2_result_adapter(monkeypatch):
     tokens=PaddleOCRAdapter().extract(Image.new("RGB",(200,100),"white"))
     assert len(tokens)==1 and tokens[0].text=="MA3151" and tokens[0].box==(10,20,80,40)
 def test_paddleocr_failure_falls_back_to_tesseract(monkeypatch):
+    import app.services.ocr_runtime as runtime
     import app.services.document_extractor as extractor
     from app.services.ocr import OCREngineUnavailable,OCRToken
-    monkeypatch.setattr(extractor,"PaddleOCRAdapter",lambda:(_ for _ in ()).throw(OCREngineUnavailable("mock paddle unavailable")))
-    monkeypatch.setattr(extractor,"TesseractAdapter",lambda:types.SimpleNamespace(extract=lambda image:[OCRToken("MA3151",.98,(10,10,80,30),"tesseract")]))
+    monkeypatch.delenv("GEMINI_API_KEY",raising=False)
+    monkeypatch.setenv("OCR_PROVIDER","local")
+    monkeypatch.setattr(runtime,"_paddle_engine",lambda:(_ for _ in ()).throw(OCREngineUnavailable("mock paddle unavailable")))
+    monkeypatch.setattr(runtime,"_tesseract_engine",lambda:types.SimpleNamespace(extract=lambda image:[OCRToken("MA3151",.98,(10,10,80,30),"tesseract")]))
     tokens=extractor._ocr_tokens(Image.new("RGB",(200,100),"white"))
     assert len(tokens)==1 and tokens[0].engine=="tesseract"
 
@@ -89,3 +92,20 @@ def test_pdf_render_scale_is_bounded():
     assert pdf_render_scale(2000,2000)==1.5
     with pytest.raises(ValueError,match="dimensions exceed"):
         pdf_render_scale(12000,8000)
+
+def test_pdf_render_scale_respects_pixel_budget_for_extreme_aspect_ratio():
+    from app.services.document_extractor import MAX_PDF_RENDER_PIXELS, pdf_render_scale
+    width, height = 10000, 100
+    scale = pdf_render_scale(width, height)
+    assert width * height * scale * scale <= MAX_PDF_RENDER_PIXELS
+
+
+def test_scanned_pdf_uses_single_gemini_pdf_transcription_when_available(monkeypatch):
+    import app.services.document_extractor as extractor
+    from reportlab.pdfgen import canvas
+    b=BytesIO(); pdf=canvas.Canvas(b); pdf.drawString(40,750," "); pdf.save()
+    monkeypatch.setattr(extractor,"extract_pdf_text",lambda data:"PAGE 1\nSEMESTER I\nMA3151 Matrices A+")
+    result=extractor.extract_document("scanned.pdf",b.getvalue())
+    assert result["ocr_provider"]=="gemini"
+    assert result["course_candidates"][0]["course_code_candidate"]=="MA3151"
+    assert result["course_candidates"][0]["requires_manual_review"] is True
