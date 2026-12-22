@@ -383,14 +383,15 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
     )
     rows = page.locator("#review tr[data-filename]")
     assert rows.count() == 3
-    ambiguous_grade = rows.nth(0).locator("td").nth(2).locator("input")
+    # Candidate rows are grouped in ascending detected-semester order.
+    assert rows.nth(0).locator("td").nth(2).locator("input").input_value() == "O"
+    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "U"
+    assert rows.nth(1).locator("td").nth(3).locator("input").input_value() == "RA"
+    ambiguous_grade = rows.nth(2).locator("td").nth(2).locator("input")
     assert ambiguous_grade.input_value() == ""
     assert ambiguous_grade.get_attribute("placeholder") == "Needs verification"
-    assert "O (Outstanding)" in rows.nth(0).locator(".grade-review-hint").inner_text()
+    assert "O (Outstanding)" in rows.nth(2).locator(".grade-review-hint").inner_text()
     assert ambiguous_grade.evaluate("(el) => el.dataset.rawOcr") == "0"
-    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "O"
-    assert rows.nth(2).locator("td").nth(2).locator("input").input_value() == "U"
-    assert rows.nth(2).locator("td").nth(3).locator("input").input_value() == "RA"
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
@@ -453,65 +454,80 @@ def test_chromium_unrecognised_g_and_h_grades_show_manual_review_warning(browser
         assert hint.is_visible()
         assert "manual review only" in hint.inner_text()
         assert hint.evaluate("el => getComputedStyle(el).display") == "block"
-    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
-
-
-def test_chromium_single_and_multiple_semester_uploads_are_independent(browser_page):
+    adef test_chromium_multiple_semester_batch_upload_groups_detected_semesters(browser_page):
     page, page_errors = browser_page
     calls = []
 
-    def extract_one(route):
+    def extract_batch(route):
         calls.append(route.request.method)
-        semester = len(calls)
         route.fulfill(
             status=200,
             content_type="application/json",
             body=json.dumps({
-                "course_candidates": [{
-                    "course_code_candidate": f"MA31{semester}1",
-                    "grade_candidate": "A",
-                    "result_candidate": "PASS",
-                    "semester_candidate": None,
-                    "source_line": f"MA31{semester}1 A PASS",
-                    "source_line_number": 1,
-                }],
-                "raw_text": f"Semester {semester} synthetic OCR text",
+                "file_count": 2,
+                "successful_files": 2,
+                "candidate_count": 2,
+                "course_candidates": [
+                    {
+                        "filename": "semester-6.pdf",
+                        "course_code_candidate": "CS3691",
+                        "grade_candidate": "A",
+                        "result_candidate": "PASS",
+                        "semester_candidate": 6,
+                        "source_line": "CS3691 A PASS",
+                        "source_line_number": 1,
+                    },
+                    {
+                        "filename": "semester-4.pdf",
+                        "course_code_candidate": "CS3491",
+                        "grade_candidate": "O",
+                        "result_candidate": "PASS",
+                        "semester_candidate": 4,
+                        "source_line": "CS3491 O PASS",
+                        "source_line_number": 1,
+                    },
+                ],
+                "files": [
+                    {"filename": "semester-6.pdf", "status": "extracted", "result": {"raw_text": "Semester 6"}},
+                    {"filename": "semester-4.pdf", "status": "extracted", "result": {"raw_text": "Semester 4"}},
+                ],
+                "submission_audit": {"review_required": True, "warnings": []},
             }),
         )
 
-    page.route("**/api/v1/extract", extract_one)
+    page.route("**/api/v1/extract/batch", extract_batch)
     assert page.get_by_role("button", name="Single Semester").get_attribute("aria-pressed") == "true"
     assert page.locator("#semesterCards .semester-card").count() == 1
 
     page.get_by_role("button", name="Multiple Semesters").click()
-    page.locator("#semesterCount").select_option("3")
-    assert page.locator("#semesterCards .semester-card").count() == 3
-
-    for index, semester_number in ((1, 4), (2, 6)):
-        card = page.locator("#semesterCards .semester-card").nth(index)
-        card.locator(".semester-select").select_option(str(semester_number))
-        card.locator('input[type="file"]').set_input_files({
-            "name": f"semester-{index + 1}.pdf",
+    assert page.locator("#legacyUpload").is_visible()
+    assert page.locator("#semesterCards").is_hidden()
+    assert page.locator("#files").get_attribute("multiple") is not None
+    page.locator("#files").set_input_files([
+        {
+            "name": "semester-6.pdf",
             "mimeType": "application/pdf",
-            "buffer": b"%PDF-1.4 synthetic semester fixture",
-        })
-        card.get_by_role("button", name="Upload & extract").click()
-        page.wait_for_function(
-            "(expected) => document.querySelectorAll('#review tr[data-filename]').length >= expected",
-            arg=len(calls),
-            timeout=5000,
-        )
+            "buffer": b"%PDF-1.4 synthetic semester six",
+        },
+        {
+            "name": "semester-4.pdf",
+            "mimeType": "application/pdf",
+            "buffer": b"%PDF-1.4 synthetic semester four",
+        },
+    ])
+    assert "2 / 8" in page.locator("#filesMetric").inner_text()
+    page.get_by_role("button", name="Extract my results").click()
 
-    assert len(calls) == 2, "Each semester should make its own single-file API request"
     rows = page.locator("#review tr[data-filename]")
+    rows.nth(1).wait_for(timeout=8000)
+    assert len(calls) == 1, "All semester files should use one batch API request"
     assert rows.count() == 2
-    assert "semester-2.pdf" in rows.nth(0).inner_text()
-    assert "semester-3.pdf" in rows.nth(1).inner_text()
+    assert "semester-4.pdf" in rows.nth(0).inner_text()
+    assert "semester-6.pdf" in rows.nth(1).inner_text()
     assert rows.nth(0).locator('input[type="number"]').input_value() == "4"
     assert rows.nth(1).locator('input[type="number"]').input_value() == "6"
-    assert "2 / 3 semesters processed" in page.locator("#semesterProgress").inner_text()
+    groups = page.locator("#review tr.semester-group")
+    assert groups.count() == 2
+    assert "Semester 4" in groups.nth(0).inner_text()
+    assert "Semester 6" in groups.nth(1).inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
-
-    page.get_by_role("button", name="Single Semester").click()
-    assert page.locator("#semesterCards .semester-card").count() == 1
-    assert page.locator("#semesterConfig").is_hidden()
