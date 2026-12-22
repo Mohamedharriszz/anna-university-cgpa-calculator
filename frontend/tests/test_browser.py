@@ -454,7 +454,9 @@ def test_chromium_unrecognised_g_and_h_grades_show_manual_review_warning(browser
         assert hint.is_visible()
         assert "manual review only" in hint.inner_text()
         assert hint.evaluate("el => getComputedStyle(el).display") == "block"
-    adef test_chromium_multiple_semester_batch_upload_groups_detected_semesters(browser_page):
+
+
+def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(browser_page):
     page, page_errors = browser_page
     calls = []
 
