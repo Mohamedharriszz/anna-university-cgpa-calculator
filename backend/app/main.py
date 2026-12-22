@@ -18,6 +18,7 @@ from app.services.verifier import verify_course
 from app.services.submission_audit import audit_submission
 from app.services.special_cases import validate_academic_case, MANUAL_REVIEW_CASES
 from app.services.regulation_resolver import resolve_affiliated_cohort
+from app.services.academic_path_resolver import resolve_academic_path
 logger = logging.getLogger(__name__)
 app=FastAPI(title="Anna University CGPA Calculator API",version="0.6.0")
 MAX_REQUEST_BODY_BYTES = 50 * 1024 * 1024
@@ -155,6 +156,18 @@ class ResolveRegulationRequest(BaseModel):
     institution_type:str=Field(min_length=1,max_length=64)
     programme:str=Field(default="AI_DS",min_length=1,max_length=64)
 
+class ResolveAcademicPathRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    institution_type:str=Field(min_length=1,max_length=64)
+    study_mode:str=Field(min_length=1,max_length=32)
+    degree:str=Field(min_length=2,max_length=16)
+    programme_code:str=Field(min_length=1,max_length=64)
+    department_code:str=Field(min_length=1,max_length=64)
+    admission_academic_year:str=Field(min_length=7,max_length=7)
+    current_academic_year:str|None=Field(default=None,min_length=7,max_length=7)
+    is_readmitted:bool=False
+    rejoining_academic_year:str|None=Field(default=None,min_length=7,max_length=7)
+
 class CalculateRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
     ruleset_id:str=Field(min_length=1,max_length=100)
@@ -179,6 +192,22 @@ def resolve_regulation(payload: ResolveRegulationRequest):
         "reason": result.reason,
         "calculation_enabled": False,
     }
+
+
+@app.post("/api/v2/resolve-academic-path")
+def resolve_academic_path_v2(payload: ResolveAcademicPathRequest):
+    result = resolve_academic_path(
+        institution_type=payload.institution_type,
+        study_mode=payload.study_mode,
+        degree=payload.degree,
+        programme_code=payload.programme_code,
+        department_code=payload.department_code,
+        admission_academic_year=payload.admission_academic_year,
+        current_academic_year=payload.current_academic_year,
+        is_readmitted=payload.is_readmitted,
+        rejoining_academic_year=payload.rejoining_academic_year,
+    )
+    return result.to_dict()
 
 
 @app.get("/api/v1/academic-cases")
