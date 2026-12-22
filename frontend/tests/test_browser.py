@@ -545,3 +545,38 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     assert "Semester 4" in groups.nth(0).inner_text()
     assert "Semester 6" in groups.nth(1).inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(browser_page):
+    page, page_errors = browser_page
+    _mock_api(page)
+    page.route(
+        "**/api/v1/catalogue/ai-ds/r2021/CS3151",
+        lambda route: route.fulfill(
+            status=404,
+            content_type="application/json",
+            body=json.dumps({"detail": "Course not found in the source-verified catalogue"}),
+        ),
+    )
+    page.locator("#joiningYear").select_option("2023")
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {filename: "semester-1.pdf", course_code_candidate: "MA3151", grade_candidate: "A+", result_candidate: "PASS", semester_candidate: 1},
+                {filename: "semester-1.pdf", course_code_candidate: "CS3151", grade_candidate: "O", result_candidate: "PASS", semester_candidate: 1}
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    page.wait_for_function(
+        "() => document.querySelectorAll('#review tr[data-filename]')[1]?.querySelector('td:nth-child(7) input')?.dataset.creditEstimateMethod === 'median'"
+    )
+    assert rows.count() == 2
+    assert rows.nth(0).locator('input[type="checkbox"]').is_checked()
+    assert rows.nth(1).locator('input[type="checkbox"]').is_checked()
+    estimated = rows.nth(1).locator("td:nth-child(7) input")
+    assert estimated.input_value() == "4"
+    assert "Estimated median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
+    assert "not catalogue-verified" in rows.nth(1).locator(".lookup-status").inner_text()
+    assert page.locator("#manualReview").evaluate("(element) => element.open") is False
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
