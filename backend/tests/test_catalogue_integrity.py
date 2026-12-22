@@ -373,6 +373,7 @@ def test_curriculum_elective_slots_are_not_misclassified_as_excluded_courses():
 def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(filename):
     catalogue = load(filename)
     expected = {
+        (1, "NCC / NSS / NSO / YRC"): "0",
         (2, "Foreign Language"): "1",
         (3, "Skill Development Course I"): "2",
         (4, "Skill Development Course II"): "2",
@@ -482,8 +483,8 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
     [
         ("r2017", 61),
         ("r2021", 116),
-        ("r2025_2025_26", 61),
-        ("r2025_rev1_2026_27", 62),
+        ("r2025_2025_26", 62),
+        ("r2025_rev1_2026_27", 63),
     ],
 )
 def test_catalogue_coverage_report_is_transparent_and_never_approves_calculation(catalogue_id, expected_rows):
@@ -589,3 +590,29 @@ def test_r2025_coverage_report_counts_title_only_elective_streams(catalogue_id):
     }
     assert all(group["option_count"] == 5 for group in groups)
     assert all(group["unique_course_codes"] == 0 for group in groups)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_semester_one_co_curricular_line_is_zero_credit_and_not_gpa_eligible(filename):
+    catalogue = load(filename)
+    row = next(item for item in catalogue["courses"] if item["title"] == "NCC / NSS / NSO / YRC")
+    assert row["semester"] == 1
+    assert row["course_code"] is None
+    assert row["credits"] == "0"
+    assert row["kind"] == "co_curricular_non_credit"
+    assert row["eligible_for_gpa"] is False
+    assert row["source_pdf_page"] == 3
+
+
+def test_r2025_revision_one_makerspace_split_preserves_semester_one_credits():
+    initial = load("ai_ds_r2025_2025_26.json")
+    revised = load("ai_ds_r2025_rev1_2026_27.json")
+    initial_makerspace = [r for r in initial["courses"] if r["title"] == "Makerspace"]
+    revised_makerspace = [r for r in revised["courses"] if r["title"].startswith("Makerspace:")]
+    assert len(initial_makerspace) == 1
+    assert initial_makerspace[0]["credits"] == "2"
+    assert len(revised_makerspace) == 2
+    assert sum(int(r["credits"]) for r in revised_makerspace) == 2
