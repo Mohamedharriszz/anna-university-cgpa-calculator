@@ -43,7 +43,7 @@
           "readmitted_students_may_be_governed_by_regulations_in_force_at_rejoining_per_clause_18.3",
           "value_added_courses_are_over_and_above_programme_credit_requirement",
           "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry.",
-          "R2017 Clauses 4.7 and 15.3 do not expressly settle whether Value Added Course rows enter the GPA/CGPA denominator; retain them for manual review until an authoritative interpretation is verified."
+          "R2017 Clause 15.3 lists successful one-credit Value Added Course grades on the marksheet; the grade-sheet GPA/CGPA text covers all courses enrolled and expressly excludes RA only. Treat an approved, verified Value Added Course as GPA/CGPA-eligible when its institution offering, credits, registration and grade-sheet row match; retain manual review until those institution-specific records are verified."
         ],
         "zero_point_grades": [
           "W"
