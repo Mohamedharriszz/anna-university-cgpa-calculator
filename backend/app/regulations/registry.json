@@ -60,7 +60,40 @@
         ]
       },
       "credit_catalogue": "not_verified",
-      "calculation_api_ready": false
+      "calculation_api_ready": false,
+      "grading_policy": {
+        "system": "absolute_marks_to_letter_grades",
+        "source_clause": "15.1",
+        "marks_out_of": 100,
+        "grade_ranges": {
+          "O": [
+            91,
+            100
+          ],
+          "A+": [
+            81,
+            90
+          ],
+          "A": [
+            71,
+            80
+          ],
+          "B+": [
+            61,
+            70
+          ],
+          "B": [
+            50,
+            60
+          ]
+        },
+        "result_symbols": {
+          "RA": "reappearance_registration",
+          "SA": "shortage_of_attendance_result_sheet_only",
+          "W": "withdrawal_zero_point_grade_sheet"
+        },
+        "note": "All assessments are evaluated on an absolute-marks basis; RA is excluded from GPA/CGPA, SA appears only in the result sheet, and W remains a zero-point grade-sheet entry."
+      }
     },
     {
       "id": "AU_R2021_UG",
@@ -130,7 +163,48 @@
         ]
       },
       "credit_catalogue": "not_verified",
-      "calculation_api_ready": false
+      "calculation_api_ready": false,
+      "grading_policy": {
+        "system": "relative_with_absolute_fallback",
+        "source_clause": "15.1.2 as amended by 30th Academic Council",
+        "relative_when_passed_students_gt": 30,
+        "absolute_when_passed_students_lte": 30,
+        "absolute_always_for": [
+          "Project Work",
+          "Internship",
+          "Laboratory Courses"
+        ],
+        "absolute_grade_ranges": {
+          "O": [
+            91,
+            100
+          ],
+          "A+": [
+            81,
+            90
+          ],
+          "A": [
+            71,
+            80
+          ],
+          "B+": [
+            61,
+            70
+          ],
+          "B": [
+            56,
+            60
+          ],
+          "C": [
+            50,
+            55
+          ],
+          "U": {
+            "max_exclusive": 50
+          }
+        },
+        "note": "The 30th AC amendment uses the number of students who passed the course (not total class strength) for the 30-student threshold."
+      }
     },
     {
       "id": "AU_R2025_UG_AFFILIATED",
@@ -198,7 +272,83 @@
         "result_sheet_only_grades": []
       },
       "credit_catalogue": "not_verified",
-      "calculation_api_ready": false
+      "calculation_api_ready": false,
+      "grading_policy": {
+        "system": "absolute_all_course_categories",
+        "source_clause": "20.1–20.2",
+        "absolute_for_all_categories": true,
+        "absolute_grade_ranges": {
+          "S": [
+            91,
+            100
+          ],
+          "A+": [
+            81,
+            90
+          ],
+          "A": [
+            71,
+            80
+          ],
+          "B+": [
+            66,
+            70
+          ],
+          "B": [
+            61,
+            65
+          ],
+          "C+": [
+            56,
+            60
+          ],
+          "C": [
+            50,
+            55
+          ],
+          "U": {
+            "max_exclusive": 50
+          }
+        },
+        "nptel_swayam_grade_ranges": {
+          "S": [
+            91,
+            100
+          ],
+          "A+": [
+            81,
+            90
+          ],
+          "A": [
+            71,
+            80
+          ],
+          "B+": [
+            61,
+            70
+          ],
+          "B": [
+            51,
+            60
+          ],
+          "C+": [
+            46,
+            50
+          ],
+          "C": [
+            40,
+            45
+          ],
+          "U": {
+            "max_exclusive": 40
+          }
+        },
+        "conversion_rules": [
+          "NPTEL/SWAYAM courses use Table 15 marks ranges, not the regular Table 14 ranges.",
+          "For Self-Learning and Off Campus courses, when the source awards grade points on another scale, convert to a 10-point scale and round to the nearest integer with .50 rounded upward, then map to the R2025 grade table.",
+          "Value Added Course grades may be awarded, but their credits are excluded from CGPA under Clause 17.19(xi)."
+        ]
+      }
     },
     {
       "id": "AU_R2020_UG_UNVERIFIED",
