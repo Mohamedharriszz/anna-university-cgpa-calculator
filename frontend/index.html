@@ -864,7 +864,7 @@ document.getElementById('calculateEstimate').addEventListener('click',()=>{
  document.getElementById('downloadCgpaPdf').disabled=false;document.getElementById('downloadCgpaPdfInline').disabled=false;
  const excludedCount=allRecordRowsForStatus().filter(row=>unverifiedReasons(row).length).length;setCalculationStatus('Provisional estimate generated from '+eligibleCourses+' eligible records. '+excludedCount+' unverified record(s) were excluded and remain visible in Unverified Records. This is not an official CGPA.','warn');
 });
-function pdfSafe(value){return String(value??'').normalize('NFKD').replace(/[^ -~]/g,' ').replace(/\\s+/g,' ').trim();}
+function pdfSafe(value){return String(value??'').normalize('NFKD').replace(/[^ -~]/g,' ').replace(/ +/g,' ').trim();}
 function pdfEscape(value){return pdfSafe(value).replace(/[()]/g,function(ch){return '\\'+ch;});}
 function createCgpaPdf(lines){
  const nl=String.fromCharCode(10),pages=[];for(let i=0;i<lines.length;i+=42)pages.push(lines.slice(i,i+42));if(!pages.length)pages.push(['AURA CGPA REPORT']);
