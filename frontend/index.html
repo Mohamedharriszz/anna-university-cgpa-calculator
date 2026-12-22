@@ -458,6 +458,17 @@ body{overflow-x:clip}
 </main>
 </div>
 <script>
+
+// Wake the free Render OCR service as soon as AURA opens. Free instances can
+// sleep while idle; warming on page entry prevents the first upload from paying
+// the full cold-start delay. Keep it warm while this tab remains in use.
+async function warmOcrBackend(){
+ try{await fetch('/api/health',{method:'GET',cache:'no-store',credentials:'omit'});}catch(_){}
+}
+void warmOcrBackend();
+let ocrWarmupTimer=setInterval(()=>{if(!document.hidden)void warmOcrBackend();},10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void warmOcrBackend();});
+
 const input=document.getElementById('files'),button=document.getElementById('extract'),status=document.getElementById('status'),review=document.getElementById('review'),raw=document.getElementById('raw'),exportButton=document.getElementById('exportReview'),printButton=document.getElementById('printReview');
 const resolveButton=document.getElementById('resolveRegulation'),admissionYear=document.getElementById('admissionYear'),joiningYear=document.getElementById('joiningYear'),batchDisplay=document.getElementById('batchDisplay'),institutionType=document.getElementById('institutionType'),regulationStatus=document.getElementById('regulationStatus'),catalogueVersion=document.getElementById('catalogueVersion');
 const fileList=document.getElementById('fileList'),dropZone=document.getElementById('dropZone');

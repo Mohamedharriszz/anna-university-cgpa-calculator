@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/health",
+      "destination": "https://anna-university-cgpa-api.onrender.com/health"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://anna-university-cgpa-api.onrender.com/api/:path*"
     }
