@@ -164,7 +164,7 @@ def test_affiliated_cohort_regulation_resolver():
     for year, mapping in expected.items():
         result=resolve_affiliated_cohort(year,"non_autonomous_affiliated")
         assert result.supported and (result.ruleset_id,result.curriculum_id)==mapping
-        assert result.status=="mapping_only_calculation_disabled"
+        assert result.status==("mapping_only_transition_review_required" if year in {"2025-26","2026-27"} else "mapping_only_calculation_disabled")
     assert not resolve_affiliated_cohort("2027-28","non_autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","university_department").supported
