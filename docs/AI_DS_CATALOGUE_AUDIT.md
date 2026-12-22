@@ -55,7 +55,7 @@ The CI integrity tests reconcile each catalogue's semester credit totals, check 
 | Curriculum | Fixed rows | Coded rows | Code-less rows | Elective-slot rows |
 |---|---:|---:|---:|---:|
 | R2017 AI & DS | 61 | 54 | 7 | 7 |
-| R2021 AI & DS | 114 | 98 | 16 | 11 |
+| R2021 AI & DS | 116 | 100 | 16 | 11 |
 | R2025 initial (2025–26) | 61 | 33 | 28 | 13 |
 | R2025 Revision 1 (2026–27) | 62 | 34 | 28 | 13 |
 
