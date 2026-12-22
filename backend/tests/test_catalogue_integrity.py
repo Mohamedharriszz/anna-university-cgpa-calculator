@@ -616,3 +616,40 @@ def test_r2025_revision_one_makerspace_split_preserves_semester_one_credits():
     assert initial_makerspace[0]["credits"] == "2"
     assert len(revised_makerspace) == 2
     assert sum(int(r["credits"]) for r in revised_makerspace) == 2
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_honours_minor_additional_course_slots_are_preserved_but_locked(filename):
+    catalogue = load(filename)
+    groups = catalogue.get("additional_course_catalogues", [])
+    assert len(groups) == 6
+    for semester in (5, 6, 7):
+        assert {g["pathway"] for g in groups if g["semester"] == semester} == {"Honours", "Minor"}
+    for group in groups:
+        assert group["included_in_programme_total"] is False
+        assert group["cgpa_inclusion"] == "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6"
+        assert group["required_additional_credits"] == 18
+        assert group["semester_pathway_credits"] == 6
+        assert group["manual_review_required"] is True
+        assert all(course.get("course_code") is None for alternative in group["alternatives"] for course in alternative["courses"])
+        for alternative in group["alternatives"]:
+            assert sum(int(course["credits"]) for course in alternative["courses"]) == 6
+    hons_v = next(g for g in groups if g["semester"] == 5 and g["pathway"] == "Honours")
+    hons_vi = next(g for g in groups if g["semester"] == 6 and g["pathway"] == "Honours")
+    assert hons_v["alternatives"][0]["courses"][0]["title"] == "Capstone Design Project - Level I"
+    assert hons_vi["alternatives"][0]["courses"][0]["title"] == "Capstone Design Project - Level I"
+    assert any("no course codes" in note for note in catalogue["additional_course_catalogue_notes"])
+    assert any("Level II label" in note for note in catalogue["additional_course_catalogue_notes"])
+
+
+@pytest.mark.parametrize(
+    "catalogue_id",
+    ["r2025_2025_26", "r2025_rev1_2026_27"],
+)
+def test_r2025_coverage_report_counts_conditional_additional_course_slots(catalogue_id):
+    report = catalogue_coverage_report(catalogue_id)
+    assert report["coverage"]["additional_course_groups"] == 6
+    assert report["coverage"]["additional_course_option_rows"] == 15
