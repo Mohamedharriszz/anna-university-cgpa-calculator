@@ -425,7 +425,10 @@
           ],
           "no_arrear_history_from_semester": 1,
           "additional_credits": 18,
-          "completion_first_appearance": true
+          "completion_first_appearance": true,
+          "entry_pathway_exception": "For Clause 4.2/4.3 entrants, minimum CGPA 7.0 in Semesters III and IV without backlog arrears in those semesters.",
+          "degree_award_cgpa_threshold": 8.5,
+          "degree_award_arrear_condition": "No history of arrears"
         },
         "minor": {
           "minimum_cgpa": 7,
@@ -434,7 +437,8 @@
             4
           ],
           "no_arrear_history_from_semester": 1,
-          "additional_credits": 18
+          "additional_credits": 18,
+          "entry_pathway_exception": "For Clause 4.2/4.3 entrants, minimum CGPA 7.0 in Semesters III and IV without backlog arrears in those semesters."
         },
         "only_one_of_honours_or_minor": true,
         "honours_paths": [
