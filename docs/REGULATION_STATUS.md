@@ -270,3 +270,6 @@ Regulation policy metadata now distinguishes grade-sheet-only symbols, explicit 
 3. Institution-specific elective offerings, registrations, credit transfers and special academic histories for an individual student.
 
 All rulesets and catalogues remain disabled for official GPA/CGPA calculation until independent academic review and student-specific verification are completed. Passing CI validates the software and source transcription tests; it does not constitute University approval.
+
+
+R2025 Off Campus rules are recorded separately from the additional-course exclusion: Clause 10.11 permits up to three Off Campus courses, no more than two in a semester, and not in Semester VIII, with prior Director/CAC approval and no post-facto approval. NIRF top-25 institutions, QS top-500 foreign universities, approved research/industry partners and SWAYAM/NPTEL are listed routes. Clause 5.5(iii) assigns one credit per four weeks for SWAYAM/NPTEL. Off Campus and Self-Learning use Table 14; NPTEL/SWAYAM use Table 15. External grade-scale conversion and all transfer evidence remain manual review.
