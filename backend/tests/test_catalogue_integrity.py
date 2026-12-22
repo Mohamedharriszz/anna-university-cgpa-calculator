@@ -523,3 +523,49 @@ def test_r2021_mandatory_non_credit_courses_are_catalogued_but_excluded_from_gpa
     assert rows["MX3089"]["credits"] == "0"
     assert rows["MX3089"]["kind"] == "mandatory_non_credit"
     assert rows["MX3089"]["eligible_for_gpa"] is False
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_programme_elective_streams_match_official_title_only_options(filename):
+    catalogue = load(filename)
+    groups = catalogue.get("elective_catalogues", [])
+    assert len(groups) == 6
+    expected = {
+        "Intelligent Computing": {
+            "Reinforcement Learning", "Explainable AI", "Computational Neuroscience",
+            "Generative AI", "MLOps",
+        },
+        "Data Analytics": {
+            "Data Curation and Visualization", "Stream Data Analytics",
+            "Social Network Analytics", "Bioinformatics", "Edge AI",
+        },
+        "Robotics": {
+            "Robot Operating System", "Materials Informatics",
+            "Robotics Vision and Sensing", "Expert Systems", "Multiagent Systems",
+        },
+        "Data Storage and Security": {
+            "Big Data Frameworks", "Cloud Computing", "Cyber Security",
+            "Cyber Forensics", "Quantum Cryptographic Techniques",
+        },
+        "Emerging Technology": {
+            "Quantum Computing", "Vibe Coding", "GPU Programming",
+            "Real Time Operating Systems", "Hardware Architectures for AI",
+        },
+        "Internet of Things and Smart Applications": {
+            "Dynamic Paradigm for IoT", "Smart IoT Architecture",
+            "Wearable Computing", "IoT in 5G Networks", "IoT and Smart Cities",
+        },
+    }
+    assert {group["stream"] for group in groups} == set(expected)
+    for group in groups:
+        options = group["options"]
+        assert len(options) == 5
+        assert {option["title"] for option in options} == expected[group["stream"]]
+        assert all(option.get("course_code") is None for option in options)
+        assert all(option["credits"] == "3" for option in options)
+        assert all(option["eligible_for_gpa"] is True for option in options)
+        assert all(option["requires_transcript_code_match"] is True for option in options)
+        assert group["source_pdf_page"] == 7
