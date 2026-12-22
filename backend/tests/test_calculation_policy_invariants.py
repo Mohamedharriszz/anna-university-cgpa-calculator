@@ -267,3 +267,14 @@ def test_r2021_and_r2025_honours_minor_eligibility_rules_are_explicit():
     assert r2025["only_one_of_honours_or_minor"] is True
     assert r2025["honours"]["degree_award_cgpa_threshold"] == 8.5
     assert "Clause 4.2/4.3" in r2025["minor"]["entry_pathway_exception"]
+
+
+def test_r2021_nptel_grade_and_credit_transfer_tables_are_source_pinned():
+    rules = _rulesets()["AU_R2021_UG"]
+    transfer = rules["transfer_policy"]
+    assert transfer["max_off_campus_courses"] == 3
+    assert transfer["nptel_credit_by_weeks"] == {"4": 1, "8": 2, "12": 3, "16": 4}
+    assert transfer["nptel_marks_to_grade"]["O"] == [90, 100]
+    assert transfer["nptel_marks_to_grade"]["C"] == [40, 49]
+    assert transfer["additional_honours_minor_online_credit_limit"] == 6
+    assert rules["grading_policy"]["nptel_swayam_grade_ranges"]["B"] == [50, 59]
