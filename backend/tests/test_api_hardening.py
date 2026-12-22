@@ -195,3 +195,70 @@ def test_ocr_runs_off_event_loop_with_two_document_concurrency_cap(monkeypatch):
     results = asyncio.run(run())
     assert len(results) == 8
     assert maximum == main.OCR_MAX_CONCURRENT_DOCUMENTS == 2
+
+
+
+def test_corrupt_pdf_is_rejected_with_safe_error():
+    response = client.post(
+        "/api/v1/extract",
+        files={"file": ("corrupt.pdf", b"%PDF-1.7\nnot-a-valid-pdf", "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Unreadable or corrupt PDF"
+
+
+def test_batch_rejects_oversized_file_before_ocr():
+    from app.services.document_extractor import MAX_UPLOAD_BYTES
+
+    response = client.post(
+        "/api/v1/extract/batch",
+        files={"files": ("oversized.pdf", b"x" * (MAX_UPLOAD_BYTES + 1), "application/pdf")},
+    )
+    assert response.status_code == 413
+    assert "12 MB per-file limit" in response.json()["detail"]
+
+
+def test_multi_page_pdf_preserves_page_count_and_text():
+    buffer = BytesIO()
+    document = canvas.Canvas(buffer)
+    document.drawString(40, 750, "SEMESTER V")
+    document.drawString(40, 720, "AD3501 Data Analytics A")
+    document.showPage()
+    document.drawString(40, 750, "SEMESTER VI")
+    document.drawString(40, 720, "CS3691 Embedded Systems A+")
+    document.save()
+
+    response = client.post(
+        "/api/v1/extract",
+        files={"file": ("two-semesters.pdf", buffer.getvalue(), "application/pdf")},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["page_count"] == 2
+    assert "AD3501" in payload["raw_text"]
+    assert "CS3691" in payload["raw_text"]
+    assert payload["review_required"] is True
+
+
+def test_unexpected_batch_failure_does_not_log_filename_or_exception_text(monkeypatch, caplog):
+    import app.main as main
+
+    private_filename = "student-register-private-marker.pdf"
+    private_exception = "raw-ocr-private-marker"
+
+    def fail_unexpectedly(filename, data):
+        raise RuntimeError(private_exception) if False else LookupError(private_exception)
+
+    monkeypatch.setattr(main, "extract_document", fail_unexpectedly)
+    response = client.post(
+        "/api/v1/extract/batch",
+        files={"files": (private_filename, b"safe-test-bytes", "application/pdf")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["files"][0]["status"] == "error"
+    assert private_filename not in caplog.text
+    assert private_exception not in caplog.text
+    assert response.json()["files"][0]["error"] == (
+        "Unexpected extraction error. Check the image/PDF and retry this file."
+    )
