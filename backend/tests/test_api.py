@@ -158,9 +158,11 @@ def test_r2025_catalogue_semester_totals_reconcile():
 def test_regulation_grade_exclusion_policies_are_distinct():
     registry=client.get("/api/v1/regulations").json()
     rules={x["id"]:x for x in registry["rulesets"]}
-    assert rules["AU_R2017_UG"]["calculation_policy"]["excluded_grades"]==["RA","SA"]
+    assert rules["AU_R2017_UG"]["calculation_policy"]["excluded_grades"]==["RA"]
+    assert rules["AU_R2017_UG"]["calculation_policy"]["result_sheet_only_grades"]==["SA"]
     assert rules["AU_R2017_UG"]["calculation_policy"]["zero_point_grades"]==["W"]
-    assert rules["AU_R2021_UG"]["calculation_policy"]["excluded_grades"]==["U","SA"]
+    assert rules["AU_R2021_UG"]["calculation_policy"]["excluded_grades"]==["U"]
+    assert rules["AU_R2021_UG"]["calculation_policy"]["result_sheet_only_grades"]==["SA"]
     assert rules["AU_R2021_UG"]["calculation_policy"]["zero_point_grades"]==["WD"]
     assert rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["excluded_grades"]==[]
     assert set(rules["AU_R2025_UG_AFFILIATED"]["calculation_policy"]["zero_point_grades"])=={"U","SA","WC"}
