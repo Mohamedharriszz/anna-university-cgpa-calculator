@@ -35,6 +35,8 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20
 - The initial Semester I table includes ME25C04 Makerspace (2 credits).
 - Several PE/OE/SD/IOC/SLC entries have no fixed course code in the semester summary. Their published title/credit is checked, but they are not exact transcript-code matches. Use the actual registered transcript course code and confirm local offering.
 - Registered curriculum PE/OE, Foreign Language, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA simply because the summary row has no fixed code.
+- The 30 title-only programme-elective options across six published streams are now transcribed in separate elective groups; they have no fixed course codes and require exact transcript-code and institution-offering confirmation.
+- The Semester I NCC / NSS / NSO / YRC line is preserved as a zero-credit co-curricular row, not a GPA course.
 - The catalogue remains calculation-locked pending transition and transcript-specific validation.
 
 ## R2025 Revision 1 (2026) — B.Tech. AI & DS
@@ -56,8 +58,8 @@ The CI integrity tests reconcile each catalogue's semester credit totals, check 
 |---|---:|---:|---:|---:|
 | R2017 AI & DS | 61 | 54 | 7 | 7 |
 | R2021 AI & DS | 116 | 100 | 16 | 11 |
-| R2025 initial (2025–26) | 61 | 33 | 28 | 13 |
-| R2025 Revision 1 (2026–27) | 62 | 34 | 28 | 13 |
+| R2025 initial (2025–26) | 62 | 33 | 29 | 13 |
+| R2025 Revision 1 (2026–27) | 63 | 34 | 29 | 13 |
 
 R2017's PE/OE option lists are stored separately from its fixed semester rows: five PE groups, OE-I with 24 options, and OE-II with 26 options.
 
