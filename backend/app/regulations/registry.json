@@ -115,7 +115,8 @@
         },
         "failed_skill_courses": "not recorded in grade sheet; if PE/OE was dropped in anticipation of a pass, re-register the PE/OE to satisfy degree credits",
         "manual_review_for": "mixed 1-credit/2-credit combinations or any registration pattern not explicitly covered by the regulation table",
-        "source_clause": "4.11"
+        "source_clause": "4.11",
+        "manual_review_required": true
       },
       "transfer_policy": {
         "source_clause": "4.8.1–4.8.2",
@@ -310,7 +311,8 @@
         },
         "failed_skill_courses": "not recorded in grade sheet; if PE/OE was dropped in anticipation of a pass, re-register the PE/OE to satisfy degree credits",
         "manual_review_for": "mixed 1-credit/2-credit combinations or any registration pattern not explicitly covered by the regulation table",
-        "source_clause": "4.12"
+        "source_clause": "4.12",
+        "manual_review_required": true
       },
       "additional_course_eligibility": {
         "source_clause": "4.10 as amended by 28th and 30th Academic Council",
