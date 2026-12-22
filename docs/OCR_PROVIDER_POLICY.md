@@ -1,7 +1,7 @@
 # AURA OCR provider policy
 
 **Status:** Adopted for the Stage 8 release-validation work  
-**Decision:** Gemini-first extraction is the primary AURA OCR path. Tesseract is the local fallback.
+**Decision:** Gemini-first extraction is the primary AURA OCR path. The local fallback chain is PaddleOCR, then Tesseract.
 
 ## Evidence for the decision
 
@@ -20,15 +20,25 @@ Gemini processed all six files successfully; the API reported Gemini as the prov
 
 One ground-truth course-code label (Semester 6, April/May 2026: `SB8015`) was excluded from course-code accuracy and CER pending visual verification against the original screenshot. It remained eligible for grade, result and semester scoring. The reported 100% course-code accuracy is therefore 60/60 eligible labels, not 61/61.
 
+## Verified implementation
+
+The current backend provider router in `backend/app/services/ocr_runtime.py` implements:
+
+1. Gemini when `OCR_PROVIDER` is not `local` and `GEMINI_API_KEY` is configured.
+2. PaddleOCR when Gemini is not configured, local mode is selected, or Gemini extraction fails.
+3. Tesseract when PaddleOCR cannot be initialised.
+
+The PDF path also attempts Gemini for scanned/mixed PDFs and falls back to bounded page-level local OCR when Gemini is unavailable or returns no transcription. The image and PDF paths report provider identity in extraction metadata. Gemini's raw transcription token is deliberately assigned zero OCR confidence because it has no word-level calibrated confidence or bounding boxes; extracted fields remain unverified candidates.
+
 ## Operational policy
 
-1. **Primary path — Gemini-first API.** The deployed AURA extraction API is the preferred OCR path when available and within configured quota and upload limits.
-2. **Fallback — local Tesseract.** Tesseract remains available for degraded/offline operation or when the Gemini-backed provider cannot be used. A fallback result must retain its provider identity and must not be represented as Gemini output.
+1. **Primary path — Gemini-first.** The deployed AURA extraction API is the preferred OCR path when available and within configured quota and upload limits.
+2. **Local fallback — PaddleOCR, then Tesseract.** Keep both local engines available. A fallback result must retain its actual provider identity and must not be represented as Gemini output.
 3. **No silent confidence upgrade.** Fallback output is still draft OCR. Do not raise confidence or mark a field verified merely because extraction completed.
 4. **Human review remains mandatory.** Course code, grade, result and semester must be reviewable and correctable by the user. OCR must never supply or infer course credits.
 5. **Fail closed for academic calculation.** OCR success does not approve a regulation, course catalogue, academic path, attempt type or CGPA calculation. Existing academic calculation gates remain unchanged.
 6. **Provider and failure observability.** Record provider identity, per-file success/failure and elapsed time in operational metadata. Do not log raw transcript text, source images, student names or register numbers.
-7. **Quota and outage handling.** Respect provider limits; use bounded retries for transient failures, avoid retry loops, and surface a clear fallback status. Do not claim Gemini processed a file when the fallback handled it.
+7. **Quota and outage handling.** Respect provider limits; use bounded retries, avoid retry loops, and surface a clear fallback status. Do not claim Gemini processed a file when a local engine handled it.
 8. **Privacy.** Source result images and raw OCR output remain private and must not be committed to the public repository. Aggregate benchmark metrics may be stored privately.
 
 ## Benchmark interpretation
@@ -37,9 +47,9 @@ The result demonstrates strong performance on this six-image, 61-row evaluation 
 
 ## Stage 8 release gates
 
-- [ ] Verify in code that Gemini is the configured primary provider and Tesseract is the explicit fallback.
+- [x] Inspect backend routing: Gemini is preferred when configured; local fallback is PaddleOCR then Tesseract.
 - [ ] Test Gemini success, timeout, quota/rate-limit and provider-unavailable paths.
-- [ ] Test that fallback provider metadata is accurate and visible to the client.
+- [ ] Test PaddleOCR-to-Tesseract fallback and provider metadata.
 - [ ] Test malformed, oversized, low-quality and multi-page inputs.
 - [ ] Confirm raw OCR text and image bytes are not persisted or logged.
 - [ ] Confirm OCR output remains a draft and credits are never accepted from OCR.
