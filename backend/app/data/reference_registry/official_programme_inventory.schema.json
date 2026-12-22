@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aura.example/schemas/official-programme-inventory-1.0.0.json",
+  "title": "AURA official affiliated B.E./B.Tech. programme inventory",
+  "type": "object",
+  "required": [
+    "inventory_id",
+    "inventory_version",
+    "snapshot_date",
+    "scope",
+    "source_policy",
+    "regulation_families",
+    "snapshots",
+    "separate_tracks",
+    "validation_summary"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "inventory_id": {
+      "const": "AURA_AU_AFFILIATED_BE_BTECH_PROGRAMME_INVENTORY"
+    },
+    "inventory_version": {
+      "type": "string"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "institution_scope",
+        "degrees",
+        "study_mode",
+        "excludes",
+        "calculation_enabled"
+      ],
+      "properties": {
+        "institution_scope": {
+          "const": "affiliated_non_autonomous"
+        },
+        "degrees": {
+          "const": [
+            "B.E.",
+            "B.Tech."
+          ]
+        },
+        "study_mode": {
+          "const": "full_time"
+        },
+        "excludes": {
+          "type": "array",
+          "minItems": 1
+        },
+        "calculation_enabled": {
+          "const": false
+        }
+      }
+    },
+    "source_policy": {
+      "type": "string"
+    },
+    "regulation_families": {
+      "type": "array",
+      "minItems": 3
+    },
+    "snapshots": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "regulation_id",
+          "revision",
+          "admission_cohort",
+          "institution_scope",
+          "study_mode",
+          "degree_scope",
+          "source_url",
+          "source_authority",
+          "inventory_status",
+          "faculty_groups",
+          "notes"
+        ],
+        "properties": {
+          "snapshot_id": {
+            "type": "string"
+          },
+          "regulation_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "admission_cohort": {
+            "type": "string"
+          },
+          "institution_scope": {
+            "const": "affiliated_non_autonomous"
+          },
+          "study_mode": {
+            "const": "full_time"
+          },
+          "degree_scope": {
+            "const": [
+              "B.E.",
+              "B.Tech."
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_authority": {
+            "const": "Anna University Centre for Academic Courses"
+          },
+          "inventory_status": {
+            "const": "official_programme_list_captured_course_rows_not_yet_ingested"
+          },
+          "faculty_groups": {
+            "type": "array",
+            "minItems": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "separate_tracks": {
+      "type": "array"
+    },
+    "validation_summary": {
+      "type": "object",
+      "required": [
+        "snapshot_count",
+        "all_calculation_disabled",
+        "course_rows_ingested"
+      ],
+      "properties": {
+        "snapshot_count": {
+          "const": 5
+        },
+        "all_calculation_disabled": {
+          "const": true
+        },
+        "course_rows_ingested": {
+          "const": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
