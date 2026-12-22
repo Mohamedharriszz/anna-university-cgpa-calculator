@@ -94,3 +94,8 @@ All rulesets and catalogues remain disabled for official calculation. These sour
 - The semester summary assigns 3 credits to each of PE-I through PE-V. The stream table itself does not provide fixed course codes; the catalogue therefore preserves titles and the 3-credit PE-slot basis without fabricating transcript codes.
 - Both initial R2025 and Revision 1 catalogues carry the same 30-title stream list, with the exact source PDF retained on each version.
 - A title match is not a verified transcript match. The student-specific code, actual institution offering and registration still require evidence. The options remain calculation-locked.
+
+
+### R2025 zero-credit co-curricular line
+
+Both the initial and Revision 1 AI & DS semester-I tables explicitly list “NCC / NSS / NSO / YRC” with no course code, periods or credits. The catalogue now preserves this row as a zero-credit co-curricular record with GPA eligibility false. It is not silently dropped and cannot enter the weighted-average denominator.
