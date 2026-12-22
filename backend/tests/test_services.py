@@ -102,7 +102,7 @@ def test_calculator_rejects_invalid_grade_points(grade_point):
 def test_special_case_gate_fails_closed_for_nonstandard_attempts():
     from app.services.special_cases import validate_academic_case
     assert validate_academic_case("regular").accepted
-    for case in ("arrear_repeat","revaluation","withdrawal","dropped_course","readmission","skill_replacement","honours_minor","ncc","value_added","off_campus_transfer"):
+    for case in ("arrear_repeat","revaluation","withdrawal","dropped_course","readmission","skill_replacement","honours_minor","ncc","value_added","off_campus_transfer","additional_course_substitution"):
         result=validate_academic_case(case)
         assert not result.accepted and result.code==case and result.message
 
