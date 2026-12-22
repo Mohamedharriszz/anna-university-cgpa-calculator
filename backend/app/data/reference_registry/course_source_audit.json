@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "AURA_AU_OFFICIAL_COURSE_SOURCE_AUDIT",
+  "captured_on": "2026-12-22",
+  "scope": {
+    "institution_scope": "affiliated_non_autonomous",
+    "degree": "B.Tech.",
+    "programme_code": "AI_DS",
+    "programme_title": "Artificial Intelligence and Data Science",
+    "study_mode": "full_time",
+    "calculation_enabled": false
+  },
+  "policy": "Official CAC PDF provenance audit for the four existing AI&DS catalogue transcriptions. This is not calculation approval. Cohort applicability, elective registration, college offerings and grading rules remain separate gates. SHA-256 is null until the actual PDF binary is downloaded and hashed.",
+  "sources": [
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT",
+      "catalogue_path": "backend/app/data/ai_ds_r2017_pending.json",
+      "revision": "R2017",
+      "admission_cohort": "2017 regulation; exact cohort/readmission applicability must be resolved",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf",
+      "source_authority": "Anna University",
+      "document_title": "B.Tech. Artificial Intelligence and Data Science — Regulations 2017",
+      "pdf_page_count": 105,
+      "curriculum_table_pages_1_based": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "semester_coverage": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "catalogue_course_rows": 61,
+      "catalogue_page_values_1_based": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "source_access": "opened_and_page_count_verified",
+      "transcription_status": "existing_catalogue_rows_linked_to_official_semester_tables",
+      "unresolved": [
+        "Admission/readmission applicability must be resolved per student.",
+        "Elective registration and special skill-based replacement policy remain separate checks."
+      ],
+      "sha256": null
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2021_REVISED_CURRENT",
+      "catalogue_path": "backend/app/data/ai_ds_r2021_extracted.json",
+      "revision": "R2021 revised, including 27-07-2023 PE vertical amendment",
+      "admission_cohort": "2021–2024 per catalogue; admission/readmission orders must be checked",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "document_title": "B.Tech. Artificial Intelligence and Data Science — Revised Regulations 2021",
+      "pdf_page_count": 408,
+      "curriculum_table_pages_1_based": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "semester_coverage": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "catalogue_course_rows": 116,
+      "catalogue_page_values_1_based": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "source_access": "opened_and_page_count_verified",
+      "transcription_status": "existing_catalogue_rows_linked_to_official_semester_and_elective_tables",
+      "unresolved": [
+        "Open electives are selected from other programmes; local offerings and registration need transcript evidence.",
+        "Mandatory non-credit and NCC exclusions require explicit policy notes."
+      ],
+      "sha256": null
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2025_2025_26",
+      "catalogue_path": "backend/app/data/ai_ds_r2025_2025_26.json",
+      "revision": "R2025 initial",
+      "admission_cohort": "2025–2026 first-year batch",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "document_title": "B.Tech. Artificial Intelligence and Data Science — R2025 initial curriculum",
+      "pdf_page_count": 88,
+      "curriculum_table_pages_1_based": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "semester_coverage": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "catalogue_course_rows": 62,
+      "catalogue_page_values_1_based": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "source_access": "opened_and_page_count_verified",
+      "transcription_status": "semester_summary_rows_and_title_only_elective_slots_transcribed",
+      "unresolved": [
+        "Programme elective slots without fixed codes require registered transcript code and college offering.",
+        "Honours/minor pathways are conditional.",
+        "Cohort transition applicability requires review."
+      ],
+      "sha256": null
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2025_REV1_2026_27",
+      "catalogue_path": "backend/app/data/ai_ds_r2025_rev1_2026_27.json",
+      "revision": "R2025 Revision 1 (2026)",
+      "admission_cohort": "2026–2027 batch",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "document_title": "B.Tech. Artificial Intelligence and Data Science — R2025 Revision 1",
+      "pdf_page_count": 90,
+      "curriculum_table_pages_1_based": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "semester_coverage": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "catalogue_course_rows": 63,
+      "catalogue_page_values_1_based": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "source_access": "opened_and_page_count_verified",
+      "transcription_status": "semester_summary_rows_makerspace_split_and_title_only_elective_slots_transcribed",
+      "unresolved": [
+        "Programme elective slots without fixed codes require registered transcript code and college offering.",
+        "Honours/minor pathways are conditional.",
+        "Transition applicability for continuing cohorts is unresolved."
+      ],
+      "sha256": null
+    }
+  ],
+  "coverage_summary": {
+    "catalogues_audited": 4,
+    "official_pdf_sources_opened": 4,
+    "semester_sets_present": 4,
+    "course_rows_in_existing_catalogues": 302,
+    "calculation_enabled_catalogues": 0,
+    "sha256_values_recorded": 0
+  }
+}
