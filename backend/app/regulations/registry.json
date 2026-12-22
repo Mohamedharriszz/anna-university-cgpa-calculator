@@ -44,7 +44,8 @@
           "value_added_courses_are_over_and_above_programme_credit_requirement",
           "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry.",
           "R2017 Clause 15.3 lists successful one-credit Value Added Course grades on the marksheet; the grade-sheet GPA/CGPA text covers all courses enrolled and expressly excludes RA only. Treat an approved, verified Value Added Course as GPA/CGPA-eligible when its institution offering, credits, registration and grade-sheet row match; retain manual review until those institution-specific records are verified.",
-          "Online course under Clauses 4.8.1–4.8.2 requires prior institutional/University approval and is limited to the stated maximum credit/course conditions; route to manual review for transfer mapping."
+          "Online course under Clauses 4.8.1–4.8.2 requires prior institutional/University approval and is limited to the stated maximum credit/course conditions; route to manual review for transfer mapping.",
+          "The R2021 Clause 4.10 amendment explicitly permits the 2020 admission cohort to opt for Honours/Minor under its transitional conditions; keep the base curriculum under R2017 and route this add-on through manual review."
         ],
         "zero_point_grades": [
           "W"
@@ -249,6 +250,25 @@
         "failed_skill_courses": "not recorded in grade sheet; if PE/OE was dropped in anticipation of a pass, re-register the PE/OE to satisfy degree credits",
         "manual_review_for": "mixed 1-credit/2-credit combinations or any registration pattern not explicitly covered by the regulation table",
         "source_clause": "4.12"
+      },
+      "additional_course_eligibility": {
+        "source_clause": "4.10 as amended by 28th and 30th Academic Council",
+        "honours": {
+          "minimum_cgpa": 7.5,
+          "minimum_cgpa_through_semester": 3,
+          "first_attempt_all_courses": true,
+          "additional_credits": 18,
+          "registration_from_semester": 5
+        },
+        "minor": {
+          "minimum_cgpa": 7.5,
+          "minimum_cgpa_through_semester": 3,
+          "additional_credits": 18,
+          "registration_from_semester": 5
+        },
+        "only_one_of_honours_or_minor": true,
+        "opt_out_substitution": "Additional courses may substitute PE for Honours or OE for Minor; when more than required are completed, higher grades are selected and excess courses excluded.",
+        "cohort_2020_exception": "Students admitted in 2020 may register with minimum 7.50 CGPA through Semester V; Honours additionally requires first-attempt passes and completion of 18 credits within 4.5 years."
       }
     },
     {
@@ -394,6 +414,35 @@
           "For Self-Learning and Off Campus courses, when the source awards grade points on another scale, convert to a 10-point scale and round to the nearest integer with .50 rounded upward, then map to the R2025 grade table.",
           "Value Added Course grades may be awarded, but their credits are excluded from CGPA under Clause 17.19(xi)."
         ]
+      },
+      "additional_course_eligibility": {
+        "source_clauses": "18.1–18.3 and 19.1–19.8",
+        "honours": {
+          "minimum_cgpa": 7,
+          "minimum_cgpa_semesters": [
+            3,
+            4
+          ],
+          "no_arrear_history_from_semester": 1,
+          "additional_credits": 18,
+          "completion_first_appearance": true
+        },
+        "minor": {
+          "minimum_cgpa": 7,
+          "minimum_cgpa_semesters": [
+            3,
+            4
+          ],
+          "no_arrear_history_from_semester": 1,
+          "additional_credits": 18
+        },
+        "only_one_of_honours_or_minor": true,
+        "honours_paths": [
+          "three-phase Capstone Design Project from Semesters V–VII",
+          "six additional elective courses"
+        ],
+        "minor_path": "18 additional credits from the approved basket of courses in another department",
+        "cgpa_inclusion": "additional grades count only after the relevant Honours/Minor requirements are successfully completed"
       }
     },
     {
