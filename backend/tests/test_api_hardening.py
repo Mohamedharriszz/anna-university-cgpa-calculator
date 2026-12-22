@@ -247,7 +247,7 @@ def test_unexpected_batch_failure_does_not_log_filename_or_exception_text(monkey
     private_exception = "raw-ocr-private-marker"
 
     def fail_unexpectedly(filename, data):
-        raise RuntimeError(private_exception) if False else LookupError(private_exception)
+        raise LookupError(private_exception)
 
     monkeypatch.setattr(main, "extract_document", fail_unexpectedly)
     response = client.post(
