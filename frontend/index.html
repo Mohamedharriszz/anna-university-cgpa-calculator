@@ -382,6 +382,8 @@ body{overflow-x:clip}
   .app>main{min-width:0}
 }
 
+/* Final report-table overrides: prevent horizontal scrolling on phones */
+@media(max-width:620px){#calculationPanel #calculationResults .semester-report-table{overflow:visible!important}#calculationPanel #calculationResults .semester-report-table table{width:100%!important;min-width:0!important;table-layout:fixed!important}#calculationPanel #calculationResults .semester-report-table th,#calculationPanel #calculationResults .semester-report-table td{white-space:normal;overflow-wrap:anywhere;padding:9px 4px!important;font-size:9px!important}#calculationPanel #calculationResults .semester-report-table th:first-child{width:28%}}
 </style>
 </head>
 <body>
