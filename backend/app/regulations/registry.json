@@ -454,7 +454,8 @@
           "Clauses 21.2 and 21.4 calculate using registered courses and exclude non-mandatory additional courses; U, SA and WC have zero grade points and are not listed as explicit GPA exclusions in Clause 21.",
           "Clauses 21.2 and 21.4: curricular registered courses contribute by default; additional non-mandatory courses under Clause 10.9 are excluded, except Honours/Minor completion pathways in Clauses 21.5–21.6. Value Added Courses are explicitly excluded under Clauses 10.10 and 17.19(xi).",
           "Approved Off Campus / SWAYAM / NPTEL credit transfers require the applicable approval and grade-conversion pathway; an OCR code alone is not evidence of credit transfer.",
-          "Clauses 19.7–19.8: after opting out of Minor, completed additional courses may substitute OE slots; where more OE courses are completed than required, higher grades are considered and remaining courses are excluded. Route to manual review."
+          "Clauses 19.7–19.8: after opting out of Minor, completed additional courses may substitute OE slots; where more OE courses are completed than required, higher grades are considered and remaining courses are excluded. Route to manual review.",
+          "Clauses 18.3(iii)–(iv): if a student opts out of Honours after completing some additional courses, those courses may substitute PE courses; when more than required PE courses are completed, higher grades count and remaining courses are excluded. Route to manual review."
         ],
         "zero_point_grades": [
           "U",
