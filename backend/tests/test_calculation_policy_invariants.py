@@ -200,3 +200,11 @@ def test_sa_result_sheet_only_symbol_is_rejected_as_a_gpa_input(ruleset_id):
     ruleset["enabled"] = True
     with pytest.raises(CalculationError, match="appears only on the result sheet"):
         calculate_gpa([{"grade": "SA", "credits": 3}], ruleset)
+
+
+def test_r2017_value_added_course_policy_is_not_blanket_exclusion():
+    rules = _rulesets()["AU_R2017_UG"]
+    policy = rules["calculation_policy"]
+    assert "value_added" not in policy.get("excluded_course_kinds", [])
+    assert "value_added" in policy.get("manual_review_course_kinds", [])
+    assert any("Clause 15.3 lists successful one-credit Value Added Course grades" in item for item in policy["special_cases"])
