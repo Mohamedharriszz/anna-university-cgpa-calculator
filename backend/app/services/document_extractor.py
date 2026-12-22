@@ -98,7 +98,10 @@ def extract_document(filename:str,data:bytes)->dict:
             if len(reader.pages)>MAX_PDF_PAGES:
                 raise ValueError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit")
             page_texts=[]; token_pages=[]; tokens_by_page={}
-            needs_ocr=[i for i,p in enumerate(reader.pages) if page_requires_ocr(p.extract_text() or "")]
+            # Extract the embedded text layer exactly once per page; the prior
+            # flow parsed every page again during the OCR pass.
+            native_texts=[page.extract_text() or "" for page in reader.pages]
+            needs_ocr=[i for i,text in enumerate(native_texts) if page_requires_ocr(text)]
             # One Gemini request can transcribe all pages of a scanned/mixed PDF.
             # If unavailable or over quota, continue with the bounded local page OCR.
             if needs_ocr:
@@ -113,7 +116,7 @@ def extract_document(filename:str,data:bytes)->dict:
                 except ImportError:
                     pdf_doc=None
             for index,page in enumerate(reader.pages):
-                text=page.extract_text() or ""
+                text=native_texts[index]
                 if index in needs_ocr and pdf_doc is not None:
                     ocr_text,tokens=_ocr_pdf_page(pdf_doc[index])
                     if ocr_text.strip():
