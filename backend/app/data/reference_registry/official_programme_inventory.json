@@ -171,7 +171,10 @@
             "B.E. Mechanical and Automation Engineering",
             "B.E. Robotics and Automation",
             "B.E. Aerospace Engineering",
-            "B.E. Safety and Fire Engineering"
+            "B.E. Safety and Fire Engineering",
+            "B.E. Mechanical Engineering (Sandwich)",
+            "B.E. Mechanical (Specialized in Automobile) Engineering",
+            "B.E. Mechanical Engineering (Specialized in Smart Manufacturing)"
           ]
         },
         {
@@ -342,6 +345,22 @@
           ]
         },
         {
+          "faculty": "Faculty of Computer Science and Information Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Computer Science and Engineering (Data Science)",
+            "B.E. Computer Science and Engineering (Internet of Things)",
+            "B.E. Computer Science and Engineering (Cyber Security)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence)",
+            "B.E. Computer Science and Design"
+          ]
+        },
+        {
           "faculty": "Faculty of Mechanical Engineering",
           "programmes": [
             "B.E. Aeronautical Engineering",
@@ -360,28 +379,22 @@
           ]
         },
         {
+          "faculty": "Faculty of Electronics and Communication Engineering",
+          "programmes": [
+            "B.E. Electronics and Communication Engineering",
+            "B.E. Electronics Engineering (VLSI Design and Technology)",
+            "B.E. Electronics and Computer Engineering",
+            "B.E. Biomedical Engineering",
+            "B.E. Medical Electronics"
+          ]
+        },
+        {
           "faculty": "Faculty of Electrical Engineering",
           "programmes": [
             "B.E. Electrical and Electronics Engineering",
             "B.E. Electronics and Instrumentation Engineering",
             "B.E. Instrumentation and Control Engineering",
             "B.E. Electrical and Computer Engineering"
-          ]
-        },
-        {
-          "faculty": "Faculty of Information and Communication Engineering",
-          "programmes": [
-            "B.E. Computer Science and Engineering",
-            "B.Tech. Information Technology",
-            "B.E. Computer and Communication Engineering",
-            "B.Tech. Artificial Intelligence and Data Science",
-            "B.Tech. Computer Science and Business Systems",
-            "B.E. Computer Science and Engineering (Data Science)",
-            "B.E. Computer Science and Engineering (Internet of Things)",
-            "B.E. Computer Science and Engineering (Cyber Security)",
-            "B.E. Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
-            "B.E. Computer Science and Engineering (Artificial Intelligence)",
-            "B.E. Computer Science and Design"
           ]
         },
         {
@@ -459,8 +472,7 @@
             "B.E. Robotics and Automation",
             "B.E. Aerospace Engineering",
             "B.E. Mechanical (Specialized in Automobile) Engineering",
-            "B.E. Mechanical Engineering (Specialized in Smart Manufacturing)",
-            "B.E. Robotics and Artificial Intelligence"
+            "B.E. Mechanical Engineering (Specialized in Smart Manufacturing)"
           ]
         },
         {
@@ -486,7 +498,6 @@
           "faculty": "Faculty of Technology",
           "programmes": [
             "B.Tech. Chemical Engineering",
-            "B.Tech. Chemical and Electrochemical Engineering",
             "B.Tech. Petroleum Engineering",
             "B.Tech. Petrochemical Technology",
             "B.Tech. Biotechnology",
