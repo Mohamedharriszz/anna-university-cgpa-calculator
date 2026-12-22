@@ -169,6 +169,41 @@ td select{width:100%;min-width:112px;background:#21182d;color:#fff;border:1px so
 @media print{body{background:#fff;color:#111}.app{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff}.card{background:#fff;color:#111}.card h2,.card h3{color:#111}}
 
 
+/* Academic report hierarchy and first-year summary */
+.year-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;margin:16px 0 4px;padding:17px 18px;border:1px solid #5a8b82;border-radius:15px;background:linear-gradient(120deg,#173b39,#1d3038);color:#effffb}
+.year-summary[hidden]{display:none!important}.year-kicker{font-size:9px;font-weight:900;letter-spacing:.13em;color:#9de3cf}.year-summary h3{margin:5px 0 3px;font-size:16px;color:#fff}.year-summary p{margin:0;color:#c2dcd5;font-size:11px;line-height:1.5}.year-gpa{font-size:34px;font-weight:900;letter-spacing:-1.2px;color:#baf3df;font-variant-numeric:tabular-nums}.year-meta{grid-column:1/-1;padding-top:9px;border-top:1px solid #42615c;color:#d0e8e0;font-size:10px;font-variant-numeric:tabular-nums}
+.semester-report-table table{table-layout:fixed}.semester-report-table th:first-child{width:27%}.semester-report-table th:not(:first-child){text-align:right}.semester-report-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.semester-report-table tbody tr:nth-child(odd){background:rgba(255,255,255,.035)}.semester-report-table tbody tr:nth-child(even){background:rgba(104,75,130,.18)}.semester-report-table tbody tr td:first-child{font-weight:800;color:#f3ddff}.semester-report-table tbody tr td:last-child{font-weight:900;color:#d9b2ff;font-size:14px}
+.report-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}.report-actions span{font-size:10px;color:#c6b6d2;line-height:1.5}
+#cgpaValue{font-size:clamp(42px,6vw,58px);font-weight:900;line-height:1.05;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#calculationPanel .scope-grid>.card:first-child{background:linear-gradient(135deg,#e6b4ff 0%,#b982df 55%,#9664c4 100%);box-shadow:0 12px 28px rgba(0,0,0,.16)}
+#calculationPanel .scope-grid>.card:nth-child(2){background:linear-gradient(135deg,#d9e8f8,#a9c5e4);color:#17283b}
+#calculationPanel .scope-grid>.card:nth-child(2) .section-id,#calculationPanel .scope-grid>.card:nth-child(2) h3,#calculationPanel .scope-grid>.card:nth-child(2) .helper{color:#17283b}
+@media(max-width:620px){.year-summary{padding:14px;gap:7px 10px}.year-gpa{font-size:30px}.semester-report-table{overflow:visible!important;border:1px solid #594563!important}.semester-report-table table{min-width:0!important}.semester-report-table thead{display:table-header-group!important}.semester-report-table tbody{display:table-row-group!important}.semester-report-table tr{display:table-row!important}.semester-report-table th,.semester-report-table td{display:table-cell!important;padding:10px 5px!important;font-size:10px!important}.semester-report-table th:first-child{width:29%}.report-actions{display:grid;grid-template-columns:1fr}.report-actions .btn{width:100%;min-height:46px}.report-actions span{text-align:center}}
+@media print{
+ @page{size:A4;margin:15mm}
+ body{background:#fff!important;color:#172033!important;font-family:Arial,sans-serif!important}
+ body *{visibility:hidden!important}
+ #calculationPanel,#calculationPanel *{visibility:visible!important}
+ #calculationPanel{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#172033!important}
+ #calculationPanel .card-head h2,#calculationPanel .card-desc,#calculationPanel .helper,#calculationPanel .scope-warning{color:#344054!important}
+ #calculationPanel .scope-warning{background:#fff8e8!important;border:1px solid #e9d8a6!important;padding:10px!important}
+ #calculationPanel .scope-grid>.card{background:#f3e8ff!important;border:1px solid #ddc6f0!important;box-shadow:none!important;color:#271332!important;break-inside:avoid}
+ #calculationPanel .scope-grid>.card:nth-child(2){background:#eaf2fb!important}
+ #calculationPanel .scope-grid>.card .section-id,#calculationPanel .scope-grid>.card h3,#calculationPanel .scope-grid>.card .helper{color:#271332!important}
+ #cgpaValue{font-size:48px!important;color:#54258b!important}
+ #calculationPanel .year-summary{background:#eaf7f2!important;color:#153b32!important;border-color:#9bcdbb!important;break-inside:avoid}
+ #calculationPanel .year-summary h3,#calculationPanel .year-summary p,#calculationPanel .year-meta,#calculationPanel .year-gpa{color:#153b32!important}
+ #calculationPanel .year-kicker{color:#24745c!important}
+ #calculationPanel .semester-report-table{border:1px solid #d4dbe5!important;overflow:visible!important}
+ #calculationPanel .semester-report-table table{width:100%!important;min-width:0!important}
+ #calculationPanel .semester-report-table th{background:#eee8f6!important;color:#352044!important}
+ #calculationPanel .semester-report-table td{background:#fff!important;color:#263244!important;border-color:#dfe4eb!important}
+ #calculationPanel .semester-report-table tbody tr td:last-child{color:#54258b!important}
+ #calculationPanel .report-actions,#calculationPanel #calculateEstimate,#calculationPanel #clearEstimate,#calculationPanel #downloadCgpaPdf{display:none!important}
+ #calculationPanel #calculationStatus{background:#fff8e8!important;color:#765b13!important;border:1px solid #e9d8a6!important}
+ #calculationPanel .step-chip{color:#765b13!important;background:#fff4d6!important}
+}
+
 /* AURA responsive refinement — mobile-first layout, touch targets and readable hierarchy */
 :root{--aura-surface:rgba(37,26,51,.96);--aura-border:rgba(222,180,255,.2);--aura-focus:0 0 0 3px rgba(216,140,255,.28)}
 html{scroll-padding-top:84px}
@@ -445,14 +480,14 @@ body{overflow-x:clip}
 <section class="card" id="calculationPanel">
 <div class="card-head"><div><div class="section-id">05 · Academic result</div><h2>Semester GPA &amp; cumulative CGPA</h2><p class="card-desc">Calculate a provisional estimate from the rows you have checked.</p></div><span class="step-chip">PROVISIONAL ONLY</span></div>
 <div class="scope-warning"><strong>Not an official Anna University calculation.</strong> Regulation rules and the full credit catalogue are not academically approved in AURA. This estimate assumes ordinary curricular courses only. Do not use it for Value Added, Honours/Minor, transfer, skill-replacement, readmission or other special cases. Confirm every credit against your marksheet / approved curriculum.</div>
-<div class="review-actions"><button class="btn btn-primary" id="calculateEstimate" type="button" aria-describedby="calculationStatus">Calculate provisional GPA &amp; CGPA</button><button class="btn btn-light" id="clearEstimate" type="button">Clear results</button></div>
+<div class="review-actions"><button class="btn btn-primary" id="calculateEstimate" type="button" aria-describedby="calculationStatus">Calculate provisional GPA &amp; CGPA</button><button class="btn btn-light" id="downloadCgpaPdf" type="button" disabled>↓ Download CGPA report (PDF)</button><button class="btn btn-light" id="clearEstimate" type="button">Clear results</button></div>
 <div id="calculationStatus" class="status" role="status" aria-live="polite">Resolve your academic profile and review all extracted rows to enable an estimate.</div>
 <div id="calculationResults" hidden>
 <div class="scope-grid" style="margin-top:14px">
 <div class="card side-card"><div class="section-id">CUMULATIVE</div><h3 id="cgpaValue">—</h3><div class="helper" id="cgpaBasis"></div></div>
 <div class="card side-card"><div class="section-id">WEIGHTED TOTAL</div><h3 id="weightedTotal">—</h3><div class="helper" id="courseTotal"></div></div>
 </div>
-<div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Semester</th><th>Weighted points</th><th>Eligible credits</th><th>GPA</th></tr></thead><tbody id="semesterResults"></tbody></table></div>
+<section class="year-summary" id="yearOneSummary" hidden aria-live="polite"><div><span class="year-kicker">YEAR 1 · SEMESTERS 1–2</span><h3>First-year performance</h3><p>Combined weighted GPA across Semester 1 and Semester 2.</p></div><div class="year-gpa" id="yearOneGpa">—</div><div class="year-meta" id="yearOneBasis"></div></section><div class="table-wrap semester-report-table"><table><thead><tr><th>Semester</th><th>Weighted points</th><th>Eligible credits</th><th>GPA</th></tr></thead><tbody id="semesterResults"></tbody></table></div><div class="report-actions"><button class="btn btn-primary" id="downloadCgpaPdfInline" type="button" disabled>↓ Download CGPA report (PDF)</button><span>On Android, choose “Save as PDF” in the print menu.</span></div>
 <p class="helper">Formula: Σ(grade point × credits) ÷ Σ(eligible credits). CGPA is calculated from all eligible courses together, not by averaging semester GPAs. Rounded to 2 decimals using half-up rounding.</p>
 </div>
 </section>
@@ -773,7 +808,7 @@ setSemesterMode('single');
 const provisionalGradePoints={r2017:{O:10,'A+':9,A:8,'B+':7,B:6,RA:0,SA:0,W:0},r2021:{O:10,'A+':9,A:8,'B+':7,B:6,C:5,U:0,SA:0,WD:0},'2025-26':{S:10,'A+':9,A:8,'B+':7,B:6.5,'C+':6,C:5,U:0,SA:0,WC:0},'2026-27-rev1':{S:10,'A+':9,A:8,'B+':7,B:6.5,'C+':6,C:5,U:0,SA:0,WC:0}};
 const provisionalExcluded={r2017:new Set(['RA']),r2021:new Set(['U']),'2025-26':new Set(),'2026-27-rev1':new Set()};
 function setCalculationStatus(message,kind){const el=document.getElementById('calculationStatus');el.textContent=message;el.className='status'+(kind?' '+kind:'');}
-function clearCalculation(){document.getElementById('calculationResults').hidden=true;document.getElementById('semesterResults').replaceChildren();setCalculationStatus('Estimate cleared. Review all rows before calculating again.');}
+function clearCalculation(){document.getElementById('calculationResults').hidden=true;document.getElementById('semesterResults').replaceChildren();document.getElementById('yearOneSummary').hidden=true;document.getElementById('downloadCgpaPdf').disabled=true;document.getElementById('downloadCgpaPdfInline').disabled=true;setCalculationStatus('Estimate cleared. Review all rows before calculating again.');}
 document.getElementById('clearEstimate').addEventListener('click',clearCalculation);
 document.getElementById('calculateEstimate').addEventListener('click',()=>{
  const rows=Array.from(review.querySelectorAll('tr[data-filename]'));
@@ -802,16 +837,24 @@ document.getElementById('calculateEstimate').addEventListener('click',()=>{
  if(totalCredits<=0){setCalculationStatus('No eligible credits remain after regulation exclusions.','warn');return;}
  const round=value=>Math.round((value+Number.EPSILON)*100)/100;
  const tbody=document.getElementById('semesterResults');tbody.replaceChildren();
- Array.from(semesters.entries()).sort((a,b)=>a[0]-b[0]).forEach(([semester,item])=>{
+ const orderedSemesters=Array.from(semesters.entries()).sort((a,b)=>a[0]-b[0]);
+ orderedSemesters.forEach(([semester,item])=>{
   const tr=document.createElement('tr');['Semester '+semester,round(item.points).toFixed(2),round(item.credits).toFixed(2),round(item.points/item.credits).toFixed(2)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});tbody.append(tr);
  });
+ const yearOne=orderedSemesters.filter(([semester])=>semester===1||semester===2).reduce((sum,[,item])=>({points:sum.points+item.points,credits:sum.credits+item.credits,courses:sum.courses+item.courses}),{points:0,credits:0,courses:0});
+ const yearCard=document.getElementById('yearOneSummary');
+ if(yearOne.credits>0){yearCard.hidden=false;document.getElementById('yearOneGpa').textContent=round(yearOne.points/yearOne.credits).toFixed(2);document.getElementById('yearOneBasis').textContent=round(yearOne.points).toFixed(2)+' weighted points ÷ '+round(yearOne.credits).toFixed(2)+' credits · '+yearOne.courses+' eligible course rows';}else{yearCard.hidden=true;}
  document.getElementById('cgpaValue').textContent=round(totalPoints/totalCredits).toFixed(2);
  document.getElementById('cgpaBasis').textContent=round(totalPoints).toFixed(2)+' weighted points ÷ '+round(totalCredits).toFixed(2)+' credits';
  document.getElementById('weightedTotal').textContent=round(totalPoints).toFixed(2);
  document.getElementById('courseTotal').textContent=eligibleCourses+' eligible course rows';
  document.getElementById('calculationResults').hidden=false;
+ document.getElementById('downloadCgpaPdf').disabled=false;document.getElementById('downloadCgpaPdfInline').disabled=false;
  const excludedCount=allRecordRowsForStatus().filter(row=>unverifiedReasons(row).length).length;setCalculationStatus('Provisional estimate generated from '+eligibleCourses+' eligible records. '+excludedCount+' unverified record(s) were excluded and remain visible in Unverified Records. This is not an official CGPA.','warn');
 });
+function saveCgpaReportAsPdf(){const results=document.getElementById('calculationResults');if(results.hidden){setCalculationStatus('Calculate your provisional CGPA before exporting the report.','warn');return;}window.print();}
+document.getElementById('downloadCgpaPdf').addEventListener('click',saveCgpaReportAsPdf);
+document.getElementById('downloadCgpaPdfInline').addEventListener('click',saveCgpaReportAsPdf);
 
 </script>
 </body>
