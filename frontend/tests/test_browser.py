@@ -661,7 +661,7 @@ def test_chromium_resolves_repeat_attempts_across_exam_sessions(browser_page):
     assert [row["selected"] for row in resolved[:2]] == [False, True]
     assert [row["selected"] for row in resolved[2:4]] == [False, True]
     assert [row["selected"] for row in resolved[4:6]] == [True, False]
-    assert "earlier attempts" in resolved[0]["note"].lower()
+    assert "earlier examination attempt" in resolved[0]["note"].lower()
     assert "not counted twice" in resolved[5]["note"].lower()
     assert [row["needsReview"] for row in resolved[6:]] == [True, True]
     assert [row["selected"] for row in resolved[6:]] == [False, False]
