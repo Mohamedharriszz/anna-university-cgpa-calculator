@@ -229,3 +229,22 @@ def test_regulation_grading_policy_is_source_pinned():
     assert r2025["absolute_grade_ranges"]["C+"] == [56, 60]
     assert r2025["nptel_swayam_grade_ranges"]["B"] == [51, 60]
     assert any("round to the nearest integer with .50 rounded upward" in item for item in r2025["conversion_rules"])
+
+
+def test_r2017_and_r2021_skill_based_replacement_policy_is_explicit_and_fail_closed():
+    rulesets = _rulesets()
+    for ruleset_id, clause in [("AU_R2017_UG", "4.11"), ("AU_R2021_UG", "4.12")]:
+        policy = rulesets[ruleset_id]["skill_based_replacement_policy"]
+        assert policy["source_clause"] == clause
+        assert policy["max_skill_based_credits"] == 6
+        assert policy["two_courses_four_credits"]["dropped_courses"] == 1
+        assert "higher_skill_course_grade_point" in policy["two_courses_four_credits"]["grade_point_formula"]
+        assert policy["three_courses_six_credits"]["dropped_courses"] == 2
+        assert "average" in policy["three_courses_six_credits"]["each_dropped_course_grade_point_formula"]
+        assert "manual_review" in policy["manual_review_for"]
+
+
+def test_r2021_and_r2025_additional_course_substitution_is_manual_review():
+    for ruleset_id in ("AU_R2021_UG", "AU_R2025_UG_AFFILIATED"):
+        ruleset = _rulesets()[ruleset_id]
+        assert any("substitute" in item.lower() and "manual review" in item.lower() for item in ruleset["calculation_policy"]["special_cases"])
