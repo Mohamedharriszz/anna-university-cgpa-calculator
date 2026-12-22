@@ -11,6 +11,7 @@ MANUAL_REVIEW_CASES = {
     "honours_minor": "Honours/Minor additional-course inclusion depends on successful completion and programme rules.",
     "ncc": "NCC course treatment must be established from the student's exact curriculum.",
     "value_added": "Value-added course GPA treatment and course identity must be checked against the applicable regulation and the institution-approved offering/registration record.",
+    "off_campus_transfer": "Off-campus, SWAYAM, NPTEL or external course-credit transfer requires regulation-specific approval, grade conversion, credit mapping and transcript/learning-agreement evidence.",
 }
 
 
