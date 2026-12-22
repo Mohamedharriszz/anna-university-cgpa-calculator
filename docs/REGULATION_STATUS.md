@@ -247,3 +247,26 @@ R2021 amended Clause 4.8 permits up to three off-campus courses across physical/
 
 
 Value Added Course policy is regulation-specific. R2017 permits at most two one-credit courses or one two-credit course; the approved course and its marksheet row are manual-review evidence, with a provisional GPA/CGPA inclusion interpretation from Clause 15.3 and the all-courses grade-sheet wording. R2021 treats approved Value Added Courses as additional courses outside the curricular GPA/CGPA set under amended Clause 15.5. R2025 explicitly excludes Value Added Course credits from CGPA under Clause 17.19(xi).
+
+
+## Stage 3 internal source-audit closure snapshot (2026-12-22)
+
+The internal regulation/curriculum transcription and policy audit now covers:
+
+| Catalogue | Published course rows | Coded rows | Code-less rows | Programme credits |
+|---|---:|---:|---:|---:|
+| R2017 AI & DS | 61 | 54 | 7 | 183 |
+| R2021 AI & DS revised syllabus | 116 | 100 | 16 | 163 |
+| R2025 initial AI & DS | 62 | 33 | 29 | 167 |
+| R2025 Revision 1 AI & DS | 63 | 34 | 29 | 167 |
+
+R2017 PE/OE code lists, R2021 PE/Management code lists, R2025's 30 title-only PE options across six streams, zero-credit co-curricular row, and six conditional Honours/Minor pathway groups are represented with source provenance. R2025 additional-course alternatives contain 15 title-only option rows across Semesters V–VII and remain separate from the 167-credit base programme totals.
+
+Regulation policy metadata now distinguishes grade-sheet-only symbols, explicit GPA exclusions, zero-point grades, absolute/relative grading, NPTEL/SWAYAM mappings, online/off-campus credit transfer, Value Added Courses, skill-based PE/OE replacement, dropped-course grade-point formulas, Honours/Minor eligibility, and additional-course substitution. Unsupported student-specific cases are routed to manual review.
+
+**Stage 3 internal implementation status: source audit and catalogue coverage complete.** Remaining external evidence items are not silently guessed:
+1. Anna University's general transition instructions for R2025 Revision 1's “all students” wording, beyond the limited final-year-project circular.
+2. The repeated R2025 Semester V/VI Honours/Minor labels and repeated “Capstone Design Project - Level I” label; transcript course codes/University clarification are needed to identify distinct courses.
+3. Institution-specific elective offerings, registrations, credit transfers and special academic histories for an individual student.
+
+All rulesets and catalogues remain disabled for official GPA/CGPA calculation until independent academic review and student-specific verification are completed. Passing CI validates the software and source transcription tests; it does not constitute University approval.
