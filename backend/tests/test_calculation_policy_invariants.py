@@ -248,3 +248,20 @@ def test_r2021_and_r2025_additional_course_substitution_is_manual_review():
     for ruleset_id in ("AU_R2021_UG", "AU_R2025_UG_AFFILIATED"):
         ruleset = _rulesets()[ruleset_id]
         assert any("substitute" in item.lower() and "manual review" in item.lower() for item in ruleset["calculation_policy"]["special_cases"])
+
+
+def test_r2021_and_r2025_honours_minor_eligibility_rules_are_explicit():
+    rulesets = _rulesets()
+    r2021 = rulesets["AU_R2021_UG"]["additional_course_eligibility"]
+    assert r2021["honours"]["minimum_cgpa"] == 7.5
+    assert r2021["honours"]["minimum_cgpa_through_semester"] == 3
+    assert r2021["minor"]["additional_credits"] == 18
+    assert r2021["only_one_of_honours_or_minor"] is True
+    assert "2020" in r2021["cohort_2020_exception"]
+
+    r2025 = rulesets["AU_R2025_UG_AFFILIATED"]["additional_course_eligibility"]
+    assert r2025["honours"]["minimum_cgpa"] == 7.0
+    assert r2025["honours"]["minimum_cgpa_semesters"] == [3, 4]
+    assert r2025["honours"]["additional_credits"] == 18
+    assert r2025["minor"]["additional_credits"] == 18
+    assert r2025["only_one_of_honours_or_minor"] is True
