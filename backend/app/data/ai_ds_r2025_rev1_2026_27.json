@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 Revision 1 (2026)",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "R2025 Revision 1 AI&DS semester-summary rows checked against the official revised PDF: coded course codes/credits, code-less titles/credits and the Semester I Makerspace split are pinned by regression tests. Programme-elective stream titles have no fixed course codes; transition applicability for continuing cohorts remains unresolved.",
+  "source_status": "R2025 Revision 1 AI&DS semester-summary rows checked against the official revised PDF: coded course codes/credits, code-less titles/credits and the Semester I Makerspace split are pinned by regression tests. Programme-elective stream titles have no fixed course codes; transition applicability for continuing cohorts remains unresolved. The six programme-elective streams (30 title-only options) and the zero-credit Semester I NCC/NSS/NSO/YRC line are also transcribed; no fixed elective course codes are inferred.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -806,7 +806,7 @@
   "application_scope": "The official document heading states effect from AY 2026-27 to all students of the UG programme.",
   "applicability_note": "Do not assume this is only for the 2026 admission batch. Apply only after verifying the student's applicable transition instructions and transcript curriculum.",
   "source_verified": true,
-  "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
+  "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF; 30 programme-elective stream titles and zero-credit co-curricular row checked against official PDF",
   "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation",
   "elective_catalogues": [
     {
