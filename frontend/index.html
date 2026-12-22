@@ -72,6 +72,104 @@ main{min-width:0}.topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-botto
 .semester-summary strong{font-size:11px;color:#4b286d}.semester-summary p{font-size:10px;color:#816b96;margin:4px 0 0;line-height:1.45}
 .semester-card .status{margin-top:9px}
 @media(max-width:620px){.semester-config{align-items:flex-start;flex-direction:column}.semester-config select{max-width:none;width:100%}.semester-summary{align-items:flex-start}.semester-summary .btn{flex:0 0 auto}}
+
+/* AURA dark-glass visual system — inspired by the supplied reference */
+:root{color-scheme:dark;--ink:#f7efff;--muted:#c0b5cc;--line:#51405f;--paper:#120d20;--card:#21182d;--navy:#d88cff;--blue:#c77dff;--blue-soft:#39224d;--teal:#9de8c7;--teal-soft:#17392f;--gold:#ffcc75;--gold-soft:#3d2b20;--red:#ff9292;--shadow:0 18px 48px rgba(0,0,0,.25)}
+html{background:#111020}
+body{min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 50% -8%,#ffe08a 0 11%,transparent 31%),radial-gradient(ellipse at 4% 52%,#ffb73f 0 8%,transparent 29%),radial-gradient(ellipse at 100% 30%,#398fda 0 9%,transparent 31%),linear-gradient(135deg,#319bd4 0%,#16152d 46%,#f05b25 100%);background-attachment:fixed}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+body:before{width:42vw;height:42vw;top:-24vw;left:25vw;background:#ffe18b;opacity:.9}
+body:after{width:38vw;height:38vw;right:-20vw;bottom:-22vw;background:#ee5b2d;opacity:.72}
+.app{width:min(1500px,calc(100% - 72px));min-height:calc(100vh - 72px);margin:36px auto;border:1px solid rgba(222,180,255,.38);border-radius:28px;overflow:hidden;grid-template-columns:245px minmax(0,1fr);background:linear-gradient(125deg,rgba(48,37,47,.98),rgba(20,13,35,.99) 54%,rgba(21,9,45,.99));box-shadow:0 35px 100px rgba(12,7,25,.38)}
+.sidebar{background:linear-gradient(180deg,rgba(28,24,43,.96),rgba(18,13,31,.98));border-right:1px solid rgba(222,180,255,.14);padding:28px 17px}
+.brand-mark{background:#d88cff;color:#20102e;box-shadow:0 8px 25px #d88cff30}
+.brand-name{color:#fff;letter-spacing:.1em}
+.brand-sub,.nav-label{color:#9f91ae}
+.nav a{color:#c6b9d0;border:1px solid transparent}
+.nav a.active{background:linear-gradient(110deg,#5a3474,#37234d);border-color:#80559c;color:#fff;box-shadow:0 7px 20px #0002}
+.nav a:hover{background:#332440;color:#fff}
+.sidebar-bottom{background:linear-gradient(135deg,#2a2035,#21182d);border-color:#554060}
+.sidebar-bottom strong{color:#fff}
+.sidebar-bottom p{color:#b7a9c3}
+main{background:transparent}
+.topbar{background:rgba(20,13,32,.65);border-bottom:1px solid rgba(222,180,255,.15);color:#d9cce4}
+.crumb{color:#a99ab6}.crumb b{color:#fff}.secure{color:#c4b6d0}
+.avatar{background:#d88cff;color:#21102d}
+.content{padding-top:34px}
+.kicker{color:#e0a5ff}
+.welcome h1{color:#fff;font-size:clamp(34px,4.5vw,54px);letter-spacing:-2px}
+.welcome p{color:#d0c2d8}
+.edition{background:#30243b;border-color:#634a72;color:#e2d3ec}
+.stepper{background:rgba(35,25,47,.92);border-color:#4a3858;box-shadow:0 12px 30px #0002}
+.step{color:#a99bb5}.step-num{background:#382a45;color:#d5c7df}
+.step.current{background:#39234c;color:#f1d8ff}.step.current .step-num{background:#d88cff;color:#241130}
+.step.done{color:#9de8c7}.step.done .step-num{background:#1d483b;color:#a8f0d0}
+.card{background:linear-gradient(145deg,rgba(48,37,57,.96),rgba(30,22,42,.98));border:1px solid rgba(218,177,245,.22);box-shadow:0 16px 38px rgba(0,0,0,.18);color:var(--ink)}
+.card h2,.card h3{color:#fff}
+.section-id{color:#c39ad9}
+.card-desc,.helper{color:#b7a9c3}
+.step-chip{background:#493454;color:#f0d7ff;border:1px solid #684a7a}
+.field label{color:#d4c4df}
+.field select,.field input,select,input[type=text],input[type=number]{background:#21182d;color:#fff;border-color:#604a6c}
+.field select:focus,.field input:focus,td input[type=text]:focus,td input[type=number]:focus{border-color:#d88cff;box-shadow:0 0 0 3px #d88cff24}
+.btn-primary{background:linear-gradient(115deg,#e29aff,#b978ef);color:#24102f;box-shadow:0 8px 24px #d88cff25}
+.btn-primary:hover:not(:disabled){box-shadow:0 10px 28px #d88cff45}
+.btn-gold{background:#ffca75;color:#34200a}
+.btn-light{background:#382a44;color:#eee1f6;border:1px solid #60496f}
+.status{background:#2b2135;border-color:#594563;color:#d6c8df}
+.status.good{background:#17382f;border-color:#326b55;color:#b7f1d8}
+.status.warn{background:#3b2c1c;border-color:#78572c;color:#ffdfa0}
+.scope-warning{background:#3b2c1c;border-color:#78572c;color:#ffdda0}
+.upload-zone{background:linear-gradient(135deg,#2d223b,#251a34);border-color:#9367aa;color:#fff}
+.upload-zone.drag{background:#3b2850;border-color:#e1a0ff}
+.upload-icon,.ai-orb{background:#4b3260;color:#efcaff}
+.upload-zone p,.ai-note p{color:#c2b4ce}
+.ai-note{background:#30233e;border-color:#59406b}
+.ai-note strong{color:#fff}
+.file-item{background:#2b2035;border-color:#594563;color:#f1e8f7}
+.file-size{color:#b7a9c3}
+.semester-config{background:#2b2038;border-color:#614772}
+.semester-config label,.semester-config select{color:#f0ddff}
+.semester-config select,.semester-select{background:#21182d;border-color:#76568a;color:#fff}
+.semester-card{background:linear-gradient(135deg,#30223e,#251a34);border-color:#654b78}
+.semester-card-head strong{color:#fff}
+.semester-state{background:#45334f;color:#dfc6ef}
+.semester-file{background:#241a30;border-color:#8b65a2;color:#ead8f5}
+.semester-summary{background:#2b2038;border-color:#60456f;color:#fff}
+.semester-summary p{color:#bcaec8}
+.side-card{background:linear-gradient(145deg,#30233e,#251a33)}
+.metric{border-color:#4b3a55}.metric span{color:#c3b5ce}.metric b{color:#fff}
+.metric .pending{background:#49351e;color:#ffda91}
+.privacy-card{background:linear-gradient(135deg,#18382f,#1d2c31);border-color:#376452}
+.privacy-card h3{color:#c3f5df}.privacy-card p{color:#b9d8cb}
+.review-badge{background:#49351e;color:#ffdc91}
+.table-wrap{border:1px solid #4d3a59;border-radius:12px}
+th{background:#382a44;color:#d0b8df}
+td{border-color:#49364f;color:#eee5f4}
+td input[type=text],td input[type=number]{background:#21182d;color:#fff;border-color:#604a6c}
+td select{width:100%;min-width:112px;background:#21182d;color:#fff;border:1px solid #604a6c;border-radius:7px;padding:8px;font-size:10px}
+.raw{background:#100c19;border:1px solid #51405f;color:#eadcf5}
+.locked-card{background:#251a34;border-color:#785c8a}
+.mobile-nav{background:#1c1428;border-color:#4d3a59}
+.mobile-nav a{background:#2a2036;border-color:#5a4268;color:#e0d3e9}
+.mobile-nav a.active,.mobile-nav a:hover,.mobile-nav a:focus-visible{background:#59366f;color:#fff;border-color:#a777c1}
+.footnote{color:#b7a9c3}
+#calculationPanel{background:radial-gradient(circle at 92% 8%,#6a3c84 0,transparent 36%),linear-gradient(135deg,#34213f,#1d142b 65%,#211333);border-color:#875e9e}
+#calculationPanel .scope-grid>.card{background:linear-gradient(135deg,#d6a0f0,#9e70c6);border:0;color:#271332}
+#calculationPanel .scope-grid>.card .section-id,#calculationPanel .scope-grid>.card h3,#calculationPanel .scope-grid>.card .helper{color:#281536}
+#cgpaValue{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px}
+#calculationResults .table-wrap{margin-top:16px}
+#calculationResults table{min-width:0}
+.processing-panel{background:#251a34;border-color:#74528a;color:#fff}
+.processing-panel p{color:#c4b5cf}
+.processing-steps span{background:#3a2b46;color:#c4b5cf}
+.processing-steps span.active{background:#59366f;color:#fff}
+@media(max-width:980px){.app{width:calc(100% - 32px);min-height:calc(100vh - 32px);margin:16px auto;border-radius:22px}.sidebar{display:none}.topbar{background:rgba(20,13,32,.72)}}
+@media(max-width:620px){.app{width:calc(100% - 16px);min-height:calc(100vh - 16px);margin:8px auto;border-radius:19px}.content{padding:22px 13px 40px}.welcome h1{font-size:34px}.card{padding:15px}.mobile-nav{padding:8px 12px}.side-col{grid-template-columns:1fr 1fr}.table-wrap{overflow:visible;border:0}tbody tr[data-filename]{background:linear-gradient(135deg,#30233e,#241a32);border-color:#594563}tbody tr[data-filename] td{color:#eee5f4}tbody tr[data-filename] td:nth-child(1),tbody tr[data-filename] td:nth-child(6),tbody tr[data-filename] td:nth-child(9),tbody tr[data-filename] td:nth-child(10){grid-column:1/-1}tbody tr[data-filename] td:nth-child(2)::before{content:"Course code"}tbody tr[data-filename] td:nth-child(3)::before{content:"Grade"}tbody tr[data-filename] td:nth-child(4)::before{content:"Result"}tbody tr[data-filename] td:nth-child(5)::before{content:"Semester"}tbody tr[data-filename] td:nth-child(6)::before{content:"Subject name"}tbody tr[data-filename] td:nth-child(7)::before{content:"Verified credits"}tbody tr[data-filename] td:nth-child(8)::before{content:"Course treatment"}tbody tr[data-filename] td:nth-child(9)::before{content:"Catalogue status"}tbody tr[data-filename] td:nth-child(10)::before{content:"Reviewed"}tbody tr[data-filename] td:nth-child(7) input,tbody tr[data-filename] td:nth-child(8) select{width:100%;min-width:0}}
+@media(max-width:380px){.app{width:calc(100% - 10px);margin:5px auto}.side-col{grid-template-columns:1fr}.welcome h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){body{background-attachment:scroll}}
+@media print{body{background:#fff;color:#111}.app{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff}.card{background:#fff;color:#111}.card h2,.card h3{color:#111}}
+
 </style>
 </head>
 <body>
@@ -145,7 +243,7 @@ main{min-width:0}.topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-botto
 </section>
 </div>
 <aside class="side-col">
-<section class="card side-card"><div class="section-id">YOUR WORKSPACE</div><h3>Progress overview</h3><div class="metric"><span>Academic profile</span><b class="pending" id="profileMetric">Not set</b></div><div class="metric"><span>Files selected</span><b id="filesMetric">0 / 8</b></div><div class="metric"><span>Records extracted</span><b id="recordsMetric">—</b></div><div class="metric"><span>Review status</span><b class="pending" id="reviewMetric">Pending</b></div><div class="metric"><span>CGPA calculation</span><b class="pending">Locked</b></div></section>
+<section class="card side-card"><div class="section-id">YOUR WORKSPACE</div><h3>Progress overview</h3><div class="metric"><span>Academic profile</span><b class="pending" id="profileMetric">Not set</b></div><div class="metric"><span>Files selected</span><b id="filesMetric">0 / 8</b></div><div class="metric"><span>Records extracted</span><b id="recordsMetric">—</b></div><div class="metric"><span>Review status</span><b class="pending" id="reviewMetric">Pending</b></div><div class="metric"><span>CGPA calculation</span><b class="pending">Provisional</b></div></section>
 <section class="card side-card privacy-card"><div class="mini-tag">YOUR DATA</div><h3>Private by design</h3><p>Uploaded files are processed for this request. This app does not save your student result files as server-side records. Keep your original marksheets for reference.</p></section>
 <section class="card side-card"><div class="section-id">HOW IT WORKS</div><h3>Five clear steps</h3><p class="card-desc">Confirm your academic scope, upload results, let OCR extract, verify each row, and calculate only when the academic rules are approved.</p></section>
 </aside>
