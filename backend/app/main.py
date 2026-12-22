@@ -123,7 +123,7 @@ class Course(BaseModel):
     grade:str=Field(min_length=1,max_length=8)
     credits:float=Field(gt=0,le=30,allow_inf_nan=False)
     semester:int|None=Field(default=None,ge=1,le=8,strict=True)
-    academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"]|None=None
+    academic_case:Literal["regular","arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added","off_campus_transfer"]|None=None
 
     @field_validator("course_code")
     @classmethod
