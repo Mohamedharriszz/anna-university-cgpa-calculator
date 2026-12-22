@@ -634,6 +634,7 @@ def test_r2025_honours_minor_additional_course_slots_are_preserved_but_locked(fi
         assert group["required_additional_credits"] == 18
         assert group["semester_pathway_credits"] == 6
         assert group["manual_review_required"] is True
+        assert group["requires_transcript_code_match"] is True
         assert all(course.get("course_code") is None for alternative in group["alternatives"] for course in alternative["courses"])
         for alternative in group["alternatives"]:
             assert sum(int(course["credits"]) for course in alternative["courses"]) == 6
