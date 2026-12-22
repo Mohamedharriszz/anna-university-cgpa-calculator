@@ -44,6 +44,11 @@ def resolve_affiliated_cohort(admission_academic_year: str, institution_type: st
         )
 
     ruleset_id, curriculum_id, label = resolved
+    if year in {"2025-26", "2026-27"}:
+        return RegulationResolution(
+            True, ruleset_id, curriculum_id, "mapping_only_transition_review_required",
+            f"Admission cohort maps to {label} as a candidate only. The official R2025 Revision 1 AI & DS curriculum states effect from AY 2026-27 to all UG students; continuing-cohort transition details are not fully specified. Verify the college-issued semester curriculum and registered course list. Calculation remains disabled.",
+        )
     return RegulationResolution(
         True, ruleset_id, curriculum_id, "mapping_only_calculation_disabled",
         f"Admission cohort maps to {label}; this is an applicability lookup only. Regulation and programme catalogue remain disabled for official calculations.",
