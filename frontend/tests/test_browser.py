@@ -42,6 +42,9 @@ def browser_page(app_url):
         page_errors = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         page.goto(app_url, wait_until="domcontentloaded")
+        # Result rows are intentionally collapsed in the product UI; browser tests
+        # that inspect/edit them open the optional manual-review disclosure.
+        page.locator("#manualReview").evaluate("(element) => { element.open = true; }")
         yield page, page_errors
         browser.close()
 
@@ -196,10 +199,11 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     assert row.locator("td:nth-child(7) input").input_value() == "4"
     assert "official calculation locked" in row.locator(".lookup-status").inner_text()
 
+    # Extracted rows are selected automatically; manual review is optional.
+    page.locator("#manualReview").evaluate("(element) => { element.open = true; }")
     review_checkbox = row.locator('input[type="checkbox"]')
     export_button = page.locator("#exportReview")
-    assert export_button.is_disabled()
-    review_checkbox.check()
+    assert review_checkbox.is_checked()
     assert export_button.is_enabled()
 
     # Any subsequent edit invalidates the prior human confirmation.
@@ -219,7 +223,7 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
         export_button.click()
     download = download_info.value
     payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
-    assert payload["review_status"] == "human_reviewed_extraction_not_academically_verified"
+    assert payload["review_status"] == "selected_ocr_candidates_not_human_verified"
     assert payload["records"][0]["grade"] == "O"
     assert "Do not use it as an official CGPA calculation" in payload["warning"]
 
@@ -543,4 +547,38 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     assert groups.count() == 2
     assert "Semester 4" in groups.nth(0).inner_text()
     assert "Semester 6" in groups.nth(1).inner_text()
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(browser_page):
+    page, page_errors = browser_page
+    _mock_api(page)
+    page.route(
+        "**/api/v1/catalogue/ai-ds/r2021/CS3151",
+        lambda route: route.fulfill(
+            status=404,
+            content_type="application/json",
+            body=json.dumps({"detail": "Course not found in the source-verified catalogue"}),
+        ),
+    )
+    page.locator("#joiningYear").select_option("2023")
+    page.wait_for_function("document.querySelector('#catalogueVersion').value === 'r2021'")
+    page.evaluate(
+        """() => render({
+            course_candidates: [
+                {filename: "semester-1.pdf", course_code_candidate: "MA3151", grade_candidate: "A+", result_candidate: "PASS", semester_candidate: 1},
+                {filename: "semester-1.pdf", course_code_candidate: "CS3151", grade_candidate: "O", result_candidate: "PASS", semester_candidate: 1}
+            ]
+        })"""
+    )
+    rows = page.locator("#review tr[data-filename]")
+    page.wait_for_function(
+        "() => document.querySelectorAll('#review tr[data-filename]')[1]?.querySelector('td:nth-child(7) input')?.dataset.creditEstimateMethod === 'median'"
+    )
+    assert rows.count() == 2
+    assert rows.nth(0).locator('input[type="checkbox"]').is_checked()
+    assert rows.nth(1).locator('input[type="checkbox"]').is_checked()
+    estimated = rows.nth(1).locator("td:nth-child(7) input")
+    assert estimated.input_value() == "4"
+    assert "Estimated median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
+    assert "not catalogue-verified" in rows.nth(1).locator(".lookup-status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
