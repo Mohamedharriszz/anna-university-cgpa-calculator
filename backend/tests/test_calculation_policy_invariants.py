@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.calculator import calculate_gpa, calculate_cgpa
+from app.services.calculator import CalculationError, calculate_gpa, calculate_cgpa
 
 
 REGISTRY_PATH = (
@@ -162,7 +162,8 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "O": "10", "A+": "9", "A": "8", "B+": "7",
                 "B": "6", "RA": "0", "SA": "0", "W": "0",
             },
-            "excluded": {"RA", "SA"},
+            "excluded": {"RA"},
+            "result_sheet_only": {"SA"},
             "zero_point": {"W"},
         },
         "AU_R2021_UG": {
@@ -170,7 +171,8 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "O": "10", "A+": "9", "A": "8", "B+": "7",
                 "B": "6", "C": "5", "U": "0", "SA": "0", "WD": "0",
             },
-            "excluded": {"U", "SA"},
+            "excluded": {"U"},
+            "result_sheet_only": {"SA"},
             "zero_point": {"WD"},
         },
         "AU_R2025_UG_AFFILIATED": {
@@ -180,6 +182,7 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "U": "0", "SA": "0", "WC": "0",
             },
             "excluded": set(),
+            "result_sheet_only": set(),
             "zero_point": {"U", "SA", "WC"},
         },
     }
@@ -188,3 +191,12 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
         assert ruleset["grade_points"] == policy["grade_points"]
         assert set(ruleset["calculation_policy"]["excluded_grades"]) == policy["excluded"]
         assert set(ruleset["calculation_policy"]["zero_point_grades"]) == policy["zero_point"]
+        assert set(ruleset["calculation_policy"].get("result_sheet_only_grades", [])) == policy["result_sheet_only"]
+
+
+@pytest.mark.parametrize("ruleset_id", ["AU_R2017_UG", "AU_R2021_UG"])
+def test_sa_result_sheet_only_symbol_is_rejected_as_a_gpa_input(ruleset_id):
+    ruleset = dict(_rulesets()[ruleset_id])
+    ruleset["enabled"] = True
+    with pytest.raises(CalculationError, match="appears only on the result sheet"):
+        calculate_gpa([{"grade": "SA", "credits": 3}], ruleset)
