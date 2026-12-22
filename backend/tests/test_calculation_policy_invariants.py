@@ -207,6 +207,9 @@ def test_r2017_value_added_course_policy_is_not_blanket_exclusion():
     policy = rules["calculation_policy"]
     assert "value_added" not in policy.get("excluded_course_kinds", [])
     assert "value_added" in policy.get("manual_review_course_kinds", [])
+    value_added = rules["value_added_policy"]
+    assert value_added["maximum_per_programme"] == "two one-credit courses OR one two-credit course"
+    assert value_added["credits_over_programme_requirement"] is True
     assert any("Clause 15.3 lists successful one-credit Value Added Course grades" in item for item in policy["special_cases"])
 
 
@@ -278,3 +281,9 @@ def test_r2021_nptel_grade_and_credit_transfer_tables_are_source_pinned():
     assert transfer["nptel_marks_to_grade"]["C"] == [40, 49]
     assert transfer["additional_honours_minor_online_credit_limit"] == 6
     assert rules["grading_policy"]["nptel_swayam_grade_ranges"]["B"] == [50, 59]
+
+
+def test_value_added_policy_is_regulation_specific():
+    rulesets = _rulesets()
+    assert "Excluded as an additional course" in rulesets["AU_R2021_UG"]["value_added_policy"]["cgpa_treatment"]
+    assert "excluded from CGPA" in rulesets["AU_R2025_UG_AFFILIATED"]["value_added_policy"]["cgpa_treatment"]
