@@ -200,8 +200,8 @@ def test_release_smoke_frontend_served_by_same_application_exposes_locked_flow()
         'id="files"',
         'id="review"',
         'id="calculationPanel"',
-        "Accuracy before a number.",
-        "LOCKED",
+        "PROVISIONAL ONLY",
+        "Not an official Anna University calculation.",
     ):
         assert marker in html
 

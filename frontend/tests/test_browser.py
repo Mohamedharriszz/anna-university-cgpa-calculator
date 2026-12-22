@@ -127,8 +127,8 @@ def test_chromium_responsive_layout_and_calculation_lock(browser_page):
     page, page_errors = browser_page
     assert "AURA" in page.title()
     assert page.get_by_role("heading", name="Your academic journey, made clearer.").is_visible()
-    assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
-    assert "CGPA calculation stays unavailable" in page.locator("#calculationPanel").inner_text()
+    assert page.locator("#calculationPanel").get_by_text("PROVISIONAL ONLY").is_visible()
+    assert "Not an official Anna University calculation" in page.locator("#calculationPanel").inner_text()
     assert page.locator('label[for="joiningYear"]').count() == 1
     assert page.locator("#institutionType").input_value() == "non_autonomous_affiliated"
     assert page.locator('label[for="institutionType"]').count() == 1
@@ -185,11 +185,11 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
 
     # Catalogue lookup is provenance-only, never calculation approval.
     page.wait_for_function(
-        "() => { const row = document.querySelector('#review tr[data-filename]'); return row?.querySelector('td:nth-child(7) span')?.textContent.includes('4 credits') && row.querySelector('.lookup-status')?.textContent.includes('calculation locked'); }"
+        "() => { const row = document.querySelector('#review tr[data-filename]'); return row?.querySelector('td:nth-child(7) input')?.value === '4' && row.querySelector('.lookup-status')?.textContent.includes('official calculation locked'); }"
     )
     assert "Matrices and Calculus" in row.locator("td:nth-child(6)").inner_text()
-    assert "4 credits" in row.locator("td:nth-child(7)").inner_text()
-    assert "calculation locked" in row.locator(".lookup-status").inner_text()
+    assert row.locator("td:nth-child(7) input").input_value() == "4"
+    assert "official calculation locked" in row.locator(".lookup-status").inner_text()
 
     review_checkbox = row.locator('input[type="checkbox"]')
     export_button = page.locator("#exportReview")
@@ -202,6 +202,12 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     assert review_checkbox.is_checked() is False
     assert export_button.is_disabled()
     review_checkbox.check()
+    assert page.locator("#calculateEstimate").is_enabled()
+    page.locator("#calculateEstimate").click()
+    assert page.locator("#cgpaValue").inner_text() == "10.00"
+    assert page.locator("#semesterResults tr").count() == 1
+    assert page.locator("#semesterResults tr").inner_text().endswith("10.00")
+    assert "not an official cgpa" in page.locator("#calculationStatus").inner_text().lower()
 
     # Export must clearly identify the artifact as reviewed OCR, not official CGPA.
     with page.expect_download() as download_info:
@@ -287,7 +293,7 @@ def test_chromium_mobile_device_emulation_and_navigation(app_url, width, height)
 
         assert page.locator(".mobile-nav").is_visible()
         assert page.locator(".sidebar").is_hidden()
-        assert page.locator("#calculationPanel").get_by_text("LOCKED").is_visible()
+        assert page.locator("#calculationPanel").get_by_text("PROVISIONAL ONLY").is_visible()
         assert page.locator("#status").get_attribute("role") == "status"
         assert page.locator("#status").get_attribute("aria-live") == "polite"
 
@@ -526,8 +532,8 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     assert rows.count() == 2
     assert "semester-4.pdf" in rows.nth(0).inner_text()
     assert "semester-6.pdf" in rows.nth(1).inner_text()
-    assert rows.nth(0).locator('input[type="number"]').input_value() == "4"
-    assert rows.nth(1).locator('input[type="number"]').input_value() == "6"
+    assert rows.nth(0).locator('input[type="number"][aria-label="Editable extracted field"]').input_value() == "4"
+    assert rows.nth(1).locator('input[type="number"][aria-label="Editable extracted field"]').input_value() == "6"
     groups = page.locator("#review tr.semester-group")
     assert groups.count() == 2
     assert "Semester 4" in groups.nth(0).inner_text()
