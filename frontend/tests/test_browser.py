@@ -633,3 +633,36 @@ def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(brow
     assert "Estimated median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
     assert "not catalogue-verified" in rows.nth(1).locator(".lookup-status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+def test_chromium_resolves_repeat_attempts_across_exam_sessions(browser_page):
+    page, page_errors = browser_page
+    parse_session = page.evaluate("""() => ({
+        april: window.AURAParseExamSession("Result for April / May Examination, 2025"),
+        nov: window.AURAParseExamSession("Result for Nov. / Dec. Examination, 2025")
+    })""")
+    assert parse_session["april"]["sortKey"] < parse_session["nov"]["sortKey"]
+
+    resolved = page.evaluate("""() => {
+      const session = (label, sortKey) => ({label, sortKey});
+      const rows = [
+        {course_code_candidate:"GE3251", grade_candidate:"U", result_candidate:"RA", _detectedSemester:2, _examSession:session("April / May 2024", 2024*12+4)},
+        {course_code_candidate:"GE3251", grade_candidate:"B+", result_candidate:"PASS", _detectedSemester:2, _examSession:session("April / May 2025", 2025*12+4)},
+        {course_code_candidate:"AD3491", grade_candidate:"U", result_candidate:"RA", _detectedSemester:4, _examSession:session("April / May 2025", 2025*12+4)},
+        {course_code_candidate:"AD3491", grade_candidate:"A", result_candidate:"PASS", _detectedSemester:4, _examSession:session("Nov / Dec 2025", 2025*12+11)},
+        {course_code_candidate:"CCS335", grade_candidate:"A", result_candidate:"PASS", _detectedSemester:5, _examSession:session("Nov / Dec 2025", 2025*12+11)},
+        {course_code_candidate:"CCS335", grade_candidate:"A", result_candidate:"PASS", _detectedSemester:5, _examSession:session("Nov / Dec 2025", 2025*12+11)},
+        {course_code_candidate:"EX251", grade_candidate:"U", result_candidate:"RA", _detectedSemester:2, _examSession:null},
+        {course_code_candidate:"EX251", grade_candidate:"B+", result_candidate:"PASS", _detectedSemester:2, _examSession:null}
+      ];
+      return window.AURAResolveAttemptCandidates(rows).map(row => ({
+        code:row.course_code_candidate, selected:row._autoSelected, needsReview:row._attemptNeedsReview, note:row._attemptNote
+      }));
+    }""")
+    assert [row["selected"] for row in resolved[:2]] == [False, True]
+    assert [row["selected"] for row in resolved[2:4]] == [False, True]
+    assert [row["selected"] for row in resolved[4:6]] == [True, False]
+    assert "earlier examination attempt" in resolved[0]["note"].lower()
+    assert "not counted twice" in resolved[5]["note"].lower()
+    assert [row["needsReview"] for row in resolved[6:]] == [True, True]
+    assert [row["selected"] for row in resolved[6:]] == [False, False]
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
