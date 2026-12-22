@@ -34,8 +34,7 @@
       },
       "calculation_policy": {
         "excluded_grades": [
-          "RA",
-          "SA"
+          "RA"
         ],
         "rounding": "two_decimal_places",
         "formula": "weighted_average_grade_points_by_credits",
@@ -43,15 +42,21 @@
           "skill_based_courses_may_replace_PE_OE_courses; dropped_course_grade_point_must_be_computed_per_clause_4.11",
           "readmitted_students_may_be_governed_by_regulations_in_force_at_rejoining_per_clause_18.3",
           "value_added_courses_are_over_and_above_programme_credit_requirement",
-          "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry."
+          "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry.",
+          "R2017 Clauses 4.7 and 15.3 do not expressly settle whether Value Added Course rows enter the GPA/CGPA denominator; retain them for manual review until an authoritative interpretation is verified."
         ],
         "zero_point_grades": [
           "W"
         ],
         "excluded_course_kinds": [
-          "value_added",
           "additional_course_not_required",
           "NCC"
+        ],
+        "result_sheet_only_grades": [
+          "SA"
+        ],
+        "manual_review_course_kinds": [
+          "value_added"
         ]
       },
       "credit_catalogue": "not_verified",
@@ -98,8 +103,7 @@
       },
       "calculation_policy": {
         "excluded_grades": [
-          "U",
-          "SA"
+          "U"
         ],
         "rounding": "two_decimal_places",
         "formula": "weighted_average_grade_points_by_credits",
@@ -118,6 +122,9 @@
           "value_added",
           "additional_course_not_required",
           "NCC"
+        ],
+        "result_sheet_only_grades": [
+          "SA"
         ]
       },
       "credit_catalogue": "not_verified",
@@ -173,7 +180,9 @@
           "Minor_additional_courses_included_after_successful_completion_clause_21.6",
           "Value_Added_Course_credits_not_considered_for_CGPA_clause_17.19_xi",
           "NPTEL_SWAYAM_grade_ranges_differ_from_regular_grade_table_14_use_table_15",
-          "Clauses 21.2 and 21.4 calculate using registered courses and exclude non-mandatory additional courses; U, SA and WC have zero grade points and are not listed as explicit GPA exclusions in Clause 21."
+          "Clauses 21.2 and 21.4 calculate using registered courses and exclude non-mandatory additional courses; U, SA and WC have zero grade points and are not listed as explicit GPA exclusions in Clause 21.",
+          "Clauses 21.2 and 21.4: curricular registered courses contribute by default; additional non-mandatory courses under Clause 10.9 are excluded, except Honours/Minor completion pathways in Clauses 21.5–21.6. Value Added Courses are explicitly excluded under Clauses 10.10 and 17.19(xi).",
+          "Approved Off Campus / SWAYAM / NPTEL credit transfers require the applicable approval and grade-conversion pathway; an OCR code alone is not evidence of credit transfer."
         ],
         "zero_point_grades": [
           "U",
@@ -183,7 +192,8 @@
         "excluded_course_kinds": [
           "value_added",
           "additional_course_not_required"
-        ]
+        ],
+        "result_sheet_only_grades": []
       },
       "credit_catalogue": "not_verified",
       "calculation_api_ready": false
