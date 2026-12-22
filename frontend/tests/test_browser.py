@@ -173,11 +173,11 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
 
     # Catalogue lookup is provenance-only, never calculation approval.
     page.wait_for_function(
-        "() => { const row = document.querySelector('#review tr[data-filename]'); return row?.querySelector('td:nth-child(7) span')?.textContent.includes('4 credits') && row.querySelector('.lookup-status')?.textContent.includes('calculation locked'); }"
+        "() => { const row = document.querySelector('#review tr[data-filename]'); return row?.querySelector('td:nth-child(7) span')?.textContent.includes('4 credits') && row.querySelector('.lookup-status')?.textContent.includes('academic approval pending'); }"
     )
     assert "Matrices and Calculus" in row.locator("td:nth-child(6)").inner_text()
     assert "4 credits" in row.locator("td:nth-child(7)").inner_text()
-    assert "calculation locked" in row.locator(".lookup-status").inner_text()
+    assert "academic approval pending" in row.locator(".lookup-status").inner_text()
 
     review_checkbox = row.locator('input[type="checkbox"]')
     export_button = page.locator("#exportReview")
