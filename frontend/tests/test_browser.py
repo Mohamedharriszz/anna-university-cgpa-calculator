@@ -163,6 +163,11 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     upload_button = upload_card.get_by_role("button", name="Upload & extract")
     assert upload_button.is_disabled()
 
+    # Calculate remains clickable and explains prerequisites instead of silently doing nothing.
+    assert page.locator('#calculateEstimate').is_enabled()
+    page.locator('#calculateEstimate').click()
+    assert 'select your joining year' in page.locator('#calculationStatus').inner_text().lower()
+
     # Resolve academic context using a deterministic test response.
     page.locator("#joiningYear").select_option("2023")
     assert page.locator("#batchDisplay").inner_text().startswith("2023–2027")
