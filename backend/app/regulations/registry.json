@@ -136,9 +136,7 @@
         "source_clause": "4.7, 12.6 and 15.3",
         "maximum_per_programme": "two one-credit courses OR one two-credit course",
         "approval": [
-          "Head of Institution",
-          "Centre for Academic Courses",
-          "Controller of Examinations notification"
+          "Head of Institution"
         ],
         "credits_over_programme_requirement": true,
         "grade_sheet_heading": "Value Added Courses",
@@ -148,6 +146,10 @@
           "student registration",
           "actual credit value",
           "marksheet grade row"
+        ],
+        "notification_after_approval": [
+          "Centre for Academic Courses",
+          "Controller of Examinations"
         ]
       }
     },
