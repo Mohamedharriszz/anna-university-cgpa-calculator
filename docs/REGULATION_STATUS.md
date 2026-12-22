@@ -206,3 +206,8 @@ Official R2025 source: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20R
 ### Calculation gate
 
 The cohort resolver may return a candidate ruleset and catalogue for review, but this does not establish transcript completeness, institution-specific offering, or official CGPA eligibility. All regulation and catalogue calculation gates remain disabled.
+
+
+### R2025 zero-credit row completeness
+
+The semester-I “NCC / NSS / NSO / YRC” line appears in both official AI & DS curriculum PDFs with no course code and no credit value. It is recorded as a zero-credit co-curricular row, not as a credit-bearing course. This preserves the source line while excluding it from GPA/CGPA.
