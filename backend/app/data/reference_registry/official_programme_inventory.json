@@ -539,6 +539,12 @@
       "id": "AU_AUTONOMOUS_COLLEGES",
       "status": "unsupported_scope",
       "reason": "Not part of affiliated non-autonomous pathway."
+    },
+    {
+      "id": "AU_R2025_EEE_TRAINING_INTEGRATED",
+      "status": "excluded",
+      "reason": "The R-2025 initial index explicitly lists B.E. Electrical and Electronics Engineering (Training Integrated Programme); this is not the standard full-time curriculum inventory.",
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2025ft.html"
     }
   ],
   "validation_summary": {
