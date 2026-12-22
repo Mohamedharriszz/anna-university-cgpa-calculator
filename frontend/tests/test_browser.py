@@ -632,7 +632,7 @@ def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(brow
     assert estimated.input_value() == "4"
     assert "Fallback median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
     assert "provisional estimate" in rows.nth(1).locator(".credit-estimate").inner_text()
-    assert "not catalogue-verified" in rows.nth(1).locator(".lookup-status").inner_text()
+    assert "Median fallback applied; provisional only." in rows.nth(1).locator(".lookup-status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 def test_chromium_resolves_repeat_attempts_across_exam_sessions(browser_page):
