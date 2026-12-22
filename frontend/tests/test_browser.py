@@ -475,44 +475,31 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     page, page_errors = browser_page
     calls = []
 
-    def extract_batch(route):
-        calls.append(route.request.method)
+    def extract_one(route):
+        payload = route.request.post_data or ""
+        filename = "semester-6.pdf" if "semester-6.pdf" in payload else "semester-4.pdf"
+        calls.append(filename)
+        semester = 6 if filename == "semester-6.pdf" else 4
+        code = "CS3691" if semester == 6 else "CS3491"
+        grade = "A" if semester == 6 else "O"
         route.fulfill(
             status=200,
             content_type="application/json",
             body=json.dumps({
-                "file_count": 2,
-                "successful_files": 2,
-                "candidate_count": 2,
-                "course_candidates": [
-                    {
-                        "filename": "semester-6.pdf",
-                        "course_code_candidate": "CS3691",
-                        "grade_candidate": "A",
-                        "result_candidate": "PASS",
-                        "semester_candidate": 6,
-                        "source_line": "CS3691 A PASS",
-                        "source_line_number": 1,
-                    },
-                    {
-                        "filename": "semester-4.pdf",
-                        "course_code_candidate": "CS3491",
-                        "grade_candidate": "O",
-                        "result_candidate": "PASS",
-                        "semester_candidate": 4,
-                        "source_line": "CS3491 O PASS",
-                        "source_line_number": 1,
-                    },
-                ],
-                "files": [
-                    {"filename": "semester-6.pdf", "status": "extracted", "result": {"raw_text": "Semester 6"}},
-                    {"filename": "semester-4.pdf", "status": "extracted", "result": {"raw_text": "Semester 4"}},
-                ],
-                "submission_audit": {"review_required": True, "warnings": []},
+                "raw_text": f"Semester {semester}",
+                "ocr_provider": "test",
+                "course_candidates": [{
+                    "course_code_candidate": code,
+                    "grade_candidate": grade,
+                    "result_candidate": "PASS",
+                    "semester_candidate": semester,
+                    "source_line": f"{code} {grade} PASS",
+                    "source_line_number": 1,
+                }],
             }),
         )
 
-    page.route("**/api/v1/extract/batch", extract_batch)
+    page.route("**/api/v1/extract", extract_one)
     assert page.get_by_role("button", name="Single Semester").get_attribute("aria-pressed") == "true"
     assert page.locator("#semesterCards .semester-card").count() == 1
 
@@ -537,7 +524,7 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
 
     rows = page.locator("#review tr[data-filename]")
     rows.nth(1).wait_for(timeout=8000)
-    assert len(calls) == 1, "All semester files should use one batch API request"
+    assert len(calls) == 2, "Each file should be extracted through an individual progress-tracked request"
     assert rows.count() == 2
     assert "semester-4.pdf" in rows.nth(0).inner_text()
     assert "semester-6.pdf" in rows.nth(1).inner_text()
