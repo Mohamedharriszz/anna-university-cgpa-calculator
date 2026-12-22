@@ -211,3 +211,19 @@ The cohort resolver may return a candidate ruleset and catalogue for review, but
 ### R2025 zero-credit row completeness
 
 The semester-I “NCC / NSS / NSO / YRC” line appears in both official AI & DS curriculum PDFs with no course code and no credit value. It is recorded as a zero-credit co-curricular row, not as a credit-bearing course. This preserves the source line while excluding it from GPA/CGPA.
+
+
+## Grading and conversion policy audit (2026-12-22)
+
+| Ruleset | Published grading system | GPA-relevant rule |
+|---|---|---|
+| R2017 | Absolute marks-to-letter-grade conversion under Clause 15.1. | Grade table O/A+/A/B+/B; RA excluded, SA result-sheet-only, W zero-point grade-sheet row. |
+| R2021 | Relative grading when more than 30 students pass a course; absolute grading when 30 or fewer pass. Project Work, Internship and Laboratory courses always use absolute grading (30th AC amendment, Clause 15.1.2). | The 30th AC amendment changes the grade-sheet GPA exclusion from RA to U; SA is result-sheet-only; WD is zero-point. |
+| R2025 | Absolute grading for all course categories under Clause 20.2. | Regular marks ranges are Table 14; NPTEL/SWAYAM use separate Table 15 ranges. SLC/Off Campus grade-point conversion uses a 10-point scale and .50 rounds upward. |
+
+R2025 grade points are S=10, A+=9, A=8, B+=7, B=6.5, C+=6, C=5, U=0, SA=0 and WC=0. The R2025 NPTEL/SWAYAM marks thresholds differ from the regular Table 14 thresholds, so transferred grades cannot be mapped using the ordinary course table. Off Campus and Self-Learning conversions require source certificate and approval evidence.
+
+Official sources:
+- R2017 Regulations, Clause 15.1: https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG%20Programme%20-%20Academic%20Regulations%202017.pdf
+- R2021 30th AC amendment, Clause 15.1.2 and Clause 15.5: https://cac.annauniv.edu/aidetails/ammend/30th%20AC/01.%20UG%20Amendments%20R2021-16.10.2023.pdf
+- R2025 Regulations, Clauses 17.18–17.19 and 20.1–21.10: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf
