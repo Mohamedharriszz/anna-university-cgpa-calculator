@@ -43,7 +43,8 @@
           "readmitted_students_may_be_governed_by_regulations_in_force_at_rejoining_per_clause_18.3",
           "value_added_courses_are_over_and_above_programme_credit_requirement",
           "W is a zero-point grade in the grade sheet; RA is explicitly excluded from GPA/CGPA; SA appears only on result sheet and is not a grade-sheet GPA entry.",
-          "R2017 Clause 15.3 lists successful one-credit Value Added Course grades on the marksheet; the grade-sheet GPA/CGPA text covers all courses enrolled and expressly excludes RA only. Treat an approved, verified Value Added Course as GPA/CGPA-eligible when its institution offering, credits, registration and grade-sheet row match; retain manual review until those institution-specific records are verified."
+          "R2017 Clause 15.3 lists successful one-credit Value Added Course grades on the marksheet; the grade-sheet GPA/CGPA text covers all courses enrolled and expressly excludes RA only. Treat an approved, verified Value Added Course as GPA/CGPA-eligible when its institution offering, credits, registration and grade-sheet row match; retain manual review until those institution-specific records are verified.",
+          "Online course under Clauses 4.8.1–4.8.2 requires prior institutional/University approval and is limited to the stated maximum credit/course conditions; route to manual review for transfer mapping."
         ],
         "zero_point_grades": [
           "W"
@@ -93,6 +94,27 @@
           "W": "withdrawal_zero_point_grade_sheet"
         },
         "note": "All assessments are evaluated on an absolute-marks basis; RA is excluded from GPA/CGPA, SA appears only in the result sheet, and W remains a zero-point grade-sheet entry."
+      },
+      "skill_based_replacement_policy": {
+        "max_skill_based_credits": 6,
+        "replacement_slots": [
+          "Professional Elective",
+          "Open Elective"
+        ],
+        "one_course_two_credits": {
+          "dropped_courses": 0
+        },
+        "two_courses_four_credits": {
+          "dropped_courses": 1,
+          "grade_point_formula": "(2 * higher_skill_course_grade_point + 1 * lower_skill_course_grade_point) / 3"
+        },
+        "three_courses_six_credits": {
+          "dropped_courses": 2,
+          "each_dropped_course_grade_point_formula": "average(skill_course_grade_points)"
+        },
+        "failed_skill_courses": "not recorded in grade sheet; if PE/OE was dropped in anticipation of a pass, re-register the PE/OE to satisfy degree credits",
+        "manual_review_for": "mixed 1-credit/2-credit combinations or any registration pattern not explicitly covered by the regulation table",
+        "source_clause": "4.11"
       }
     },
     {
@@ -148,7 +170,9 @@
           "Relative grading applies when more than 30 students pass a course; absolute grading applies when 30 or fewer students pass, and for Project Work / Internship / Laboratory courses irrespective of passed-student count (R2021 30th AC amendment, Clause 15.1.2).",
           "U grades are explicitly excluded from GPA/CGPA under Clause 15.5; SA appears only in the result sheet and not the grade sheet; WD is a zero-point grade in the grade table.",
           "R2021 policy must be read with the official 28th AC (12.08.2022) and 30th AC (27.07.2023) amendments; the 30th AC revision changes the grade-sheet exclusion from RA to U and distinguishes curricular GPA from additional-course records.",
-          "Off-campus / SWAYAM / NPTEL / external credit transfer under amended Clause 4.8 requires approval, source grade mapping, credits and transfer evidence; route to manual review."
+          "Off-campus / SWAYAM / NPTEL / external credit transfer under amended Clause 4.8 requires approval, source grade mapping, credits and transfer evidence; route to manual review.",
+          "Amended Clause 4.8 permits up to three off-campus courses with approval and separate NPTEL/other-institution credit and grade mapping; do not apply the ordinary course grade table without the approved transfer record.",
+          "Amended Clauses 4.10(6)–(7): if a student opts out of Honours/Minor after completing additional courses, qualifying courses may substitute PE/OE slots; where more than required are completed, higher grades are considered and excess courses are excluded. Route to manual review."
         ],
         "zero_point_grades": [
           "WD"
@@ -204,6 +228,27 @@
           }
         },
         "note": "The 30th AC amendment uses the number of students who passed the course (not total class strength) for the 30-student threshold."
+      },
+      "skill_based_replacement_policy": {
+        "max_skill_based_credits": 6,
+        "replacement_slots": [
+          "Professional Elective",
+          "Open Elective"
+        ],
+        "one_course_two_credits": {
+          "dropped_courses": 0
+        },
+        "two_courses_four_credits": {
+          "dropped_courses": 1,
+          "grade_point_formula": "(2 * higher_skill_course_grade_point + 1 * lower_skill_course_grade_point) / 3"
+        },
+        "three_courses_six_credits": {
+          "dropped_courses": 2,
+          "each_dropped_course_grade_point_formula": "average(skill_course_grade_points)"
+        },
+        "failed_skill_courses": "not recorded in grade sheet; if PE/OE was dropped in anticipation of a pass, re-register the PE/OE to satisfy degree credits",
+        "manual_review_for": "mixed 1-credit/2-credit combinations or any registration pattern not explicitly covered by the regulation table",
+        "source_clause": "4.12"
       }
     },
     {
@@ -258,7 +303,8 @@
           "NPTEL_SWAYAM_grade_ranges_differ_from_regular_grade_table_14_use_table_15",
           "Clauses 21.2 and 21.4 calculate using registered courses and exclude non-mandatory additional courses; U, SA and WC have zero grade points and are not listed as explicit GPA exclusions in Clause 21.",
           "Clauses 21.2 and 21.4: curricular registered courses contribute by default; additional non-mandatory courses under Clause 10.9 are excluded, except Honours/Minor completion pathways in Clauses 21.5–21.6. Value Added Courses are explicitly excluded under Clauses 10.10 and 17.19(xi).",
-          "Approved Off Campus / SWAYAM / NPTEL credit transfers require the applicable approval and grade-conversion pathway; an OCR code alone is not evidence of credit transfer."
+          "Approved Off Campus / SWAYAM / NPTEL credit transfers require the applicable approval and grade-conversion pathway; an OCR code alone is not evidence of credit transfer.",
+          "Clauses 19.7–19.8: after opting out of Minor, completed additional courses may substitute OE slots; where more OE courses are completed than required, higher grades are considered and remaining courses are excluded. Route to manual review."
         ],
         "zero_point_grades": [
           "U",
