@@ -79,7 +79,7 @@ The API now exposes `GET /api/v1/catalogues/{catalogue_id}/coverage` for each of
 
 The regulation registry now separates explicit GPA exclusions from symbols that do not appear on the grade sheet:
 
-- R2017: RA is the explicit GPA/CGPA exclusion; SA appears only on the result sheet; W is a zero-point grade-sheet symbol. R2017 Value Added Course denominator treatment remains manual review because Clauses 4.7 and 15.3 do not expressly settle the GPA/CGPA treatment.
+- R2017: RA is the explicit GPA/CGPA exclusion; SA appears only on the result sheet; W is a zero-point grade-sheet symbol. R2017 successful one-credit Value Added Course grades appear on the marksheet under Clause 15.3, and the grade-sheet GPA/CGPA text covers all courses enrolled while explicitly excluding RA. The source-based default is inclusion when the approved course, credit, registration and marksheet row are verified; institution-specific evidence keeps the case in manual review.
 - R2021: U is explicitly excluded under Clause 15.5; SA appears only on the result sheet; WD is a zero-point grade-sheet symbol. GPA/CGPA is based on curricular courses, not additional courses, with the completed Honours/Minor exception under Clause 15.5 and additional-course rules under Clause 4.10.
 - R2025: U, SA and WC carry zero points and are not explicitly excluded by Clause 21.2. Clause 21.4 excludes additional courses not mandatory for the degree; Clauses 21.5–21.6 include Honours/Minor courses after successful completion. Value Added Courses are excluded under Clauses 10.10 and 17.19(xi).
 
