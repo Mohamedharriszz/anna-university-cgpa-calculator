@@ -112,8 +112,10 @@
           "additional_courses_excluded_except_six_Honours_or_Minor_courses_clause_4.10_and_15.5",
           "NCC_credit_courses_excluded_from_CGPA_where_curriculum_note_applies",
           "skill_based_courses_may_replace_PE_OE_courses_with_special_grade_point_calculation_clause_4.12",
-          "relative_grading_applies_when_passed_cohort_exceeds_30; absolute_grading_applies_when_30_or_fewer_and_for_lab_project",
-          "U grades are explicitly excluded from GPA/CGPA under Clause 15.5; SA appears only in the result sheet and not the grade sheet; WD is a zero-point grade in the grade table."
+          "Relative grading applies when more than 30 students pass a course; absolute grading applies when 30 or fewer students pass, and for Project Work / Internship / Laboratory courses irrespective of passed-student count (R2021 30th AC amendment, Clause 15.1.2).",
+          "U grades are explicitly excluded from GPA/CGPA under Clause 15.5; SA appears only in the result sheet and not the grade sheet; WD is a zero-point grade in the grade table.",
+          "R2021 policy must be read with the official 28th AC (12.08.2022) and 30th AC (27.07.2023) amendments; the 30th AC revision changes the grade-sheet exclusion from RA to U and distinguishes curricular GPA from additional-course records.",
+          "Off-campus / SWAYAM / NPTEL / external credit transfer under amended Clause 4.8 requires approval, source grade mapping, credits and transfer evidence; route to manual review."
         ],
         "zero_point_grades": [
           "WD"
