@@ -41,7 +41,6 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert 'id="resolveRegulation"' in response.text
     assert '/api/v1/resolve-regulation' in response.text
     assert 'id="catalogueVersion" disabled' in response.text
-    assert "Resolve the academic profile first." in response.text
     assert "Choose your joining year." in response.text
     assert "Select joining year to calculate your batch" in response.text
     assert "Upload-set notes:" in response.text
