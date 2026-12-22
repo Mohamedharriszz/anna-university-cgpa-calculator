@@ -582,6 +582,29 @@
         "source_clause": "10.10 and 17.19(xi)",
         "cgpa_treatment": "Value Added Course credits are excluded from CGPA.",
         "manual_review_required": true
+      },
+      "transfer_policy": {
+        "source_clause": "5.5(iii), 10.11 and 20.2",
+        "max_off_campus_courses": 3,
+        "max_courses_per_semester": 2,
+        "allowed_semesters": "All except Semester VIII",
+        "nptel_credit_by_weeks": {
+          "4": 1,
+          "8": 2,
+          "12": 3,
+          "16": 4
+        },
+        "prior_approval": "Director, Centre for Academic Courses; post-facto approval is not entertained",
+        "permitted_sources": [
+          "SWAYAM / NPTEL",
+          "State/Central funded institutions in latest NIRF top 25",
+          "Foreign universities in QS top 500",
+          "State/Central research laboratories and qualifying companies/firms under approved MOU/MOA",
+          "University abroad through student exchange and learning agreement"
+        ],
+        "grade_mapping": "OC and SLC use Table 14; NPTEL/SWAYAM use Table 15",
+        "conversion_rule": "If an external course awards grade points on a 4-point or 7-point scale, convert to the 10-point scale and round to the nearest integer, with .50 rounded upward.",
+        "manual_review_required": true
       }
     },
     {
