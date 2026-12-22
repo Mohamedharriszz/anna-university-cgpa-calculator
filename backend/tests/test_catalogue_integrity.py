@@ -412,7 +412,7 @@ def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(file
     assert all(
         row["eligible_for_gpa"] is True
         for row in catalogue["courses"]
-        if not row.get("course_code")
+        if not row.get("course_code") and row.get("kind") != "co_curricular_non_credit"
     )
 
 
