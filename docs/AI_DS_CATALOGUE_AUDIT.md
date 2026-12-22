@@ -101,3 +101,10 @@ All rulesets and catalogues remain disabled for official calculation. These sour
 ### R2025 zero-credit co-curricular line
 
 Both the initial and Revision 1 AI & DS semester-I tables explicitly list “NCC / NSS / NSO / YRC” with no course code, periods or credits. The catalogue now preserves this row as a zero-credit co-curricular record with GPA eligibility false. It is not silently dropped and cannot enter the weighted-average denominator.
+
+
+### R2025 conditional Honours / Minor additional-course slots
+
+Both R2025 curriculum versions now preserve the six optional Honours/Minor pathway groups shown for Semesters V, VI and VII. These slots are outside the 167-credit base curriculum and their CGPA treatment is conditional on successful completion under Clauses 21.5–21.6. The curriculum does not assign fixed course codes to these slots, so a transcript code and student-specific completion record are required.
+
+The source repeats “Capstone Design Project - Level I” in both Semesters V and VI, repeats Honours/Minor Elective I/II labels across those semesters, and does not show a Level II capstone label. AURA preserves the printed wording and flags these rows for manual academic review; it does not infer corrections or treat repeated titles as unique registered courses.
