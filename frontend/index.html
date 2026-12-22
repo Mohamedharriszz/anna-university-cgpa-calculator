@@ -603,12 +603,13 @@ function resolveAttemptCandidates(candidates) {
   const semester = Number(item._detectedSemester), code = String(item.course_code_candidate || "").trim().toUpperCase();
   if (!semester || !code) return;
   const key = semester + "|" + code;
-  item._attemptGroupKey = key;
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(item);
  });
  for (const group of groups.values()) {
   if (group.length < 2) continue;
+  const groupKey = Number(group[0]._detectedSemester) + "|" + String(group[0].course_code_candidate || "").trim().toUpperCase();
+  group.forEach(item => { item._attemptGroupKey = groupKey; });
   if (!group.every(item => Number.isFinite(item._examSession && item._examSession.sortKey))) {
    group.forEach(item => { item._autoSelected = false; item._attemptNeedsReview = true; item._attemptNote = "Repeated subject detected, but examination session is unclear. Select the correct attempt manually."; });
    continue;
