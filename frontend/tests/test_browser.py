@@ -537,7 +537,7 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
-def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
+def test_chromium_deduplicates_same_source_line_but_preserves_repeated_transcript_rows(browser_page):
     page, page_errors = browser_page
     page.evaluate(
         """() => render({
@@ -548,7 +548,8 @@ def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
                     grade_candidate: "A",
                     result_candidate: "PASS",
                     semester_candidate: 5,
-                    source_line: "CCS335 A PASS"
+                    source_line: "CCS335 A PASS",
+                    source_line_number: 10
                 },
                 {
                     filename: "semester-5.png",
@@ -556,7 +557,17 @@ def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
                     grade_candidate: "A",
                     result_candidate: "PASS",
                     semester_candidate: 5,
-                    source_line: "CCS335 A PASS"
+                    source_line: "CCS335 A PASS",
+                    source_line_number: 10
+                },
+                {
+                    filename: "semester-5.png",
+                    course_code_candidate: "CCS335",
+                    grade_candidate: "A",
+                    result_candidate: "PASS",
+                    semester_candidate: 5,
+                    source_line: "CCS335 A PASS",
+                    source_line_number: 11
                 },
                 {
                     filename: "semester-5.png",
@@ -564,7 +575,8 @@ def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
                     grade_candidate: "B+",
                     result_candidate: "PASS",
                     semester_candidate: 5,
-                    source_line: "CCS335 B+ PASS"
+                    source_line: "CCS335 B+ PASS",
+                    source_line_number: 12
                 },
                 {
                     filename: "semester-6.png",
@@ -572,18 +584,21 @@ def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
                     grade_candidate: "A",
                     result_candidate: "PASS",
                     semester_candidate: 6,
-                    source_line: "CCS335 A PASS"
+                    source_line: "CCS335 A PASS",
+                    source_line_number: 10
                 }
             ]
         })"""
     )
     rows = page.locator("#review tr[data-filename]")
-    assert rows.count() == 3
+    assert rows.count() == 4
     assert rows.nth(0).locator("td").nth(2).locator("input").input_value() == "A"
-    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "B+"
-    assert "semester-6.png" in rows.nth(2).inner_text()
+    assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "A"
+    assert rows.nth(2).locator("td").nth(2).locator("input").input_value() == "B+"
+    assert "semester-6.png" in rows.nth(3).inner_text()
     assert "1 exact duplicate row(s) removed" in page.locator("#raw").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
 
 def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(browser_page):
     page, page_errors = browser_page
