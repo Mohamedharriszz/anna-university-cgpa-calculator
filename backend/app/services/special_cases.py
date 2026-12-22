@@ -6,6 +6,7 @@ MANUAL_REVIEW_CASES = {
     "arrear_repeat": "Repeat/arrear attempt sequencing is not implemented for this regulation.",
     "revaluation": "Revaluation supersession and result-version rules require verified transcript evidence.",
     "withdrawal": "Withdrawal/absence grade treatment must be resolved against the applicable regulation.",
+    "dropped_course": "Dropped-course grade-point treatment is regulation-specific and must be computed from the applicable clause and official attempt history.",
     "readmission": "Readmission may change the applicable regulation or curriculum; verify the student's transition record.",
     "skill_replacement": "Skill-based PE/OE replacement requires the regulation's special grade-point computation.",
     "honours_minor": "Honours/Minor additional-course inclusion depends on successful completion and programme rules.",
