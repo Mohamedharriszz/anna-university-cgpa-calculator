@@ -45,7 +45,7 @@ def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
     assert "Select joining year to calculate your batch" in response.text
     assert "Upload-set notes:" in response.text
     assert "does not confirm transcript completeness" in response.text
-    assert "File errors:" in response.text
+    assert "Exact duplicate rows are removed automatically" in response.text
     import re
     element_ids = re.findall(r'\bid="([^"]+)"', response.text)
     assert len(element_ids) == len(set(element_ids))
