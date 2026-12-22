@@ -408,7 +408,7 @@ async def extract_batch(files:list[UploadFile]=File(...)):
         except Exception:
             # Keep one unexpected OCR failure from turning the whole batch into
             # an HTML 500 page. Full diagnostics stay in Render logs.
-            logger.exception("Unexpected OCR failure for uploaded file %s", filename)
+            logger.error("Unexpected OCR failure (type=%s)", type(exc).__name__)
             return {"filename":filename,"status":"error","error":"Unexpected extraction error. Check the image/PDF and retry this file."}
 
     # _ocr_semaphore caps actual OCR work at two documents per worker process.
