@@ -548,23 +548,39 @@ institutionType.addEventListener('change',()=>{if(joiningYear.value)updateBatchA
 resolveButton.addEventListener('click',()=>resolveProfile(true));
 function cell(text){const td=document.createElement('td');td.textContent=text;return td}
 function field(value,type){const el=document.createElement('input');el.type=type||'text';el.value=value==null?'':value;el.setAttribute('aria-label','Editable extracted field');return el}
+async let catalogueLookupState={pending:0,total:0,completed:0,failed:0};
+function updateCatalogueProgress(){
+ const status=document.getElementById('calculationStatus');
+ const button=document.getElementById('calculateEstimate');
+ if(button)button.disabled=catalogueLookupState.pending>0;
+ if(status&&catalogueLookupState.total>0&&catalogueLookupState.pending>0){
+  status.textContent='Checking course credits: '+catalogueLookupState.completed+'/'+catalogueLookupState.total+' completed · '+catalogueLookupState.pending+' pending. Calculation will unlock when lookup finishes.';
+  status.className='status';status.setAttribute('aria-busy','true');
+ }else if(status)status.removeAttribute('aria-busy');
+}
 async function performCourseLookup(tr){
  const code=tr.querySelector('td:nth-child(2) input'),titleText=tr.querySelector('td:nth-child(6) span'),creditsText=tr.querySelector('td:nth-child(7) input'),lookup=tr.querySelector('td:nth-child(9) button'),info=tr.querySelector('td:nth-child(9) .lookup-status');
- if(!resolvedCatalogue){info.textContent='Select your joining year first.';return}
- lookup.disabled=true;info.textContent='Checking catalogue…';
+ if(!resolvedCatalogue){if(info)info.textContent='Select your joining year first.';return {ok:false,skipped:true}}
+ if(!code||!code.value.trim()){if(info)info.textContent='Course code missing — enter or verify the code.';return {ok:false,missing:true}}
+ if(lookup)lookup.disabled=true;if(info)info.textContent='Checking catalogue…';
  try{
   const version=resolvedCatalogue;
   const base=version==='r2017'?'/api/v1/catalogue/ai-ds/r2017/':(version==='r2021'?'/api/v1/catalogue/ai-ds/r2021/':'/api/v1/catalogue/ai-ds/r2025/'+version+'/');
   const res=await fetch(base+encodeURIComponent(code.value.trim()));
   const obj=await readApiResponse(res);
   if(!res.ok)throw new Error(obj.detail||'Course not found');
-  titleText.textContent=obj.title||'Title unavailable';
+  if(titleText)titleText.textContent=obj.title||'Title unavailable';
   creditsText.dataset.sourceVerified=String(Boolean(obj.source_verified));
   creditsText.dataset.catalogueCredits=obj.credits==null?'':String(obj.credits);
-  if(obj.credits!==null&&obj.credits!==undefined&&obj.source_verified)creditsText.value=String(obj.credits);
-  info.textContent=(obj.source_verified?'Catalogue source checked':'Catalogue source not verified')+' · official calculation '+(obj.calculation_approved?'approved':'locked')+'.';
- }catch(e){info.textContent=e.message}
- finally{lookup.disabled=false}
+  if(obj.credits!==null&&obj.credits!==undefined&&obj.source_verified){
+   creditsText.value=String(obj.credits);
+   delete creditsText.dataset.creditEstimateMethod;delete creditsText.dataset.creditEstimateValue;
+   creditsText.parentElement.querySelectorAll('.credit-estimate').forEach(el=>el.remove());
+  }
+  if(info)info.textContent=(obj.source_verified?'Catalogue source checked':'Catalogue source not verified')+' · official calculation '+(obj.calculation_approved?'approved':'locked')+'.';
+  return {ok:true,verified:Boolean(obj.source_verified)};
+ }catch(e){if(info)info.textContent='Lookup failed: '+e.message;return {ok:false,error:e.message}}
+ finally{if(lookup)lookup.disabled=false}
 }
 function applyMedianCreditFallback(){
  const rows=Array.from(review.querySelectorAll('tr[data-filename]'));
@@ -575,18 +591,27 @@ function applyMedianCreditFallback(){
   const input=row.querySelector('td:nth-child(7) input'),info=row.querySelector('td:nth-child(9) .lookup-status');
   if(!input||input.value.trim()||input.dataset.sourceVerified==='true')return;
   input.value=String(median);input.dataset.creditEstimateMethod='median';input.dataset.creditEstimateValue=String(median);
-  const note=document.createElement('small');note.className='credit-estimate';note.textContent='Estimated median: '+median+' credits · provisional, verify manually';
-  input.parentElement.append(note);
-  if(info)info.textContent+=' Median estimate applied; not catalogue-verified.';
+  if(!input.parentElement.querySelector('.credit-estimate')){const note=document.createElement('small');note.className='credit-estimate';note.textContent='Estimated median: '+median+' credits · provisional, verify manually';input.parentElement.append(note);}
+  if(info&&!info.textContent.includes('Median estimate applied'))info.textContent+=' Median estimate applied; not catalogue-verified.';
  });
- updateExportState();
 }
-function refreshCatalogueCredits(){
+async function refreshCatalogueCredits(){
  const rows=Array.from(review.querySelectorAll('tr[data-filename]'));
- if(!resolvedCatalogue||!rows.length)return;
- Promise.all(rows.map(row=>performCourseLookup(row))).then(applyMedianCreditFallback);
+ if(!resolvedCatalogue||!rows.length){catalogueLookupState={pending:0,total:0,completed:0,failed:0};updateExportState();return}
+ catalogueLookupState={pending:rows.length,total:rows.length,completed:0,failed:0};updateCatalogueProgress();updateExportState();
+ const concurrency=5;
+ for(let offset=0;offset<rows.length;offset+=concurrency){
+  const batch=rows.slice(offset,offset+concurrency);
+  const outcomes=await Promise.all(batch.map(row=>performCourseLookup(row)));
+  outcomes.forEach(result=>{catalogueLookupState.completed++;if(!result.ok&&!result.skipped)catalogueLookupState.failed++;catalogueLookupState.pending--;});
+  updateCatalogueProgress();
+ }
+ applyMedianCreditFallback();
+ updateExportState();
+ const status=document.getElementById('calculationStatus');
+ if(status){status.removeAttribute('aria-busy');if(catalogueLookupState.failed)status.textContent='Catalogue lookup finished: '+catalogueLookupState.completed+' rows checked, '+catalogueLookupState.failed+' lookup(s) need manual credit review. Estimated credits are provisional.';else status.textContent='Catalogue lookup finished for '+catalogueLookupState.total+' rows. Verify every estimated credit before calculating.';status.className='status';}
 }
-function updateExportState(){const rows=Array.from(review.querySelectorAll('tr[data-filename]'));const selectedCount=rows.filter(row=>row.querySelector('input[type=checkbox]')?.checked).length;const unresolvedCount=rows.filter(row=>row.dataset.attemptNeedsReview==='true').length;const ready=selectedCount>0;exportButton.disabled=!ready;printButton.disabled=!ready;const calcButton=document.getElementById('calculateEstimate');if(calcButton)calcButton.disabled=false;const calcStatus=document.getElementById('calculationStatus');if(calcStatus&&document.getElementById('calculationResults').hidden){calcStatus.textContent=!resolvedCatalogue?'Select your joining year and confirm the suggested academic regulation, then tap Calculate.':(!rows.length?'Upload semester results, then review every extracted subject row.':(unresolvedCount?unresolvedCount+' attempt row(s) need a choice. Select exactly one attempt for each repeated subject before calculating.':(!ready?'No rows are selected. Open manual review and select the correct attempt for each flagged subject.':(selectedCount===rows.length?'All extracted rows are selected. Tap Calculate to generate your provisional estimate.':selectedCount+' of '+rows.length+' rows are selected. Earlier attempts are retained as history and are not counted twice.'))));calcStatus.className='status';}document.getElementById('recordsMetric').textContent=rows.length?String(rows.length):'—';document.getElementById('reviewMetric').textContent=unresolvedCount?'Resolve attempts':(ready?(selectedCount===rows.length?'All selected':'Selection ready'):(rows.length?'In progress':'Pending'));document.getElementById('reviewMetric').className=ready?'':'pending';}
+function updateExportState(){const rows=Array.from(review.querySelectorAll('tr[data-filename]'));const selectedCount=rows.filter(row=>row.querySelector('input[type=checkbox]')?.checked).length;const unresolvedCount=rows.filter(row=>row.dataset.attemptNeedsReview==='true').length;const ready=selectedCount>0;exportButton.disabled=!ready;printButton.disabled=!ready;const calcButton=document.getElementById('calculateEstimate');if(calcButton)calcButton.disabled=catalogueLookupState.pending>0;const calcStatus=document.getElementById('calculationStatus');if(calcStatus&&document.getElementById('calculationResults').hidden&&catalogueLookupState.pending===0){calcStatus.textContent=!resolvedCatalogue?'Select your joining year and confirm the suggested academic regulation, then tap Calculate.':(!rows.length?'Upload semester results, then review every extracted subject row.':(unresolvedCount?unresolvedCount+' attempt row(s) need a choice. Select exactly one attempt for each repeated subject before calculating.':(!ready?'No rows are selected. Open manual review and select the correct attempt for each flagged subject.':(selectedCount===rows.length?'All extracted rows are selected. Verify credits, then calculate your provisional estimate.':selectedCount+' of '+rows.length+' rows are selected. Earlier attempts are retained as history and are not counted twice.'))));calcStatus.className='status';}document.getElementById('recordsMetric').textContent=rows.length?String(rows.length):'—';document.getElementById('reviewMetric').textContent=unresolvedCount?'Resolve attempts':(ready?(selectedCount===rows.length?'All selected':'Selection ready'):(rows.length?'In progress':'Pending'));document.getElementById('reviewMetric').className=ready?'':'pending';}
 function parseExamSession(rawText) {
  const match = String(rawText || "").match(/Result\s+for\s+(.+?)\s+Examination\s*,?\s*(20\d{2})/i);
  if (!match) return null;
@@ -721,7 +746,7 @@ document.getElementById('calculateEstimate').addEventListener('click',()=>{
   const row=selectedRows[i],fields=row.querySelectorAll('input[type=text],input[type=number]');
   const code=(fields[0]?.value||'').trim().toUpperCase(),grade=(fields[1]?.value||'').trim().toUpperCase();
   const semester=Number(fields[3]?.value),credits=Number(fields[4]?.value),courseKind=row.querySelector('select[aria-label="Course treatment"]')?.value||'curricular';
-  if(!code||!grade||!Number.isInteger(semester)||semester<1||semester>8||!Number.isFinite(credits)||credits<=0){setCalculationStatus('Row '+(i+1)+': enter a course code, valid grade, semester (1–8), and a positive credit value. Estimated credits are provisional.','warn');return;}
+  const result=(fields[2]?.value||'').trim().toUpperCase();const missing=[];if(!code)missing.push('course code');if(!grade)missing.push('grade');if(!result)missing.push('result');if(!Number.isInteger(semester)||semester<1||semester>8)missing.push('semester (1–8)');if(!Number.isFinite(credits)||credits<=0)missing.push('positive credits');if(missing.length){setCalculationStatus('Subject '+(code||'(course code missing)')+' · Semester '+(Number.isInteger(semester)?semester:'unknown')+': missing or invalid '+missing.join(', ')+'. Check this row against the original marksheet.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}if(result!=='PASS'&&result!=='FAIL'&&result!=='RA'&&result!=='U'&&result!=='SA'&&result!=='WD'&&result!=='WC'&&result!=='W'){setCalculationStatus('Subject '+code+': unrecognised result status “'+result+'”. Verify the result field.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(!Object.prototype.hasOwnProperty.call(points,grade)){setCalculationStatus('Row '+(i+1)+': grade “'+grade+'” is not in the selected regulation grade table. Check it against the original marksheet.','warn');return;}
   const key=semester+'|'+code;if(seen.has(key)){setCalculationStatus('Duplicate course code '+code+' in Semester '+semester+'. Resolve the duplicate before calculating.','warn');return;}seen.add(key);
   if(grade==='SA'&&['r2017','r2021'].includes(resolvedCatalogue)){setCalculationStatus('Grade SA is result-sheet-only under this regulation and cannot be used as a grade-sheet GPA input.','warn');return;}
