@@ -182,3 +182,27 @@ Official source: https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG
 Official R2021 source: https://cac.annauniv.edu/aidetails/reg/Approved%20R2021/Undergraduate%20Programme%20-%20Academic%20Regulations%202021.pdf
 
 Official R2025 source: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf
+
+
+## Cohort and curriculum-revision applicability audit (2026-12-22)
+
+| Admission / curriculum period | Source rule | AURA mapping status |
+|---|---|---|
+| AY 2017–2018 through AY 2020–2021 | R2017 Clause 1 applies to affiliated non-autonomous B.E./B.Tech. programmes from AY 2017–2018. | Map ordinary full-time affiliated cohorts to R2017, subject to amendments and individual academic history. |
+| AY 2020–2021 specifically | No separate R2020 regulation was located. R2017 Clause 1 covers the cohort; the 30th Academic Council minutes also identify the 2020–2021 non-autonomous affiliated cohort under R2017 for the Honours/Minor pathway. | AU_R2020_UG_UNVERIFIED remains a cohort alias only and maps to AU_R2017_UG; it is not an independent ruleset. |
+| AY 2021–2022 onward, before R2025 | R2021 Clause 1 applies from AY 2021–2022 to B.E./B.Tech. programmes at non-autonomous affiliated colleges. | Ordinary cohort mapping is R2021; readmission, transfer and special orders require individual review. |
+| AY 2025–2026 | R2025 Clause 2.1 applies to students admitted from AY 2025–2026 in affiliated non-autonomous UG B.E./B.Tech. programmes. | Initial R2025 AI & DS curriculum is maintained as a distinct catalogue. |
+| R2025 Revision 1 AI & DS | The official AI & DS Revision 1 curriculum cover states: “with effect from the AY 2026–27 to all the students of UG Programme”. | The wording is broader than a new-admission-only rule. No general transition order explaining every continuing cohort was located. Do not silently remap a student's earlier semesters to Revision 1; retain manual transition review until the University/college record identifies the applicable curriculum. |
+
+### Applicable amendments and scope boundaries
+
+- R2017: the University-authored letter 3639/AU/CAC/Reg/2021 dated 22 September 2021 amends selected R2017 clauses for non-autonomous affiliated colleges and states that the amendments should be followed henceforth. This is an amendment set, not a new R2020 regulation or a replacement grade-point table. Mirrored copy: https://jit.ac.in/files/coe/notifications/2021/2021-10-01---Letter%20Amendments%20-%20R-2017.pdf
+- R2021: the official 2023 amendment document is listed as an amendment to R2021 approved by the 30th Academic Council meeting held on 27 July 2023: https://cac.annauniv.edu/aidetails/ammend/30th%20AC/01.%20UG%20Amendments%20R2021-16.10.2023.pdf. The AI & DS catalogue uses the revised syllabus and its 27-07-2023 PE vertical changes.
+- R2025 initial regulation: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf
+- R2025 Revision 1 AI & DS curriculum: https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf
+- The 11 September 2026 circular on completion of final-year project under the same regulations is a limited project-completion permission; it is not a general R2025 Revision 1 cohort-transition order: https://cac.annauniv.edu/Guidelines-AI/Circular%20-%20Same%20Regulations.pdf
+- R2019 University Department regulations are a separate institutional pathway. Autonomous colleges are excluded from this affiliated-college ruleset. Lateral entry, B.Sc. entry, transfer, readmission, break-of-study, and individual equivalence orders require student-specific evidence.
+
+### Calculation gate
+
+The cohort resolver may return a candidate ruleset and catalogue for review, but this does not establish transcript completeness, institution-specific offering, or official CGPA eligibility. All regulation and catalogue calculation gates remain disabled.
