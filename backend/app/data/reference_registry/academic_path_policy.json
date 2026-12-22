@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "AURA_AU_SAFE_ACADEMIC_PATH_RESOLUTION",
+  "institution_scope": "affiliated_non_autonomous",
+  "study_mode": "full_time",
+  "currently_resolvable_programme": {
+    "degree": "B.Tech.",
+    "programme_code": "AI_DS",
+    "department_code": "AI_DS",
+    "catalogue_coverage": "four versioned AI&DS catalogues audited in Stage 4; calculation remains disabled"
+  },
+  "cohort_rules": [
+    {"admission_start": 2017, "admission_end": 2020, "ruleset_id": "AU_R2017_UG", "curriculum_id": "r2017", "catalogue_id": "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT", "label": "R2017 AI&DS", "source_urls": ["https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG%20Programme%20-%20Academic%20Regulations%202017.pdf", "https://cac.annauniv.edu/aidetails/afug_2017_fu/08.B.Tech.AIDS--.pdf"], "status": "candidate_mapping_only"},
+    {"admission_start": 2021, "admission_end": 2024, "ruleset_id": "AU_R2021_UG", "curriculum_id": "r2021", "catalogue_id": "AU_BTECH_AIDS_R2021_REVISED_CURRENT", "label": "Revised R2021 AI&DS", "source_urls": ["https://cac.annauniv.edu/aidetails/reg/Approved%20R2021/Undergraduate%20Programme%20-%20Academic%20Regulations%202021.pdf", "https://cac.annauniv.edu/aidetails/afug_2021_fu/Revised/IandC/B.Tech.AIDS.pdf"], "status": "candidate_mapping_only"},
+    {"admission_start": 2025, "admission_end": 2025, "ruleset_id": "AU_R2025_UG_AFFILIATED", "curriculum_id": "r2025_2025_26", "catalogue_id": "AU_BTECH_AIDS_R2025_2025_26", "label": "R2025 initial AI&DS", "source_urls": ["https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf", "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf"], "status": "transition_review_required"},
+    {"admission_start": 2026, "admission_end": 2026, "ruleset_id": "AU_R2025_UG_AFFILIATED", "curriculum_id": "r2025_rev1_2026_27", "catalogue_id": "AU_BTECH_AIDS_R2025_REV1_2026_27", "label": "R2025 Revision 1 AI&DS", "source_urls": ["https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf", "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf"], "status": "transition_review_required"}
+  ],
+  "mandatory_review_gates": [
+    "institution_category_and_affiliation",
+    "college_specific_curriculum_and_offerings",
+    "admission_cohort_and_regulation_applicability",
+    "readmission_or_rejoining_orders",
+    "R2025_revision_transition",
+    "registered_elective_and_honours_minor_pathways",
+    "complete_official_course_credit_catalogue",
+    "regulation_specific_grading_and_attempt_policy"
+  ],
+  "calculation_enabled": false
+}
