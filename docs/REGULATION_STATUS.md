@@ -227,3 +227,11 @@ Official sources:
 - R2017 Regulations, Clause 15.1: https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG%20Programme%20-%20Academic%20Regulations%202017.pdf
 - R2021 30th AC amendment, Clause 15.1.2 and Clause 15.5: https://cac.annauniv.edu/aidetails/ammend/30th%20AC/01.%20UG%20Amendments%20R2021-16.10.2023.pdf
 - R2025 Regulations, Clauses 17.18–17.19 and 20.1–21.10: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf
+
+
+## Elective replacement and additional-course policy audit (2026-12-22)
+
+- R2017 Clause 4.11 and R2021 Clause 4.12 permit up to six skill-based credits to replace PE/OE slots. One two-credit skill course does not replace a PE/OE. Two courses/four credits replace one three-credit PE/OE; the dropped course grade point is calculated as (2 × higher skill-course grade point + 1 × lower skill-course grade point) / 3. Three courses/six credits replace two three-credit PE/OE courses; each dropped-course grade point is the average of the three skill-course grade points. Failed skill-based courses are not recorded; if a PE/OE was dropped in anticipation of passing, it must be re-registered if the skill credits were not earned. Mixed 1-credit/2-credit patterns outside the published table remain manual review.
+- R2021 amended Clauses 4.10(6)–(7): if a student opts out of Honours/Minor after completing additional courses, qualifying courses may substitute required PE/OE slots. Where more courses are completed than required, higher grades are considered and excess courses are excluded from CGPA.
+- R2025 Clauses 19.7–19.8 provide Minor opt-out/OE substitution and higher-grade selection when excess OEs are completed. This is not equivalent to simply counting every additional course.
+- These cases are now explicit manual-review case types. The weighted-average engine does not approximate dropped-course grade points or choose substitute electives automatically.
