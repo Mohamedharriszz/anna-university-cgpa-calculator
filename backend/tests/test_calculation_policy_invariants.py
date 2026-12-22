@@ -208,3 +208,24 @@ def test_r2017_value_added_course_policy_is_not_blanket_exclusion():
     assert "value_added" not in policy.get("excluded_course_kinds", [])
     assert "value_added" in policy.get("manual_review_course_kinds", [])
     assert any("Clause 15.3 lists successful one-credit Value Added Course grades" in item for item in policy["special_cases"])
+
+
+def test_regulation_grading_policy_is_source_pinned():
+    rulesets = _rulesets()
+    r2017 = rulesets["AU_R2017_UG"]["grading_policy"]
+    assert r2017["system"] == "absolute_marks_to_letter_grades"
+    assert r2017["grade_ranges"]["O"] == [91, 100]
+    assert r2017["grade_ranges"]["B"] == [50, 60]
+
+    r2021 = rulesets["AU_R2021_UG"]["grading_policy"]
+    assert r2021["relative_when_passed_students_gt"] == 30
+    assert r2021["absolute_when_passed_students_lte"] == 30
+    assert set(r2021["absolute_always_for"]) == {"Project Work", "Internship", "Laboratory Courses"}
+    assert r2021["absolute_grade_ranges"]["B"] == [56, 60]
+
+    r2025 = rulesets["AU_R2025_UG_AFFILIATED"]["grading_policy"]
+    assert r2025["absolute_for_all_categories"] is True
+    assert r2025["absolute_grade_ranges"]["B"] == [61, 65]
+    assert r2025["absolute_grade_ranges"]["C+"] == [56, 60]
+    assert r2025["nptel_swayam_grade_ranges"]["B"] == [51, 60]
+    assert any("round to the nearest integer with .50 rounded upward" in item for item in r2025["conversion_rules"])
