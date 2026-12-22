@@ -26,7 +26,8 @@
     "Registered curriculum PE/OE, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA merely because the summary row has no fixed code.",
     "The official Revision 1 cover states effect from AY 2026–27 to all UG students. Do not assume it applies only to new admissions or infer continuing-cohort transitions without University/college instructions.",
     "Honours/Minor additional courses are conditional and require separate policy handling.",
-    "The catalogue and calculation route remain disabled pending transition, institution-specific and transcript-matching validation."
+    "The catalogue and calculation route remain disabled pending transition, institution-specific and transcript-matching validation.",
+    "The official Programme Electives Courses – Streams table contains 30 title-only options across six streams. The curriculum PDF does not assign fixed transcript course codes to these options; AURA stores titles and 3-credit PE-slot basis for review, but exact matching requires the student's registered transcript code and institution offering."
   ],
   "courses": [
     {
@@ -792,5 +793,355 @@
   "applicability_note": "Do not assume this is only for the 2026 admission batch. Apply only after verifying the student's applicable transition instructions and transcript curriculum.",
   "source_verified": true,
   "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
-  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation",
+  "elective_catalogues": [
+    {
+      "stream": "Intelligent Computing",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Reinforcement Learning",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Explainable AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Computational Neuroscience",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Generative AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "MLOps",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Data Analytics",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Data Curation and Visualization",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Stream Data Analytics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Social Network Analytics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Bioinformatics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Edge AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Robotics",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Robot Operating System",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Materials Informatics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Robotics Vision and Sensing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Expert Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Multiagent Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Data Storage and Security",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Big Data Frameworks",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cloud Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cyber Security",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cyber Forensics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Quantum Cryptographic Techniques",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Emerging Technology",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Quantum Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Vibe Coding",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "GPU Programming",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Real Time Operating Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Hardware Architectures for AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Internet of Things and Smart Applications",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Dynamic Paradigm for IoT",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Smart IoT Architecture",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Wearable Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "IoT in 5G Networks",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "IoT and Smart Cities",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    }
+  ]
 }
