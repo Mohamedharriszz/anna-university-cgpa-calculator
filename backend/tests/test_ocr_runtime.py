@@ -31,7 +31,8 @@ def test_gemini_is_preferred_when_key_is_configured(monkeypatch):
     monkeypatch.setenv("OCR_PROVIDER", "gemini")
     monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", Gemini)
     monkeypatch.setattr(
-        ocr_runtime, "_paddle_engine",
+        ocr_runtime,
+        "_paddle_engine",
         lambda: (_ for _ in ()).throw(AssertionError("local fallback should not run")),
     )
 
@@ -41,7 +42,7 @@ def test_gemini_is_preferred_when_key_is_configured(monkeypatch):
     assert tokens[0].confidence == 0.0
 
 
-def test_gemini_failure_falls_back_to_local_ocr(monkeypatch):
+def test_gemini_failure_falls_back_to_paddleocr(monkeypatch):
     class BrokenGemini:
         def extract(self, image):
             raise TimeoutError("simulated timeout")
@@ -59,3 +60,27 @@ def test_gemini_failure_falls_back_to_local_ocr(monkeypatch):
 
     assert tokens[0].text == "CS3451"
     assert tokens[0].engine == "paddleocr"
+
+
+def test_local_provider_skips_gemini_and_falls_back_to_tesseract(monkeypatch):
+    class BrokenPaddle:
+        def extract(self, image):
+            raise ocr_runtime.OCREngineUnavailable("PaddleOCR unavailable")
+
+    class Tesseract:
+        def extract(self, image):
+            return [ocr_runtime.OCRToken("AD3501", 0.7, (0, 0, 10, 10), "tesseract")]
+
+    def unexpected_gemini():
+        raise AssertionError("Gemini must be skipped when OCR_PROVIDER=local")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("OCR_PROVIDER", "local")
+    monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", unexpected_gemini)
+    monkeypatch.setattr(ocr_runtime, "_paddle_engine", lambda: BrokenPaddle())
+    monkeypatch.setattr(ocr_runtime, "_tesseract_engine", lambda: Tesseract())
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].text == "AD3501"
+    assert tokens[0].engine == "tesseract"
