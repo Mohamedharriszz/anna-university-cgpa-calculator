@@ -569,3 +569,23 @@ def test_r2025_programme_elective_streams_match_official_title_only_options(file
         assert all(option["eligible_for_gpa"] is True for option in options)
         assert all(option["requires_transcript_code_match"] is True for option in options)
         assert group["source_pdf_page"] == 7
+
+
+@pytest.mark.parametrize(
+    "catalogue_id",
+    ["r2025_2025_26", "r2025_rev1_2026_27"],
+)
+def test_r2025_coverage_report_counts_title_only_elective_streams(catalogue_id):
+    report = catalogue_coverage_report(catalogue_id)
+    groups = report["coverage"]["elective_groups"]
+    assert len(groups) == 6
+    assert {group["stream"] for group in groups} == {
+        "Intelligent Computing",
+        "Data Analytics",
+        "Robotics",
+        "Data Storage and Security",
+        "Emerging Technology",
+        "Internet of Things and Smart Applications",
+    }
+    assert all(group["option_count"] == 5 for group in groups)
+    assert all(group["unique_course_codes"] == 0 for group in groups)
