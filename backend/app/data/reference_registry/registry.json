@@ -1,0 +1,87 @@
+{
+  "$schema": "./registry.schema.json",
+  "registry_id": "AURA_AU_AFFILIATED_UG_REFERENCE_REGISTRY",
+  "schema_version": "1.0.0",
+  "registry_revision": 1,
+  "institution_scope": "affiliated_non_autonomous",
+  "calculation_enabled": false,
+  "programme_catalogues": [
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2017_EXTRACTED_DRAFT",
+      "catalogue_path": "../ai_ds_r2017_pending.json",
+      "degree": "B.Tech.",
+      "programme_code": "AI_DS",
+      "programme_title": "Artificial Intelligence and Data Science",
+      "department_code": "AI_DS",
+      "regulation_id": "AU_R2017_UG",
+      "regulation_revision": "2017",
+      "curriculum_version": "r2017-extracted-draft",
+      "institution_scope": "affiliated_non_autonomous",
+      "status": "partially_verified",
+      "credit_policy": "exact_source_only",
+      "calculation_enabled": false
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2021_REVISED_CURRENT",
+      "catalogue_path": "../ai_ds_r2021_extracted.json",
+      "degree": "B.Tech.",
+      "programme_code": "AI_DS",
+      "programme_title": "Artificial Intelligence and Data Science",
+      "department_code": "AI_DS",
+      "regulation_id": "AU_R2021_UG",
+      "regulation_revision": "2021-revised-2023-amendment",
+      "curriculum_version": "r2021-revised-2023-07-27",
+      "institution_scope": "affiliated_non_autonomous",
+      "status": "partially_verified",
+      "credit_policy": "exact_source_only",
+      "calculation_enabled": false
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2025_2025_26",
+      "catalogue_path": "../ai_ds_r2025_2025_26.json",
+      "degree": "B.Tech.",
+      "programme_code": "AI_DS",
+      "programme_title": "Artificial Intelligence and Data Science",
+      "department_code": "AI_DS",
+      "regulation_id": "AU_R2025_UG_AFFILIATED",
+      "regulation_revision": "2025-initial",
+      "curriculum_version": "r2025-2025-26",
+      "institution_scope": "affiliated_non_autonomous",
+      "status": "partially_verified",
+      "credit_policy": "exact_source_only",
+      "calculation_enabled": false
+    },
+    {
+      "catalogue_id": "AU_BTECH_AIDS_R2025_REV1_2026_27",
+      "catalogue_path": "../ai_ds_r2025_rev1_2026_27.json",
+      "degree": "B.Tech.",
+      "programme_code": "AI_DS",
+      "programme_title": "Artificial Intelligence and Data Science",
+      "department_code": "AI_DS",
+      "regulation_id": "AU_R2025_UG_AFFILIATED",
+      "regulation_revision": "2025-revision-1",
+      "curriculum_version": "r2025-rev1-2026-27",
+      "institution_scope": "affiliated_non_autonomous",
+      "status": "partially_verified",
+      "credit_policy": "exact_source_only",
+      "calculation_enabled": false
+    }
+  ],
+  "unsupported_institution_scopes": [
+    "autonomous",
+    "university_department"
+  ],
+  "credit_confidence_states": [
+    "verified_exact",
+    "verified_non_credit",
+    "provisional_median",
+    "unresolved"
+  ],
+  "matching_policy": [
+    "institution_scope",
+    "admission_cohort_and_regulation_version",
+    "programme_and_department",
+    "curriculum_version",
+    "semester_and_course_code"
+  ]
+}
