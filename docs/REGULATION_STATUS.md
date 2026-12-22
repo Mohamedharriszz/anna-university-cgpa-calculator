@@ -175,7 +175,7 @@ This section separates (a) symbols explicitly excluded by the GPA clause, (b) sy
 
 ### R2017 Value Added Course denominator ambiguity
 
-R2017 Clause 4.7 says Value Added Course credits are over and above the programme's total credit requirement. Clause 15.3 says successful one-credit course grades appear on the marksheet under “Value Added Courses”. The grade-sheet GPA/CGPA wording does not expressly state whether those separately titled Value Added Course rows enter the GPA/CGPA denominator. Until an authoritative clarification is located, R2017 Value Added Course rows remain manual-review cases; they must not be automatically excluded or included by inference.
+R2017 Clause 4.7 says Value Added Course credits are over and above the programme's total credit requirement. Clause 15.3 places successful one-credit Value Added Course grades on the marksheet. The grade-sheet GPA/CGPA text covers all courses enrolled and expressly excludes RA grades only. The source-based default interpretation is therefore that a successfully completed, approved Value Added Course contributes when its actual course, credit and grade-sheet entry are verified. It remains a manual-review case because the central AI & DS curriculum does not provide a fixed universal code list; the college-approved offering, student registration, credit and marksheet row must be checked.
 
 Official source: https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG%20Programme%20-%20Academic%20Regulations%202017.pdf
 
