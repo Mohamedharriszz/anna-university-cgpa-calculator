@@ -104,6 +104,16 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
         or not row.get("source_section")
         or not isinstance(row.get("source_pdf_page"), int)
     )
+    elective_provenance_missing = sum(
+        1 for group in data.get("elective_catalogues", [])
+        if not (group.get("source_url") or data.get("source_url"))
+        or not isinstance(group.get("source_pdf_page"), int)
+    )
+    additional_provenance_missing = sum(
+        1 for group in additional_groups
+        if not group.get("source_url") or not group.get("source_section")
+        or not isinstance(group.get("source_pdf_page"), int)
+    )
     additional_groups = data.get("additional_course_catalogues", [])
     additional_option_rows = sum(
         len(alternative.get("courses", []))
@@ -131,6 +141,8 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
             "elective_groups": elective_groups,
             "additional_course_groups": len(additional_groups),
             "additional_course_option_rows": additional_option_rows,
+            "elective_groups_missing_source_provenance": elective_provenance_missing,
+            "additional_groups_missing_source_provenance": additional_provenance_missing,
             "official_semester_credit_totals": data.get("official_semester_credit_totals", {}),
             "programme_credit_total": data.get("total_programme_credits"),
         },
