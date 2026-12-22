@@ -532,7 +532,7 @@ def test_chromium_multiple_semester_batch_upload_groups_detected_semesters(brows
     assert rows.count() == 2
     assert "semester-4.pdf" in rows.nth(0).inner_text()
     assert "semester-6.pdf" in rows.nth(1).inner_text()
-    assert rows.nth(0).locator('input[type="number"]').input_value() == "4"
+    assert rows.nth(0).locator('input[type="number"][aria-label="Editable extracted field"]').input_value() == "4"
     assert rows.nth(1).locator('input[type="number"]').input_value() == "6"
     groups = page.locator("#review tr.semester-group")
     assert groups.count() == 2
