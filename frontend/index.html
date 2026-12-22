@@ -441,7 +441,7 @@ body{overflow-x:clip}
 <section class="card" id="calculationPanel">
 <div class="card-head"><div><div class="section-id">05 · Academic result</div><h2>Semester GPA &amp; cumulative CGPA</h2><p class="card-desc">Calculate a provisional estimate from the rows you have checked.</p></div><span class="step-chip">PROVISIONAL ONLY</span></div>
 <div class="scope-warning"><strong>Not an official Anna University calculation.</strong> Regulation rules and the full credit catalogue are not academically approved in AURA. This estimate assumes ordinary curricular courses only. Do not use it for Value Added, Honours/Minor, transfer, skill-replacement, readmission or other special cases. Confirm every credit against your marksheet / approved curriculum.</div>
-<div class="review-actions"><button class="btn btn-primary" id="calculateEstimate" type="button" disabled>Calculate provisional GPA &amp; CGPA</button><button class="btn btn-light" id="clearEstimate" type="button">Clear results</button></div>
+<div class="review-actions"><button class="btn btn-primary" id="calculateEstimate" type="button" aria-describedby="calculationStatus">Calculate provisional GPA &amp; CGPA</button><button class="btn btn-light" id="clearEstimate" type="button">Clear results</button></div>
 <div id="calculationStatus" class="status" role="status" aria-live="polite">Resolve your academic profile and review all extracted rows to enable an estimate.</div>
 <div id="calculationResults" hidden>
 <div class="scope-grid" style="margin-top:14px">
@@ -501,7 +501,7 @@ input.addEventListener('change',()=>updateFiles(input.files));
 dropZone.addEventListener('drop',event=>{const dt=event.dataTransfer;if(!dt||!dt.files.length)return;const transfer=new DataTransfer();Array.from(dt.files).forEach(file=>transfer.items.add(file));input.files=transfer.files;updateFiles(input.files)});
 function clearRegulation(){
  resolvedCatalogue=null;catalogueVersion.value='';
- const calcButton=document.getElementById('calculateEstimate');if(calcButton)calcButton.disabled=true;const results=document.getElementById('calculationResults');if(results)results.hidden=true;
+ const results=document.getElementById('calculationResults');if(results)results.hidden=true;
  document.getElementById('profileMetric').textContent='Not set';
 }
 function updateBatchAndSuggest(){
@@ -547,7 +547,7 @@ institutionType.addEventListener('change',()=>{if(joiningYear.value)updateBatchA
 resolveButton.addEventListener('click',()=>resolveProfile(true));
 function cell(text){const td=document.createElement('td');td.textContent=text;return td}
 function field(value,type){const el=document.createElement('input');el.type=type||'text';el.value=value==null?'':value;el.setAttribute('aria-label','Editable extracted field');return el}
-function updateExportState(){const rows=Array.from(review.querySelectorAll('tr[data-filename]'));const ready=rows.length>0&&!rows.some(row=>!row.querySelector('input[type=checkbox]')?.checked);exportButton.disabled=!ready;printButton.disabled=!ready;const calcButton=document.getElementById('calculateEstimate');if(calcButton)calcButton.disabled=!(ready&&Boolean(resolvedCatalogue));document.getElementById('recordsMetric').textContent=rows.length?String(rows.length):'—';document.getElementById('reviewMetric').textContent=ready?'All checked':(rows.length?'In progress':'Pending');document.getElementById('reviewMetric').className=ready?'':'pending';}
+function updateExportState(){const rows=Array.from(review.querySelectorAll('tr[data-filename]'));const ready=rows.length>0&&!rows.some(row=>!row.querySelector('input[type=checkbox]')?.checked);exportButton.disabled=!ready;printButton.disabled=!ready;const calcButton=document.getElementById('calculateEstimate');if(calcButton)calcButton.disabled=false;const calcStatus=document.getElementById('calculationStatus');if(calcStatus&&!document.getElementById('calculationResults').hidden===false){calcStatus.textContent=!resolvedCatalogue?'Select your joining year and confirm the suggested academic regulation, then tap Calculate.':(!rows.length?'Upload semester results, then review every extracted subject row.':(!ready?'Tick the Reviewed checkbox for every subject row, then tap Calculate.':'All rows are reviewed. Tap Calculate to generate your provisional estimate.'));calcStatus.className='status';}document.getElementById('recordsMetric').textContent=rows.length?String(rows.length):'—';document.getElementById('reviewMetric').textContent=ready?'All checked':(rows.length?'In progress':'Pending');document.getElementById('reviewMetric').className=ready?'':'pending';}
 function render(data){
  review.replaceChildren();raw.textContent='';const candidates=(data.course_candidates||[]).map(item=>{const raw=String(item.semester_candidate??'').trim();const match=raw.match(/^(?:semester\s*)?([1-8])$/i);return {...item,_detectedSemester:match?Number(match[1]):null};}).sort((a,b)=>(a._detectedSemester??9)-(b._detectedSemester??9));
  if(!candidates.length){const tr=document.createElement('tr');const td=cell('No course candidates found. Check the original extracted text below.');td.colSpan=9;tr.append(td);review.append(tr);}
@@ -618,8 +618,8 @@ function clearCalculation(){document.getElementById('calculationResults').hidden
 document.getElementById('clearEstimate').addEventListener('click',clearCalculation);
 document.getElementById('calculateEstimate').addEventListener('click',()=>{
  const rows=Array.from(review.querySelectorAll('tr[data-filename]'));
- if(!resolvedCatalogue){setCalculationStatus('Resolve the academic profile first.','warn');return;}
- if(!rows.length||rows.some(row=>!row.querySelector('input[type=checkbox]')?.checked)){setCalculationStatus('Review and tick every subject row before calculating.','warn');return;}
+ if(!resolvedCatalogue){setCalculationStatus('Step 1: select your joining year and confirm the suggested academic regulation above. Then tap Calculate again.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ if(!rows.length||rows.some(row=>!row.querySelector('input[type=checkbox]')?.checked)){setCalculationStatus('Step 2: tick the Reviewed checkbox on every subject row in the Review records section. Then tap Calculate again.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}
  const points=provisionalGradePoints[resolvedCatalogue],excluded=provisionalExcluded[resolvedCatalogue];
  if(!points){setCalculationStatus('No provisional grade map exists for this curriculum.','warn');return;}
  const seen=new Set(),semesters=new Map();let totalPoints=0,totalCredits=0,eligibleCourses=0;
