@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 initial curriculum",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "Initial R2025 AI&DS semester-summary rows checked against the official PDF: coded course codes/credits and code-less titles/credits are pinned by regression tests. Programme-elective stream titles have no fixed course codes; individual registration and transition applicability still require review.",
+  "source_status": "Initial R2025 AI&DS semester-summary rows checked against the official PDF: coded course codes/credits and code-less titles/credits are pinned by regression tests. Programme-elective stream titles have no fixed course codes; individual registration and transition applicability still require review. The six programme-elective streams (30 title-only options) and the zero-credit Semester I NCC/NSS/NSO/YRC line are also transcribed; no fixed elective course codes are inferred.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -791,7 +791,7 @@
   "effective_academic_year": "2025-2026",
   "applicability_note": "Initial published R2025 AI & DS curriculum version; exact transition applicability should be confirmed against the student's admission record and University notices.",
   "source_verified": true,
-  "source_verification_status": "R2025 initial semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
+  "source_verification_status": "R2025 initial semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF; 30 programme-elective stream titles and zero-credit co-curricular row checked against official PDF",
   "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation",
   "elective_catalogues": [
     {
