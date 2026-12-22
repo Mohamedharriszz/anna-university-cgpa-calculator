@@ -244,7 +244,7 @@ def test_r2017_and_r2021_skill_based_replacement_policy_is_explicit_and_fail_clo
         assert "higher_skill_course_grade_point" in policy["two_courses_four_credits"]["grade_point_formula"]
         assert policy["three_courses_six_credits"]["dropped_courses"] == 2
         assert "average" in policy["three_courses_six_credits"]["each_dropped_course_grade_point_formula"]
-        assert "manual_review" in policy["manual_review_for"]
+        assert policy["manual_review_required"] is True
 
 
 def test_r2021_and_r2025_additional_course_substitution_is_manual_review():
