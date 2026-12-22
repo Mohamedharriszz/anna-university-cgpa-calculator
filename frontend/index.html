@@ -170,6 +170,161 @@ td select{width:100%;min-width:112px;background:#21182d;color:#fff;border:1px so
 @media(prefers-reduced-motion:reduce){body{background-attachment:scroll}}
 @media print{body{background:#fff;color:#111}.app{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff}.card{background:#fff;color:#111}.card h2,.card h3{color:#111}}
 
+
+/* AURA responsive refinement — mobile-first layout, touch targets and readable hierarchy */
+:root{--aura-surface:rgba(37,26,51,.96);--aura-border:rgba(222,180,255,.2);--aura-focus:0 0 0 3px rgba(216,140,255,.28)}
+html{scroll-padding-top:84px}
+body{overflow-x:hidden}
+.app{width:min(1500px,calc(100% - 48px));margin:24px auto;min-height:calc(100svh - 48px);border-radius:26px}
+.topbar{position:sticky;top:0;z-index:30;min-height:66px;height:auto;padding:12px clamp(18px,3vw,42px)}
+.content{width:100%;max-width:1380px;padding:clamp(24px,3vw,42px) clamp(20px,3.2vw,48px) 64px}
+.welcome{align-items:center;margin-bottom:26px}
+.welcome h1{max-width:760px;line-height:1.06}
+.welcome p{max-width:680px;font-size:14px}
+.layout{grid-template-columns:minmax(0,1.65fr) minmax(270px,.75fr);gap:22px}
+.main-col,.side-col{gap:20px}
+.card{padding:clamp(19px,2vw,27px);border-radius:19px}
+.card-head{align-items:center;margin-bottom:19px}
+.card h2{font-size:clamp(17px,1.5vw,20px);line-height:1.25}
+.card-desc{font-size:12px;max-width:650px}
+.field select,.field input{min-height:46px;font-size:13px}
+.btn{min-height:44px;padding:12px 18px;font-size:12px}
+.btn-small{min-height:36px}
+.scope-action{min-width:240px}
+.mode-choice{min-height:46px}
+.semester-card{padding:16px;border-radius:15px}
+.semester-file{min-height:48px}
+.side-card{padding:19px}
+.metric{gap:12px}
+.metric span{line-height:1.4}
+.table-wrap{max-width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:0;box-shadow:var(--aura-focus)}
+.mobile-nav{position:sticky;top:66px;z-index:25;display:none;gap:8px;padding:10px clamp(14px,3vw,38px);background:rgba(27,18,39,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--aura-border);scrollbar-width:none}
+.mobile-nav::-webkit-scrollbar{display:none}
+.mobile-nav a{min-height:40px;padding:0 14px;border-radius:999px;font-size:11px;letter-spacing:.01em}
+.semester-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 15px;border:1px solid var(--aura-border);border-radius:13px;margin-top:12px}
+.semester-summary p{margin:5px 0 0;font-size:11px;line-height:1.5}
+.status{font-size:12px;line-height:1.55}
+.upload-zone{min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.upload-zone .btn{margin-top:2px}
+.review-card{scroll-margin-top:90px}
+#calculationPanel{scroll-margin-top:90px}
+#calculationPanel .scope-grid>.card{min-width:0;border-radius:15px;padding:18px}
+#calculationResults{min-width:0}
+#calculationResults .table-wrap{overflow-x:auto}
+#calculationResults table{width:100%;min-width:0}
+#calculationResults th,#calculationResults td{padding:12px 10px}
+@media(max-width:1100px){
+ .app{width:calc(100% - 28px);margin:14px auto;min-height:calc(100svh - 28px)}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .side-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-nav{display:flex}
+ .content{max-width:920px;margin-inline:auto}
+}
+@media(max-width:680px){
+ html{scroll-padding-top:112px}
+ body{background-attachment:scroll}
+ .app{width:100%;min-height:100svh;margin:0;border:0;border-radius:0;box-shadow:none}
+ .topbar{position:sticky;top:0;min-height:58px;height:58px;padding:0 16px;background:rgba(20,13,32,.94)}
+ .crumb{font-size:11px}
+ .avatar{width:32px;height:32px}
+ .mobile-nav{top:58px;gap:6px;padding:9px 13px;min-height:54px}
+ .mobile-nav a{min-height:36px;padding:0 12px;font-size:10px}
+ .content{padding:22px 15px calc(42px + env(safe-area-inset-bottom));}
+ .welcome{display:block;margin:0 0 19px}
+ .kicker{font-size:9px;letter-spacing:.13em}
+ .welcome h1{font-size:clamp(29px,8vw,36px);letter-spacing:-1.25px;line-height:1.08;margin:9px 0}
+ .welcome p{font-size:12px;line-height:1.65}
+ .edition{white-space:normal;display:inline-flex;margin-top:12px;font-size:10px;line-height:1.35}
+ .stepper{display:flex;overflow-x:auto;gap:7px;margin:0 -1px 15px;padding:8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+ .step{flex:0 0 auto;min-width:112px;padding:8px;border-radius:10px;scroll-snap-align:start}
+ .step-num{width:25px;height:25px;flex-basis:25px}
+ .step span:last-child{font-size:10px}
+ .layout,.main-col,.side-col{gap:13px}
+ .side-col{grid-template-columns:minmax(0,1fr)}
+ .card{padding:17px 15px;border-radius:16px}
+ .card-head{gap:9px;margin-bottom:15px}
+ .card-head>div{min-width:0}
+ .card h2{font-size:17px;line-height:1.28}
+ .card-desc{font-size:11px;line-height:1.55}
+ .step-chip{font-size:9px;padding:5px 7px}
+ .scope-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .field label{font-size:11px;margin-bottom:6px}
+ .field select,.field input{width:100%;min-height:47px;padding:12px;font-size:13px;border-radius:11px}
+ .scope-action{width:100%;min-width:0;margin-top:14px}
+ .mode-switch{gap:6px;padding:4px;margin:3px 0 13px}
+ .mode-choice{min-height:46px;padding:10px 6px;font-size:11px;line-height:1.25}
+ .semester-config{align-items:flex-start;flex-direction:column;gap:8px;padding:12px}
+ .semester-config select{width:100%;max-width:none;min-height:44px}
+ .semester-cards{gap:10px}
+ .semester-card{padding:13px;border-radius:13px}
+ .semester-card-head{margin-bottom:9px}
+ .semester-card-head strong{font-size:13px}
+ .semester-file{min-height:48px;padding:11px;font-size:11px}
+ .semester-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .semester-filename{overflow-wrap:anywhere;line-height:1.4}
+ .semester-actions .btn{width:100%;min-height:46px}
+ .semester-summary{align-items:stretch;flex-direction:column;padding:12px;gap:10px}
+ .semester-summary .btn{width:100%}
+ .status{margin-top:11px;padding:11px 12px;font-size:11px}
+ .helper{font-size:10px}
+ .upload-zone{min-height:160px;padding:20px 12px}
+ .upload-zone strong{font-size:12px}
+ .upload-zone p{font-size:10px;line-height:1.5}
+ .upload-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .upload-actions .btn{width:100%;min-height:47px}
+ .ai-note{padding:11px;gap:9px}
+ .ai-note p{font-size:10px;line-height:1.55}
+ .side-card{padding:15px}
+ .metric{padding:10px 0}
+ .review-card{margin-top:13px}
+ .review-top{align-items:flex-start}
+ .table-wrap{overflow:visible;border:0;margin-top:12px}
+ table{min-width:0;width:100%}
+ tbody{display:grid;gap:10px}
+ tbody tr[data-filename]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border:1px solid rgba(222,180,255,.2);border-radius:13px;background:linear-gradient(145deg,#30233e,#241a32)}
+ tbody tr[data-filename] td{min-width:0;padding:2px;border:0;font-size:11px;overflow-wrap:anywhere}
+ tbody tr[data-filename] td:nth-child(1),tbody tr[data-filename] td:nth-child(6),tbody tr[data-filename] td:nth-child(9),tbody tr[data-filename] td:nth-child(10){grid-column:1/-1}
+ tbody tr[data-filename] td:nth-child(2)::before,tbody tr[data-filename] td:nth-child(3)::before,tbody tr[data-filename] td:nth-child(4)::before,tbody tr[data-filename] td:nth-child(5)::before,tbody tr[data-filename] td:nth-child(6)::before,tbody tr[data-filename] td:nth-child(7)::before,tbody tr[data-filename] td:nth-child(8)::before,tbody tr[data-filename] td:nth-child(9)::before,tbody tr[data-filename] td:nth-child(10)::before{display:block;margin:0 0 5px;color:#bba8ca;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.055em}
+ tbody tr[data-filename] td:nth-child(2)::before{content:"Course code"}
+ tbody tr[data-filename] td:nth-child(3)::before{content:"Grade"}
+ tbody tr[data-filename] td:nth-child(4)::before{content:"Result"}
+ tbody tr[data-filename] td:nth-child(5)::before{content:"Semester"}
+ tbody tr[data-filename] td:nth-child(6)::before{content:"Subject name"}
+ tbody tr[data-filename] td:nth-child(7)::before{content:"Verified credits"}
+ tbody tr[data-filename] td:nth-child(8)::before{content:"Course treatment"}
+ tbody tr[data-filename] td:nth-child(9)::before{content:"Catalogue status"}
+ tbody tr[data-filename] td:nth-child(10)::before{content:"Reviewed"}
+ tbody tr[data-filename] input[type=text],tbody tr[data-filename] input[type=number],tbody tr[data-filename] select{width:100%;min-width:0;min-height:42px;font-size:12px}
+ .review-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .review-actions .btn{width:100%;min-height:46px}
+ #calculationPanel .scope-grid{grid-template-columns:minmax(0,1fr)}
+ #calculationPanel .scope-grid>.card{padding:16px}
+ #cgpaValue{font-size:42px}
+ #calculationResults .table-wrap{overflow-x:auto;border:1px solid #4d3a59}
+ #calculationResults table{min-width:420px}
+ .processing-panel{padding:25px 18px 20px}
+ .footnote{font-size:9px;padding:0 8px}
+}
+@media(min-width:390px) and (max-width:680px){
+ .side-col{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .side-card{min-width:0}
+ .metric{align-items:flex-start}
+ .metric span{max-width:60%}
+ .metric b{text-align:right}
+}
+@media(max-width:360px){
+ .content{padding-inline:12px}
+ .card{padding:14px 12px}
+ .welcome h1{font-size:29px}
+ .side-col{grid-template-columns:minmax(0,1fr)}
+ .step{min-width:106px}
+ .mode-choice{font-size:10px}
+ tbody tr[data-filename]{gap:7px;padding:10px}
+}
+@media(hover:none){.btn:hover,.mobile-nav a:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.mobile-nav{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
