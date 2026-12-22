@@ -287,3 +287,14 @@ def test_value_added_policy_is_regulation_specific():
     rulesets = _rulesets()
     assert "Excluded as an additional course" in rulesets["AU_R2021_UG"]["value_added_policy"]["cgpa_treatment"]
     assert "excluded from CGPA" in rulesets["AU_R2025_UG_AFFILIATED"]["value_added_policy"]["cgpa_treatment"]
+
+
+def test_r2025_off_campus_and_nptel_transfer_policy_is_source_pinned():
+    transfer = _rulesets()["AU_R2025_UG_AFFILIATED"]["transfer_policy"]
+    assert transfer["max_off_campus_courses"] == 3
+    assert transfer["max_courses_per_semester"] == 2
+    assert transfer["allowed_semesters"] == "All except Semester VIII"
+    assert transfer["nptel_credit_by_weeks"] == {"4": 1, "8": 2, "12": 3, "16": 4}
+    assert transfer["grade_mapping"] == "OC and SLC use Table 14; NPTEL/SWAYAM use Table 15"
+    assert "NIRF top 25" in " ".join(transfer["permitted_sources"])
+    assert transfer["manual_review_required"] is True
