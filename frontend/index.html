@@ -558,13 +558,15 @@ function unverifiedReasons(row){
  const fields=row.querySelectorAll('input[type=text],input[type=number]');
  const code=(fields[0]?.value||'').trim(),grade=(fields[1]?.value||'').trim().toUpperCase(),result=(fields[2]?.value||'').trim().toUpperCase(),semester=Number(fields[3]?.value),creditInput=fields[4],credits=Number(creditInput?.value);
  const reasons=[];
+ const courseKind=row.querySelector('select[aria-label="Course treatment"]')?.value||'curricular';
+ const verifiedNonCredit=courseKind==='mandatory'&&creditInput?.dataset.sourceVerified==='true'&&credits===0;
  if(row.dataset.userConfirmed==='true')return row.dataset.attemptNeedsReview==='true'?['Repeated attempt still needs a selection']:[];
  if(!code)reasons.push('Course code missing');
  if(!grade||grade==='0'||!Object.prototype.hasOwnProperty.call({O:1,'A+':1,A:1,'B+':1,B:1,C:1,'C+':1,S:1,RA:1,U:1,SA:1,WD:1,WC:1,W:1},grade))reasons.push('Grade missing, ambiguous or invalid');
  if(row.querySelector('.grade-review-hint'))reasons.push('OCR grade needs verification');
  if(!result)reasons.push('Result missing');
  if(!Number.isInteger(semester)||semester<1||semester>8)reasons.push('Semester needs verification');
- if(!Number.isFinite(credits)||credits<=0)reasons.push('Credits unavailable: exact catalogue lookup failed and no usable fallback was found');
+ if((!Number.isFinite(credits)||credits<=0)&&!verifiedNonCredit)reasons.push('Credits unavailable: exact catalogue lookup failed and no usable fallback was found');
  if(row.dataset.possibleDuplicate==='true')reasons.push('Conflicting duplicate source rows need review');
  if(row.dataset.attemptNeedsReview==='true')reasons.push('Repeated attempt needs a selection');
  return reasons;
@@ -612,7 +614,9 @@ async function performCourseLookup(tr){
    delete creditsText.dataset.creditEstimateMethod;delete creditsText.dataset.creditEstimateValue;
    creditsText.parentElement.querySelectorAll('.credit-estimate').forEach(el=>el.remove());
   }
-  if(info)info.textContent=(obj.source_verified?'Catalogue source checked':'Catalogue source not verified')+' · official calculation '+(obj.calculation_approved?'approved':'locked')+'.';
+  const courseKind=tr.querySelector('select[aria-label="Course treatment"]');
+  if(obj.kind==='mandatory_non_credit'&&obj.source_verified){if(courseKind)courseKind.value='mandatory';if(info)info.textContent='Verified mandatory non-credit course · excluded from GPA/CGPA.';}
+  else if(info)info.textContent=(obj.source_verified?'Catalogue source checked':'Catalogue source not verified')+' · official calculation '+(obj.calculation_approved?'approved':'locked')+'.';
   return {ok:true,verified:Boolean(obj.source_verified)};
  }catch(e){if(info)info.textContent='Lookup failed: '+e.message;return {ok:false,error:e.message}}
  finally{if(lookup)lookup.disabled=false}
@@ -782,7 +786,8 @@ document.getElementById('calculateEstimate').addEventListener('click',()=>{
   const row=selectedRows[i],fields=row.querySelectorAll('input[type=text],input[type=number]');
   const code=(fields[0]?.value||'').trim().toUpperCase(),grade=(fields[1]?.value||'').trim().toUpperCase();
   const semester=Number(fields[3]?.value),credits=Number(fields[4]?.value),courseKind=row.querySelector('select[aria-label="Course treatment"]')?.value||'curricular';
-  const result=(fields[2]?.value||'').trim().toUpperCase();const missing=[];if(!code)missing.push('course code');if(!grade)missing.push('grade');if(!result)missing.push('result');if(!Number.isInteger(semester)||semester<1||semester>8)missing.push('semester (1–8)');if(!Number.isFinite(credits)||credits<=0)missing.push('positive credits');if(missing.length){setCalculationStatus('Subject '+(code||'(course code missing)')+' · Semester '+(Number.isInteger(semester)?semester:'unknown')+': missing or invalid '+missing.join(', ')+'. Check this row against the original marksheet.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}if(result!=='PASS'&&result!=='FAIL'&&result!=='RA'&&result!=='U'&&result!=='SA'&&result!=='WD'&&result!=='WC'&&result!=='W'){setCalculationStatus('Subject '+code+': unrecognised result status “'+result+'”. Verify the result field.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const verifiedNonCredit=courseKind==='mandatory'&&fields[4]?.dataset.sourceVerified==='true'&&credits===0;
+  const result=(fields[2]?.value||'').trim().toUpperCase();const missing=[];if(!code)missing.push('course code');if(!grade)missing.push('grade');if(!result)missing.push('result');if(!Number.isInteger(semester)||semester<1||semester>8)missing.push('semester (1–8)');if((!Number.isFinite(credits)||credits<=0)&&!verifiedNonCredit)missing.push('positive credits');if(missing.length){setCalculationStatus('Subject '+(code||'(course code missing)')+' · Semester '+(Number.isInteger(semester)?semester:'unknown')+': missing or invalid '+missing.join(', ')+'. Check this row against the original marksheet.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}if(result!=='PASS'&&result!=='FAIL'&&result!=='RA'&&result!=='U'&&result!=='SA'&&result!=='WD'&&result!=='WC'&&result!=='W'){setCalculationStatus('Subject '+code+': unrecognised result status “'+result+'”. Verify the result field.','warn');row.scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(!Object.prototype.hasOwnProperty.call(points,grade)){setCalculationStatus('Row '+(i+1)+': grade “'+grade+'” is not in the selected regulation grade table. Check it against the original marksheet.','warn');return;}
   const key=semester+'|'+code;if(seen.has(key)){setCalculationStatus('Duplicate course code '+code+' in Semester '+semester+'. Resolve the duplicate before calculating.','warn');return;}seen.add(key);
   if(grade==='SA'&&['r2017','r2021'].includes(resolvedCatalogue)){setCalculationStatus('Grade SA is result-sheet-only under this regulation and cannot be used as a grade-sheet GPA input.','warn');return;}
