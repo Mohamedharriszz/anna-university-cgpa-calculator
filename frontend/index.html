@@ -571,6 +571,7 @@ function unverifiedReasons(row){
  if(row.dataset.attemptNeedsReview==='true')reasons.push('Repeated attempt needs a selection');
  return reasons;
 }
+function allRecordRowsForStatus(){return Array.from(review.querySelectorAll('tr[data-filename]'));}
 function refreshUnverifiedPanel(){
  const panel=document.getElementById('unverifiedPanel'),list=document.getElementById('unverifiedList');if(!panel||!list)return;
  list.replaceChildren();let count=0;
@@ -775,7 +776,7 @@ document.getElementById('clearEstimate').addEventListener('click',clearCalculati
 document.getElementById('calculateEstimate').addEventListener('click',()=>{
  const rows=Array.from(review.querySelectorAll('tr[data-filename]'));
  if(!resolvedCatalogue){setCalculationStatus('Step 1: select your joining year and confirm the suggested academic regulation above. Then tap Calculate again.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}
- const unresolvedAttempts=rows.filter(row=>row.dataset.attemptNeedsReview==='true');if(unresolvedAttempts.length){setCalculationStatus('Resolve '+unresolvedAttempts.length+' flagged attempt row(s) first. Open manual review and select exactly one attempt for each repeated subject.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}refreshUnverifiedPanel();const selectedRows=rows.filter(row=>row.querySelector('input[type=checkbox]')?.checked&&!unverifiedReasons(row).length);if(!selectedRows.length){setCalculationStatus('Open manual review and include at least one subject row before calculating.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ refreshUnverifiedPanel();const selectedRows=rows.filter(row=>row.querySelector('input[type=checkbox]')?.checked&&!unverifiedReasons(row).length);if(!selectedRows.length){setCalculationStatus('Open manual review and include at least one subject row before calculating.','warn');document.getElementById('calculationStatus').scrollIntoView({behavior:'smooth',block:'center'});return;}
  const points=provisionalGradePoints[resolvedCatalogue],excluded=provisionalExcluded[resolvedCatalogue];
  if(!points){setCalculationStatus('No provisional grade map exists for this curriculum.','warn');return;}
  const seen=new Set(),semesters=new Map();let totalPoints=0,totalCredits=0,eligibleCourses=0;
@@ -806,7 +807,7 @@ document.getElementById('calculateEstimate').addEventListener('click',()=>{
  document.getElementById('weightedTotal').textContent=round(totalPoints).toFixed(2);
  document.getElementById('courseTotal').textContent=eligibleCourses+' eligible course rows';
  document.getElementById('calculationResults').hidden=false;
- setCalculationStatus('Provisional estimate generated. Some credits may be median estimates; verify them against your curriculum. This is not an official CGPA.','warn');
+ const excludedCount=allRecordRowsForStatus().filter(row=>unverifiedReasons(row).length).length;setCalculationStatus('Provisional estimate generated from '+eligibleCourses+' eligible records. '+excludedCount+' unverified record(s) were excluded and remain visible in Unverified Records. This is not an official CGPA.','warn');
 });
 
 </script>
