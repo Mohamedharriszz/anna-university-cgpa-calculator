@@ -630,7 +630,8 @@ def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(brow
     assert rows.nth(1).locator('input[type="checkbox"]').is_checked()
     estimated = rows.nth(1).locator("td:nth-child(7) input")
     assert estimated.input_value() == "4"
-    assert "Estimated median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
+    assert "Fallback median: 4 credits" in rows.nth(1).locator(".credit-estimate").inner_text()
+    assert "provisional estimate" in rows.nth(1).locator(".credit-estimate").inner_text()
     assert "not catalogue-verified" in rows.nth(1).locator(".lookup-status").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
