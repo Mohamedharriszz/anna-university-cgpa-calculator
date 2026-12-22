@@ -23,11 +23,17 @@ def calculate_gpa(courses: Iterable[dict], ruleset: dict) -> Decimal:
     policy = ruleset.get("calculation_policy") or {}
     points = ruleset.get("grade_points") or {}
     excluded_grades = set(policy.get("excluded_grades", []))
+    result_sheet_only_grades = set(policy.get("result_sheet_only_grades", []))
     numerator = Decimal("0")
     denominator = Decimal("0")
 
     for course in courses:
         grade = str(course.get("grade", "")).strip().upper()
+        if grade in result_sheet_only_grades:
+            raise CalculationError(
+                f"Grade {grade} appears only on the result sheet under this regulation; "
+                "it is not a grade-sheet GPA/CGPA input"
+            )
         if grade not in points:
             raise CalculationError(f"Unknown grade: {grade}")
 

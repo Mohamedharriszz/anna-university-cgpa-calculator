@@ -63,7 +63,7 @@ def test_catalogue_course_codes_are_unique_and_code_less_rows_are_explicit(filen
         if not row.get("course_code"):
             # These are curriculum slots/title-only records, not selectable transcript codes.
             assert row.get("kind") in {
-                "elective_slot", "core_title_only", "mandatory_non_credit", "ncc_excluded", "internship", "project"
+                "elective_slot", "core_title_only", "mandatory_non_credit", "ncc_excluded", "co_curricular_non_credit", "internship", "project"
             }
 
 
@@ -373,6 +373,7 @@ def test_curriculum_elective_slots_are_not_misclassified_as_excluded_courses():
 def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(filename):
     catalogue = load(filename)
     expected = {
+        (1, "NCC / NSS / NSO / YRC"): "0",
         (2, "Foreign Language"): "1",
         (3, "Skill Development Course I"): "2",
         (4, "Skill Development Course II"): "2",
@@ -411,7 +412,7 @@ def test_r2025_code_less_curriculum_rows_match_published_titles_and_credits(file
     assert all(
         row["eligible_for_gpa"] is True
         for row in catalogue["courses"]
-        if not row.get("course_code")
+        if not row.get("course_code") and row.get("kind") != "co_curricular_non_credit"
     )
 
 
@@ -482,8 +483,8 @@ def test_r2021_code_less_slots_and_noncredit_rows_match_official_tables():
     [
         ("r2017", 61),
         ("r2021", 116),
-        ("r2025_2025_26", 61),
-        ("r2025_rev1_2026_27", 62),
+        ("r2025_2025_26", 62),
+        ("r2025_rev1_2026_27", 63),
     ],
 )
 def test_catalogue_coverage_report_is_transparent_and_never_approves_calculation(catalogue_id, expected_rows):
@@ -495,7 +496,7 @@ def test_catalogue_coverage_report_is_transparent_and_never_approves_calculation
     assert coverage["by_semester"]
     assert report["review_required"] is True
     assert report["calculation_enabled"] is False
-    assert "do not approve" in report["limitations"][2]
+    assert any("do not approve" in item for item in report["limitations"])
 
 
 def test_catalogue_coverage_report_includes_elective_group_counts_for_r2017():
@@ -523,3 +524,138 @@ def test_r2021_mandatory_non_credit_courses_are_catalogued_but_excluded_from_gpa
     assert rows["MX3089"]["credits"] == "0"
     assert rows["MX3089"]["kind"] == "mandatory_non_credit"
     assert rows["MX3089"]["eligible_for_gpa"] is False
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_programme_elective_streams_match_official_title_only_options(filename):
+    catalogue = load(filename)
+    groups = catalogue.get("elective_catalogues", [])
+    assert len(groups) == 6
+    expected = {
+        "Intelligent Computing": {
+            "Reinforcement Learning", "Explainable AI", "Computational Neuroscience",
+            "Generative AI", "MLOps",
+        },
+        "Data Analytics": {
+            "Data Curation and Visualization", "Stream Data Analytics",
+            "Social Network Analytics", "Bioinformatics", "Edge AI",
+        },
+        "Robotics": {
+            "Robot Operating System", "Materials Informatics",
+            "Robotics Vision and Sensing", "Expert Systems", "Multiagent Systems",
+        },
+        "Data Storage and Security": {
+            "Big Data Frameworks", "Cloud Computing", "Cyber Security",
+            "Cyber Forensics", "Quantum Cryptographic Techniques",
+        },
+        "Emerging Technology": {
+            "Quantum Computing", "Vibe Coding", "GPU Programming",
+            "Real Time Operating Systems", "Hardware Architectures for AI",
+        },
+        "Internet of Things and Smart Applications": {
+            "Dynamic Paradigm for IoT", "Smart IoT Architecture",
+            "Wearable Computing", "IoT in 5G Networks", "IoT and Smart Cities",
+        },
+    }
+    assert {group["stream"] for group in groups} == set(expected)
+    for group in groups:
+        options = group["options"]
+        assert len(options) == 5
+        assert {option["title"] for option in options} == expected[group["stream"]]
+        assert all(option.get("course_code") is None for option in options)
+        assert all(option["credits"] == "3" for option in options)
+        assert all(option["eligible_for_gpa"] is True for option in options)
+        assert all(option["requires_transcript_code_match"] is True for option in options)
+        assert group["source_pdf_page"] == 7
+
+
+@pytest.mark.parametrize(
+    "catalogue_id",
+    ["r2025_2025_26", "r2025_rev1_2026_27"],
+)
+def test_r2025_coverage_report_counts_title_only_elective_streams(catalogue_id):
+    report = catalogue_coverage_report(catalogue_id)
+    groups = report["coverage"]["elective_groups"]
+    assert len(groups) == 6
+    assert {group["stream"] for group in groups} == {
+        "Intelligent Computing",
+        "Data Analytics",
+        "Robotics",
+        "Data Storage and Security",
+        "Emerging Technology",
+        "Internet of Things and Smart Applications",
+    }
+    assert all(group["option_count"] == 5 for group in groups)
+    assert all(group["unique_course_codes"] == 0 for group in groups)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_semester_one_co_curricular_line_is_zero_credit_and_not_gpa_eligible(filename):
+    catalogue = load(filename)
+    row = next(item for item in catalogue["courses"] if item["title"] == "NCC / NSS / NSO / YRC")
+    assert row["semester"] == 1
+    assert row["course_code"] is None
+    assert row["credits"] == "0"
+    assert row["kind"] == "co_curricular_non_credit"
+    assert row["eligible_for_gpa"] is False
+    assert row["source_pdf_page"] == 3
+
+
+def test_r2025_revision_one_makerspace_split_preserves_semester_one_credits():
+    initial = load("ai_ds_r2025_2025_26.json")
+    revised = load("ai_ds_r2025_rev1_2026_27.json")
+    initial_makerspace = [r for r in initial["courses"] if r["title"] == "Makerspace"]
+    revised_makerspace = [r for r in revised["courses"] if r["title"].startswith("Makerspace:")]
+    assert len(initial_makerspace) == 1
+    assert initial_makerspace[0]["credits"] == "2"
+    assert len(revised_makerspace) == 2
+    assert sum(int(r["credits"]) for r in revised_makerspace) == 2
+
+
+@pytest.mark.parametrize(
+    "filename",
+    ["ai_ds_r2025_2025_26.json", "ai_ds_r2025_rev1_2026_27.json"],
+)
+def test_r2025_honours_minor_additional_course_slots_are_preserved_but_locked(filename):
+    catalogue = load(filename)
+    groups = catalogue.get("additional_course_catalogues", [])
+    assert len(groups) == 6
+    for semester in (5, 6, 7):
+        assert {g["pathway"] for g in groups if g["semester"] == semester} == {"Honours", "Minor"}
+    for group in groups:
+        assert group["included_in_programme_total"] is False
+        assert group["cgpa_inclusion"] == "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6"
+        assert group["required_additional_credits"] == 18
+        assert group["semester_pathway_credits"] == 6
+        assert group["manual_review_required"] is True
+        assert group["requires_transcript_code_match"] is True
+        assert group["source_url"].startswith("https://cac.annauniv.edu/")
+        assert group["source_section"] == "For Honours Degree / For Minor Degree"
+        assert group["source_pdf_page"] in {5, 6, 7}
+        assert all(course.get("course_code") is None for alternative in group["alternatives"] for course in alternative["courses"])
+        for alternative in group["alternatives"]:
+            assert sum(int(course["credits"]) for course in alternative["courses"]) == 6
+    hons_v = next(g for g in groups if g["semester"] == 5 and g["pathway"] == "Honours")
+    hons_vi = next(g for g in groups if g["semester"] == 6 and g["pathway"] == "Honours")
+    assert hons_v["alternatives"][0]["courses"][0]["title"] == "Capstone Design Project - Level I"
+    assert hons_vi["alternatives"][0]["courses"][0]["title"] == "Capstone Design Project - Level I"
+    assert any("no course codes" in note for note in catalogue["additional_course_catalogue_notes"])
+    assert any("Level II label" in note for note in catalogue["additional_course_catalogue_notes"])
+
+
+@pytest.mark.parametrize(
+    "catalogue_id",
+    ["r2025_2025_26", "r2025_rev1_2026_27"],
+)
+def test_r2025_coverage_report_counts_conditional_additional_course_slots(catalogue_id):
+    report = catalogue_coverage_report(catalogue_id)
+    assert report["coverage"]["additional_course_groups"] == 6
+    assert report["coverage"]["additional_course_option_rows"] == 15
+    assert report["coverage"]["elective_groups_missing_source_provenance"] == 0
+    assert report["coverage"]["additional_groups_missing_source_provenance"] == 0

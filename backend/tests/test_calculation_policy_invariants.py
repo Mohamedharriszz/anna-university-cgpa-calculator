@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.calculator import calculate_gpa, calculate_cgpa
+from app.services.calculator import CalculationError, calculate_gpa, calculate_cgpa
 
 
 REGISTRY_PATH = (
@@ -162,7 +162,8 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "O": "10", "A+": "9", "A": "8", "B+": "7",
                 "B": "6", "RA": "0", "SA": "0", "W": "0",
             },
-            "excluded": {"RA", "SA"},
+            "excluded": {"RA"},
+            "result_sheet_only": {"SA"},
             "zero_point": {"W"},
         },
         "AU_R2021_UG": {
@@ -170,7 +171,8 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "O": "10", "A+": "9", "A": "8", "B+": "7",
                 "B": "6", "C": "5", "U": "0", "SA": "0", "WD": "0",
             },
-            "excluded": {"U", "SA"},
+            "excluded": {"U"},
+            "result_sheet_only": {"SA"},
             "zero_point": {"WD"},
         },
         "AU_R2025_UG_AFFILIATED": {
@@ -180,6 +182,7 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
                 "U": "0", "SA": "0", "WC": "0",
             },
             "excluded": set(),
+            "result_sheet_only": set(),
             "zero_point": {"U", "SA", "WC"},
         },
     }
@@ -188,3 +191,110 @@ def test_grade_point_tables_and_exclusion_sets_match_official_regulations():
         assert ruleset["grade_points"] == policy["grade_points"]
         assert set(ruleset["calculation_policy"]["excluded_grades"]) == policy["excluded"]
         assert set(ruleset["calculation_policy"]["zero_point_grades"]) == policy["zero_point"]
+        assert set(ruleset["calculation_policy"].get("result_sheet_only_grades", [])) == policy["result_sheet_only"]
+
+
+@pytest.mark.parametrize("ruleset_id", ["AU_R2017_UG", "AU_R2021_UG"])
+def test_sa_result_sheet_only_symbol_is_rejected_as_a_gpa_input(ruleset_id):
+    ruleset = dict(_rulesets()[ruleset_id])
+    ruleset["enabled"] = True
+    with pytest.raises(CalculationError, match="appears only on the result sheet"):
+        calculate_gpa([{"grade": "SA", "credits": 3}], ruleset)
+
+
+def test_r2017_value_added_course_policy_is_not_blanket_exclusion():
+    rules = _rulesets()["AU_R2017_UG"]
+    policy = rules["calculation_policy"]
+    assert "value_added" not in policy.get("excluded_course_kinds", [])
+    assert "value_added" in policy.get("manual_review_course_kinds", [])
+    value_added = rules["value_added_policy"]
+    assert value_added["maximum_per_programme"] == "two one-credit courses OR one two-credit course"
+    assert value_added["credits_over_programme_requirement"] is True
+    assert any("Clause 15.3 lists successful one-credit Value Added Course grades" in item for item in policy["special_cases"])
+
+
+def test_regulation_grading_policy_is_source_pinned():
+    rulesets = _rulesets()
+    r2017 = rulesets["AU_R2017_UG"]["grading_policy"]
+    assert r2017["system"] == "absolute_marks_to_letter_grades"
+    assert r2017["grade_ranges"]["O"] == [91, 100]
+    assert r2017["grade_ranges"]["B"] == [50, 60]
+
+    r2021 = rulesets["AU_R2021_UG"]["grading_policy"]
+    assert r2021["relative_when_passed_students_gt"] == 30
+    assert r2021["absolute_when_passed_students_lte"] == 30
+    assert set(r2021["absolute_always_for"]) == {"Project Work", "Internship", "Laboratory Courses"}
+    assert r2021["absolute_grade_ranges"]["B"] == [56, 60]
+
+    r2025 = rulesets["AU_R2025_UG_AFFILIATED"]["grading_policy"]
+    assert r2025["absolute_for_all_categories"] is True
+    assert r2025["absolute_grade_ranges"]["B"] == [61, 65]
+    assert r2025["absolute_grade_ranges"]["C+"] == [56, 60]
+    assert r2025["nptel_swayam_grade_ranges"]["B"] == [51, 60]
+    assert any("round to the nearest integer with .50 rounded upward" in item for item in r2025["conversion_rules"])
+
+
+def test_r2017_and_r2021_skill_based_replacement_policy_is_explicit_and_fail_closed():
+    rulesets = _rulesets()
+    for ruleset_id, clause in [("AU_R2017_UG", "4.11"), ("AU_R2021_UG", "4.12")]:
+        policy = rulesets[ruleset_id]["skill_based_replacement_policy"]
+        assert policy["source_clause"] == clause
+        assert policy["max_skill_based_credits"] == 6
+        assert policy["two_courses_four_credits"]["dropped_courses"] == 1
+        assert "higher_skill_course_grade_point" in policy["two_courses_four_credits"]["grade_point_formula"]
+        assert policy["three_courses_six_credits"]["dropped_courses"] == 2
+        assert "average" in policy["three_courses_six_credits"]["each_dropped_course_grade_point_formula"]
+        assert policy["manual_review_required"] is True
+
+
+def test_r2021_and_r2025_additional_course_substitution_is_manual_review():
+    for ruleset_id in ("AU_R2021_UG", "AU_R2025_UG_AFFILIATED"):
+        ruleset = _rulesets()[ruleset_id]
+        assert any("substitute" in item.lower() and "manual review" in item.lower() for item in ruleset["calculation_policy"]["special_cases"])
+
+
+def test_r2021_and_r2025_honours_minor_eligibility_rules_are_explicit():
+    rulesets = _rulesets()
+    r2021 = rulesets["AU_R2021_UG"]["additional_course_eligibility"]
+    assert r2021["honours"]["minimum_cgpa"] == 7.5
+    assert r2021["honours"]["minimum_cgpa_through_semester"] == 3
+    assert r2021["minor"]["additional_credits"] == 18
+    assert r2021["only_one_of_honours_or_minor"] is True
+    assert "2020" in r2021["cohort_2020_exception"]
+
+    r2025 = rulesets["AU_R2025_UG_AFFILIATED"]["additional_course_eligibility"]
+    assert r2025["honours"]["minimum_cgpa"] == 7.0
+    assert r2025["honours"]["minimum_cgpa_semesters"] == [3, 4]
+    assert r2025["honours"]["additional_credits"] == 18
+    assert r2025["minor"]["additional_credits"] == 18
+    assert r2025["only_one_of_honours_or_minor"] is True
+    assert r2025["honours"]["degree_award_cgpa_threshold"] == 8.5
+    assert "Clause 4.2/4.3" in r2025["minor"]["entry_pathway_exception"]
+
+
+def test_r2021_nptel_grade_and_credit_transfer_tables_are_source_pinned():
+    rules = _rulesets()["AU_R2021_UG"]
+    transfer = rules["transfer_policy"]
+    assert transfer["max_off_campus_courses"] == 3
+    assert transfer["nptel_credit_by_weeks"] == {"4": 1, "8": 2, "12": 3, "16": 4}
+    assert transfer["nptel_marks_to_grade"]["O"] == [90, 100]
+    assert transfer["nptel_marks_to_grade"]["C"] == [40, 49]
+    assert transfer["additional_honours_minor_online_credit_limit"] == 6
+    assert rules["grading_policy"]["nptel_swayam_grade_ranges"]["B"] == [50, 59]
+
+
+def test_value_added_policy_is_regulation_specific():
+    rulesets = _rulesets()
+    assert "Excluded as an additional course" in rulesets["AU_R2021_UG"]["value_added_policy"]["cgpa_treatment"]
+    assert "excluded from CGPA" in rulesets["AU_R2025_UG_AFFILIATED"]["value_added_policy"]["cgpa_treatment"]
+
+
+def test_r2025_off_campus_and_nptel_transfer_policy_is_source_pinned():
+    transfer = _rulesets()["AU_R2025_UG_AFFILIATED"]["transfer_policy"]
+    assert transfer["max_off_campus_courses"] == 3
+    assert transfer["max_courses_per_semester"] == 2
+    assert transfer["allowed_semesters"] == "All except Semester VIII"
+    assert transfer["nptel_credit_by_weeks"] == {"4": 1, "8": 2, "12": 3, "16": 4}
+    assert transfer["grade_mapping"] == "OC and SLC use Table 14; NPTEL/SWAYAM use Table 15"
+    assert "NIRF top 25" in " ".join(transfer["permitted_sources"])
+    assert transfer["manual_review_required"] is True

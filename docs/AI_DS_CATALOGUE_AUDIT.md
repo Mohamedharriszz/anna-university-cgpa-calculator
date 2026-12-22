@@ -35,6 +35,8 @@ Official source: https://cac.annauniv.edu/aidetails/afug_2025_fu/CSIE/B.Tech.%20
 - The initial Semester I table includes ME25C04 Makerspace (2 credits).
 - Several PE/OE/SD/IOC/SLC entries have no fixed course code in the semester summary. Their published title/credit is checked, but they are not exact transcript-code matches. Use the actual registered transcript course code and confirm local offering.
 - Registered curriculum PE/OE, Foreign Language, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA simply because the summary row has no fixed code.
+- The 30 title-only programme-elective options across six published streams are now transcribed in separate elective groups; they have no fixed course codes and require exact transcript-code and institution-offering confirmation.
+- The Semester I NCC / NSS / NSO / YRC line is preserved as a zero-credit co-curricular row, not a GPA course.
 - The catalogue remains calculation-locked pending transition and transcript-specific validation.
 
 ## R2025 Revision 1 (2026) — B.Tech. AI & DS
@@ -56,8 +58,8 @@ The CI integrity tests reconcile each catalogue's semester credit totals, check 
 |---|---:|---:|---:|---:|
 | R2017 AI & DS | 61 | 54 | 7 | 7 |
 | R2021 AI & DS | 116 | 100 | 16 | 11 |
-| R2025 initial (2025–26) | 61 | 33 | 28 | 13 |
-| R2025 Revision 1 (2026–27) | 62 | 34 | 28 | 13 |
+| R2025 initial (2025–26) | 62 | 33 | 29 | 13 |
+| R2025 Revision 1 (2026–27) | 63 | 34 | 29 | 13 |
 
 R2017's PE/OE option lists are stored separately from its fixed semester rows: five PE groups, OE-I with 24 options, and OE-II with 26 options.
 
@@ -72,4 +74,37 @@ Passing automated tests does not certify every University clause or every colleg
 
 ## Machine-readable coverage audit
 
-The API now exposes `GET /api/v1/catalogues/{catalogue_id}/coverage` for each of `r2017`, `r2021`, `r2025_2025_26` and `r2025_rev1_2026_27`. It reports coded and code-less row counts, per-semester row/credit totals, elective option-group counts, and missing row-level provenance. The endpoint is explicitly review-only: it does not establish college-specific elective availability, student registration, transcript completeness or calculation approval.
+The API now exposes `GET /api/v1/catalogues/{catalogue_id}/coverage` for each of `r2017`, `r2021`, `r2025_2025_26` and `r2025_rev1_2026_27`. It reports coded and code-less row counts, per-semester row/credit totals, PE stream/elective option-group counts, conditional Honours/Minor pathway group and option counts, and missing row-level provenance. The endpoint is explicitly review-only: it does not establish college-specific elective availability, student registration, transcript completeness or calculation approval.
+
+
+### Regulation-policy precision audit (2026-12-22)
+
+The regulation registry now separates explicit GPA exclusions from symbols that do not appear on the grade sheet:
+
+- R2017: RA is the explicit GPA/CGPA exclusion; SA appears only on the result sheet; W is a zero-point grade-sheet symbol. R2017 successful one-credit Value Added Course grades appear on the marksheet under Clause 15.3, and the grade-sheet GPA/CGPA text covers all courses enrolled while explicitly excluding RA. The source-based default is inclusion when the approved course, credit, registration and marksheet row are verified; institution-specific evidence keeps the case in manual review.
+- R2021: U is explicitly excluded under Clause 15.5; SA appears only on the result sheet; WD is a zero-point grade-sheet symbol. GPA/CGPA is based on curricular courses, not additional courses, with the completed Honours/Minor exception under Clause 15.5 and additional-course rules under Clause 4.10.
+- R2025: U, SA and WC carry zero points and are not explicitly excluded by Clause 21.2. Clause 21.4 excludes additional courses not mandatory for the degree; Clauses 21.5–21.6 include Honours/Minor courses after successful completion. Value Added Courses are excluded under Clauses 10.10 and 17.19(xi).
+
+The calculator rejects SA as an input for R2017/R2021 because the official regulations say it appears only on the result sheet. The R2025 grade table is not subject to that result-sheet-only restriction in the reviewed source.
+
+All rulesets and catalogues remain disabled for official calculation. These source interpretations still require independent academic review before any calculation approval.
+
+
+### R2025 programme-elective stream catalogue (2026-12-22)
+
+- Added all 30 title-only Programme Elective options from the official AI & DS curriculum's six streams: Intelligent Computing, Data Analytics, Robotics, Data Storage and Security, Emerging Technology, and Internet of Things and Smart Applications.
+- The semester summary assigns 3 credits to each of PE-I through PE-V. The stream table itself does not provide fixed course codes; the catalogue therefore preserves titles and the 3-credit PE-slot basis without fabricating transcript codes.
+- Both initial R2025 and Revision 1 catalogues carry the same 30-title stream list, with the exact source PDF retained on each version.
+- A title match is not a verified transcript match. The student-specific code, actual institution offering and registration still require evidence. The options remain calculation-locked.
+
+
+### R2025 zero-credit co-curricular line
+
+Both the initial and Revision 1 AI & DS semester-I tables explicitly list “NCC / NSS / NSO / YRC” with no course code, periods or credits. The catalogue now preserves this row as a zero-credit co-curricular record with GPA eligibility false. It is not silently dropped and cannot enter the weighted-average denominator.
+
+
+### R2025 conditional Honours / Minor additional-course slots
+
+Both R2025 curriculum versions now preserve the six optional Honours/Minor pathway groups shown for Semesters V, VI and VII. These slots are outside the 167-credit base curriculum and their CGPA treatment is conditional on successful completion under Clauses 21.5–21.6. The curriculum does not assign fixed course codes to these slots, so a transcript code and student-specific completion record are required.
+
+The source repeats “Capstone Design Project - Level I” in both Semesters V and VI, repeats Honours/Minor Elective I/II labels across those semesters, and does not show a Level II capstone label. AURA preserves the printed wording and flags these rows for manual academic review; it does not infer corrections or treat repeated titles as unique registered courses.

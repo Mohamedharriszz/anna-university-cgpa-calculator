@@ -88,6 +88,7 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
         options = group.get("options", [])
         elective_groups.append({
             "slot": group.get("slot"),
+            "stream": group.get("stream"),
             "semester": group.get("semester"),
             "option_count": len(options),
             "unique_course_codes": len({
@@ -102,6 +103,22 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
         if not (row.get("source_url") or data.get("source_url"))
         or not row.get("source_section")
         or not isinstance(row.get("source_pdf_page"), int)
+    )
+    elective_provenance_missing = sum(
+        1 for group in data.get("elective_catalogues", [])
+        if not (group.get("source_url") or data.get("source_url"))
+        or not isinstance(group.get("source_pdf_page"), int)
+    )
+    additional_groups = data.get("additional_course_catalogues", [])
+    additional_provenance_missing = sum(
+        1 for group in additional_groups
+        if not group.get("source_url") or not group.get("source_section")
+        or not isinstance(group.get("source_pdf_page"), int)
+    )
+    additional_option_rows = sum(
+        len(alternative.get("courses", []))
+        for group in additional_groups
+        for alternative in group.get("alternatives", [])
     )
     return {
         "catalogue_id": data.get("catalogue_id"),
@@ -122,12 +139,18 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
             "rows_missing_source_provenance": provenance_missing,
             "by_semester": semester_report,
             "elective_groups": elective_groups,
+            "additional_course_groups": len(additional_groups),
+            "additional_course_option_rows": additional_option_rows,
+            "elective_groups_missing_source_provenance": elective_provenance_missing,
+            "additional_groups_missing_source_provenance": additional_provenance_missing,
             "official_semester_credit_totals": data.get("official_semester_credit_totals", {}),
             "programme_credit_total": data.get("total_programme_credits"),
         },
         "limitations": [
             "Code-less rows are curriculum slots or title-only entries, not exact course-code matches.",
             "Elective option lists do not prove that a particular college offered or that a student registered an option.",
+            "Conditional Honours/Minor additional-course slots are outside the base programme total and require exact transcript-code and successful-completion evidence.",
+            "R2025 Revision 1 transition applicability for continuing cohorts requires University/college confirmation.",
             "Coverage and source transcription checks do not approve official GPA or CGPA calculation.",
         ],
         "review_required": True,

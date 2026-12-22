@@ -5,7 +5,7 @@
   "ruleset_id": "AU_R2025_UG_AFFILIATED",
   "curriculum_revision": "R2025 Revision 1 (2026)",
   "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-  "source_status": "R2025 Revision 1 AI&DS semester-summary rows checked against the official revised PDF: coded course codes/credits, code-less titles/credits and the Semester I Makerspace split are pinned by regression tests. Programme-elective stream titles have no fixed course codes; transition applicability for continuing cohorts remains unresolved.",
+  "source_status": "R2025 Revision 1 AI&DS semester-summary rows checked against the official revised PDF: coded course codes/credits, code-less titles/credits and the Semester I Makerspace split are pinned by regression tests. Programme-elective stream titles have no fixed course codes; transition applicability for continuing cohorts remains unresolved. The six programme-elective streams (30 title-only options) and the zero-credit Semester I NCC/NSS/NSO/YRC line are also transcribed; no fixed elective course codes are inferred. Conditional Honours/Minor additional-course pathways for Semesters V–VII are separately transcribed with source anomalies and transcript-code review gates.",
   "enabled_for_calculation": false,
   "total_programme_credits": 167,
   "official_semester_credit_totals": {
@@ -26,9 +26,156 @@
     "Registered curriculum PE/OE, Skill Development, Industry Oriented and Self-Learning courses are not automatically excluded from GPA merely because the summary row has no fixed code.",
     "The official Revision 1 cover states effect from AY 2026–27 to all UG students. Do not assume it applies only to new admissions or infer continuing-cohort transitions without University/college instructions.",
     "Honours/Minor additional courses are conditional and require separate policy handling.",
-    "The catalogue and calculation route remain disabled pending transition, institution-specific and transcript-matching validation."
+    "The catalogue and calculation route remain disabled pending transition, institution-specific and transcript-matching validation.",
+    "The official Programme Electives Courses – Streams table contains 30 title-only options across six streams. The curriculum PDF does not assign fixed transcript course codes to these options; AURA stores titles and 3-credit PE-slot basis for review, but exact matching requires the student's registered transcript code and institution offering.",
+    "The Semester I NCC / NSS / NSO / YRC line is published without a course code or credits; it is catalogued as a zero-credit co-curricular record and excluded from GPA/CGPA."
   ],
   "courses": [
+    {
+      "semester": 1,
+      "course_code": "MA25C01",
+      "title": "Applied Calculus",
+      "credits": "4",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "EN25C01",
+      "title": "English Essentials - I",
+      "credits": "2",
+      "category": "HUM",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "UC25H01",
+      "title": "Heritage of Tamils",
+      "credits": "1",
+      "category": "HUM",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "PH25C01",
+      "title": "Applied Physics - I",
+      "credits": "3",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "CY25C01",
+      "title": "Applied Chemistry - I",
+      "credits": "3",
+      "category": "BS",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "CS25C01",
+      "title": "Computer Programming: C",
+      "credits": "3",
+      "category": "ES (PC)",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "CS25C03",
+      "title": "Essentials of Computing",
+      "credits": "3",
+      "category": "ES (PC)-DIC",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "UC25A01",
+      "title": "Life Skills for Engineers - I",
+      "credits": "1",
+      "category": "HUM",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "UC25A02",
+      "title": "Physical Education - I",
+      "credits": "1",
+      "category": "HUM",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "ME25C16",
+      "title": "Makerspace: Group A - Mechanical Engineering",
+      "credits": "1",
+      "category": "SD",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": "EE25C11",
+      "title": "Makerspace: Group B - EEE & ECE",
+      "credits": "1",
+      "category": "SD",
+      "kind": "core",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": true
+    },
+    {
+      "semester": 1,
+      "course_code": null,
+      "title": "NCC / NSS / NSO / YRC",
+      "credits": "0",
+      "category": null,
+      "kind": "co_curricular_non_credit",
+      "source_section": "Semester I",
+      "source_pdf_page": 3,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "eligible_for_gpa": false,
+      "eligibility_basis": "co_curricular_activity_without_course_credits"
+    },
     {
       "semester": 2,
       "course_code": "MA25C02",
@@ -653,144 +800,620 @@
       "source_pdf_page": 6,
       "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
       "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "MA25C01",
-      "title": "Applied Calculus",
-      "credits": "4",
-      "category": "BS",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "EN25C01",
-      "title": "English Essentials - I",
-      "credits": "2",
-      "category": "HUM",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "UC25H01",
-      "title": "Heritage of Tamils",
-      "credits": "1",
-      "category": "HUM",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "PH25C01",
-      "title": "Applied Physics - I",
-      "credits": "3",
-      "category": "BS",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "CY25C01",
-      "title": "Applied Chemistry - I",
-      "credits": "3",
-      "category": "BS",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "CS25C01",
-      "title": "Computer Programming: C",
-      "credits": "3",
-      "category": "ES (PC)",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "CS25C03",
-      "title": "Essentials of Computing",
-      "credits": "3",
-      "category": "ES (PC)-DIC",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "UC25A01",
-      "title": "Life Skills for Engineers - I",
-      "credits": "1",
-      "category": "HUM",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "UC25A02",
-      "title": "Physical Education - I",
-      "credits": "1",
-      "category": "HUM",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "ME25C16",
-      "title": "Makerspace: Group A - Mechanical Engineering",
-      "credits": "1",
-      "category": "SD",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
-    },
-    {
-      "semester": 1,
-      "course_code": "EE25C11",
-      "title": "Makerspace: Group B - EEE & ECE",
-      "credits": "1",
-      "category": "SD",
-      "kind": "core",
-      "source_section": "Semester I",
-      "source_pdf_page": 3,
-      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
-      "eligible_for_gpa": true
     }
   ],
   "effective_academic_year": "2026-2027",
   "application_scope": "The official document heading states effect from AY 2026-27 to all students of the UG programme.",
   "applicability_note": "Do not assume this is only for the 2026 admission batch. Apply only after verifying the student's applicable transition instructions and transcript curriculum.",
   "source_verified": true,
-  "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF",
-  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation"
+  "source_verification_status": "R2025 Revision 1 semester summary coded rows and code-less title-credit rows checked against official AI&DS PDF; 30 programme-elective stream titles and zero-credit co-curricular row checked against official PDF; six conditional Honours/Minor pathway groups and their printed alternatives checked against curriculum pages 5–7",
+  "calculation_approval_status": "not_approved_pending_full_regulation_policy_and_institution_specific_validation",
+  "elective_catalogues": [
+    {
+      "stream": "Intelligent Computing",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Reinforcement Learning",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Explainable AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Computational Neuroscience",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Generative AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "MLOps",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Data Analytics",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Data Curation and Visualization",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Stream Data Analytics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Social Network Analytics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Bioinformatics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Edge AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Robotics",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Robot Operating System",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Materials Informatics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Robotics Vision and Sensing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Expert Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Multiagent Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Data Storage and Security",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Big Data Frameworks",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cloud Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cyber Security",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Cyber Forensics",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Quantum Cryptographic Techniques",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Emerging Technology",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Quantum Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Vibe Coding",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "GPU Programming",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Real Time Operating Systems",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Hardware Architectures for AI",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    },
+    {
+      "stream": "Internet of Things and Smart Applications",
+      "source_section": "Programme Electives Courses – Streams",
+      "source_pdf_page": 7,
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "options": [
+        {
+          "course_code": null,
+          "title": "Dynamic Paradigm for IoT",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Smart IoT Architecture",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "Wearable Computing",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "IoT in 5G Networks",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        },
+        {
+          "course_code": null,
+          "title": "IoT and Smart Cities",
+          "credits": "3",
+          "category": "PE",
+          "kind": "programme_elective_option",
+          "eligible_for_gpa": true,
+          "eligibility_basis": "curricular_registered_course_under_applicable_GPA_clause",
+          "requires_transcript_code_match": true
+        }
+      ]
+    }
+  ],
+  "additional_course_catalogues": [
+    {
+      "semester": 5,
+      "pathway": "Honours",
+      "source_pdf_page": 5,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level I",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "The same Capstone Design Project - Level I label is printed in Semester VI; do not infer a Level II correction."
+      ],
+      "requires_transcript_code_match": true
+    },
+    {
+      "semester": 5,
+      "pathway": "Minor",
+      "source_pdf_page": 5,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [],
+      "requires_transcript_code_match": true
+    },
+    {
+      "semester": 6,
+      "pathway": "Honours",
+      "source_pdf_page": 6,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level I",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "Capstone Design Project - Level I and Honours Elective I/II labels repeat from Semester V; the PDF supplies no course codes to distinguish registrations."
+      ],
+      "requires_transcript_code_match": true
+    },
+    {
+      "semester": 6,
+      "pathway": "Minor",
+      "source_pdf_page": 6,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "Minor Elective I/II labels repeat from Semester V; the PDF supplies no course codes to distinguish registrations."
+      ],
+      "requires_transcript_code_match": true
+    },
+    {
+      "semester": 7,
+      "pathway": "Honours",
+      "source_pdf_page": 7,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level III",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - V",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - VI",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [],
+      "requires_transcript_code_match": true
+    },
+    {
+      "semester": 7,
+      "pathway": "Minor",
+      "source_pdf_page": 7,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - V",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - VI",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [],
+      "requires_transcript_code_match": true
+    }
+  ],
+  "additional_course_catalogue_notes": [
+    "The official curriculum lists optional Honours and Minor pathways outside the 167-credit base programme total. R2025 Clauses 21.5–21.6 make additional-course GPA/CGPA treatment conditional on successful completion of the relevant qualification requirements.",
+    "The semester tables repeat Capstone Design Project - Level I and Honours/Minor Elective I/II labels in Semesters V and VI; no course codes or Level II label are supplied. Exact registrations cannot be inferred. Keep these rows in manual review."
+  ]
 }

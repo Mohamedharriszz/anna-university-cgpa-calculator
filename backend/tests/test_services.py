@@ -67,12 +67,16 @@ def test_course_verifier_rejects_ncc_and_wrong_semester():
     wrong=verify_course({"course_code":"CS101","grade":"O","credits":4,"semester":2},catalogue,rules)
     assert not wrong.valid and "semester does not match the selected curriculum" in wrong.errors
 
-def test_r2017_exclusion_and_zero_point_grade_policy():
-    rules={"id":"R2017_TEST","enabled":True,"grade_points":{"O":"10","RA":"0","SA":"0","W":"0"},"calculation_policy":{"excluded_grades":["RA","SA"]}}
-    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"RA","credits":2},{"grade":"SA","credits":2},{"grade":"W","credits":2}],rules)==Decimal("6.67")
-def test_r2021_excludes_u_and_sa_but_keeps_wd_zero_point():
-    rules={"id":"R2021_TEST","enabled":True,"grade_points":{"O":"10","U":"0","SA":"0","WD":"0"},"calculation_policy":{"excluded_grades":["U","SA"]}}
-    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"U","credits":2},{"grade":"SA","credits":2},{"grade":"WD","credits":2}],rules)==Decimal("6.67")
+def test_r2017_excludes_ra_and_keeps_w_zero_point_grade():
+    rules={"id":"R2017_TEST","enabled":True,"grade_points":{"O":"10","RA":"0","SA":"0","W":"0"},"calculation_policy":{"excluded_grades":["RA"],"result_sheet_only_grades":["SA"]}}
+    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"RA","credits":2},{"grade":"W","credits":2}],rules)==Decimal("6.67")
+    with pytest.raises(CalculationError, match="appears only on the result sheet"):
+        calculate_gpa([{"grade":"SA","credits":2}],rules)
+def test_r2021_excludes_u_and_keeps_wd_zero_point():
+    rules={"id":"R2021_TEST","enabled":True,"grade_points":{"O":"10","U":"0","SA":"0","WD":"0"},"calculation_policy":{"excluded_grades":["U"],"result_sheet_only_grades":["SA"]}}
+    assert calculate_gpa([{"grade":"O","credits":4},{"grade":"U","credits":2},{"grade":"WD","credits":2}],rules)==Decimal("6.67")
+    with pytest.raises(CalculationError, match="appears only on the result sheet"):
+        calculate_gpa([{"grade":"SA","credits":2}],rules)
 def test_r2025_zero_point_grades_remain_in_registered_course_average():
     rules={"id":"R2025_TEST","enabled":True,"grade_points":{"S":"10","U":"0","SA":"0","WC":"0"},"calculation_policy":{"excluded_grades":[]}}
     assert calculate_gpa([{"grade":"S","credits":4},{"grade":"U","credits":2},{"grade":"SA","credits":2},{"grade":"WC","credits":2}],rules)==Decimal("4.00")
@@ -98,7 +102,7 @@ def test_calculator_rejects_invalid_grade_points(grade_point):
 def test_special_case_gate_fails_closed_for_nonstandard_attempts():
     from app.services.special_cases import validate_academic_case
     assert validate_academic_case("regular").accepted
-    for case in ("arrear_repeat","revaluation","withdrawal","readmission","skill_replacement","honours_minor","ncc","value_added"):
+    for case in ("arrear_repeat","revaluation","withdrawal","dropped_course","readmission","skill_replacement","honours_minor","ncc","value_added","off_campus_transfer","additional_course_substitution"):
         result=validate_academic_case(case)
         assert not result.accepted and result.code==case and result.message
 
@@ -160,7 +164,7 @@ def test_affiliated_cohort_regulation_resolver():
     for year, mapping in expected.items():
         result=resolve_affiliated_cohort(year,"non_autonomous_affiliated")
         assert result.supported and (result.ruleset_id,result.curriculum_id)==mapping
-        assert result.status=="mapping_only_calculation_disabled"
+        assert result.status==("mapping_only_transition_review_required" if year in {"2025-26","2026-27"} else "mapping_only_calculation_disabled")
     assert not resolve_affiliated_cohort("2027-28","non_autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","autonomous_affiliated").supported
     assert not resolve_affiliated_cohort("2025-26","university_department").supported
