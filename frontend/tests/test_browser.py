@@ -196,10 +196,11 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     assert row.locator("td:nth-child(7) input").input_value() == "4"
     assert "official calculation locked" in row.locator(".lookup-status").inner_text()
 
+    # Extracted rows are selected automatically; manual review is optional.
+    page.locator("#manualReview").evaluate("(element) => { element.open = true; }")
     review_checkbox = row.locator('input[type="checkbox"]')
     export_button = page.locator("#exportReview")
-    assert export_button.is_disabled()
-    review_checkbox.check()
+    assert review_checkbox.is_checked()
     assert export_button.is_enabled()
 
     # Any subsequent edit invalidates the prior human confirmation.
@@ -219,7 +220,7 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
         export_button.click()
     download = download_info.value
     payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
-    assert payload["review_status"] == "human_reviewed_extraction_not_academically_verified"
+    assert payload["review_status"] == "selected_ocr_candidates_not_human_verified"
     assert payload["records"][0]["grade"] == "O"
     assert "Do not use it as an official CGPA calculation" in payload["warning"]
 
