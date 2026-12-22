@@ -88,6 +88,7 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
         options = group.get("options", [])
         elective_groups.append({
             "slot": group.get("slot"),
+            "stream": group.get("stream"),
             "semester": group.get("semester"),
             "option_count": len(options),
             "unique_course_codes": len({
