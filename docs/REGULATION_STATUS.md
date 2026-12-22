@@ -241,3 +241,6 @@ The R2021 Clause 4.10 transitional provision for students admitted in 2020 is a 
 
 
 R2025 Honours/Minor eligibility is also source-pinned: 18 additional credits; a 7.0 CGPA across Semesters III and IV; the standard-entry no-arrear-history condition; and the separate Clause 4.2/4.3 lateral/B.Sc. entry condition. Honours additionally requires an 8.50 CGPA and no arrear history for award. Only one of Honours or Minor may be pursued.
+
+
+R2021 amended Clause 4.8 permits up to three off-campus courses across physical/online/hybrid modes. The NPTEL/SWAYAM transfer table assigns 1/2/3/4 credits for 4/8/12/16-week courses and maps marks O=90–100, A+=80–89, A=70–79, B+=60–69, B=50–59, C=40–49. These ranges differ from the regular R2021 grade table. Honours/Minor pathways may include up to six SWAYAM-NPTEL credits under the amendment. These transfers remain manual review because approval and transcript/credit evidence are required.
