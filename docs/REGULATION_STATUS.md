@@ -156,3 +156,29 @@ The official R2025 Revision 1 AI & DS curriculum cover states that it is effecti
 ## Institution-specific elective safety gate (2026-12-20)
 
 University syllabus elective options are not evidence that an affiliated college actually offered the option or that a particular student registered it. Course verification now rejects elective options unless both `institution_offering_verified` and `student_registration_verified` are explicitly true on the trusted catalogue record. Catalogue lookup exposes both fields and sets `institution_validation_required` for elective options. The central syllabus catalogue does not set either field, so elective options remain review-only and cannot pass course verification by inference. These fields must be populated only from approved institution-level offering records and the student's official registration/transcript evidence. The overall calculation gates remain disabled.
+
+
+## Source-verified grade-sheet GPA policy audit (2026-12-22)
+
+This section separates (a) symbols explicitly excluded by the GPA clause, (b) symbols that appear only on the result sheet and therefore are not valid grade-sheet GPA inputs, and (c) zero-point grades that remain in the denominator. These categories must not be collapsed into one rule.
+
+| Ruleset | Explicit GPA exclusion | Result-sheet-only symbol | Zero-point grade-sheet symbol(s) | Primary source |
+|---|---|---|---|---|
+| R2017 affiliated UG | RA | SA | W | Official Regulations 2017, pp. 17–18, Clause 15 and grade-sheet GPA/CGPA text |
+| R2021 affiliated UG | U | SA | WD | Official Regulations 2021, pp. 25–27, Clauses 15.1 and 15.5 |
+| R2025 affiliated UG | None stated in Clause 21 | None designated as result-sheet-only in the reviewed grade table | U, SA, WC | Official Academic Regulations 2025, pp. 43–44, Clauses 20.1–20.2 and 21.2–21.6 |
+
+- R2017 Clause 15 states that RA and W appear in the marksheet and result sheet, while SA appears only in the result sheet. RA is explicitly excluded from GPA/CGPA; W has zero grade points. SA is represented separately as a result-sheet-only symbol and rejected as a grade-sheet GPA input.
+- R2021 Clause 15.1 states that SA appears only in the result sheet; U is explicitly excluded by Clause 15.5. WD has zero grade points. SA is represented separately and rejected as a grade-sheet GPA input.
+- R2025 Table 13 assigns zero points to U, SA and WC. Clause 21.2 calculates GPA over registered courses; Clause 21.4 excludes additional courses not mandatory for the degree; Clauses 21.5–21.6 add Honours/Minor courses only after successful completion. No blanket exclusion for U/SA/WC is stated in Clause 21.
+- The calculator rejects SA as an input for R2017/R2021 because the official regulations say it appears only on the result sheet. This is a fail-closed validation rule, not a change to Anna University's published grade table.
+
+### R2017 Value Added Course denominator ambiguity
+
+R2017 Clause 4.7 says Value Added Course credits are over and above the programme's total credit requirement. Clause 15.3 says successful one-credit course grades appear on the marksheet under “Value Added Courses”. The grade-sheet GPA/CGPA wording does not expressly state whether those separately titled Value Added Course rows enter the GPA/CGPA denominator. Until an authoritative clarification is located, R2017 Value Added Course rows remain manual-review cases; they must not be automatically excluded or included by inference.
+
+Official source: https://cac.annauniv.edu/aidetails/reg/2017/Approved%20R2017/UG%20Programme%20-%20Academic%20Regulations%202017.pdf
+
+Official R2021 source: https://cac.annauniv.edu/aidetails/reg/Approved%20R2021/Undergraduate%20Programme%20-%20Academic%20Regulations%202021.pdf
+
+Official R2025 source: https://cac.annauniv.edu/aidetails/reg/R2025/ACADEMIC%20REGULATIONS%202025%29.pdf
