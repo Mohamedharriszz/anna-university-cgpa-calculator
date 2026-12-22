@@ -657,3 +657,5 @@ def test_r2025_coverage_report_counts_conditional_additional_course_slots(catalo
     report = catalogue_coverage_report(catalogue_id)
     assert report["coverage"]["additional_course_groups"] == 6
     assert report["coverage"]["additional_course_option_rows"] == 15
+    assert report["coverage"]["elective_groups_missing_source_provenance"] == 0
+    assert report["coverage"]["additional_groups_missing_source_provenance"] == 0
