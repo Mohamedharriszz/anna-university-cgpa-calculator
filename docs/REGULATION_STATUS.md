@@ -238,3 +238,6 @@ Official sources:
 
 
 The R2021 Clause 4.10 transitional provision for students admitted in 2020 is a narrow Honours/Minor add-on. It does not make the whole 2020 cohort an R2021 curriculum cohort. A 2020 entrant's ordinary AI & DS semester catalogue remains R2017 unless a separate University/college order establishes otherwise.
+
+
+R2025 Honours/Minor eligibility is also source-pinned: 18 additional credits; a 7.0 CGPA across Semesters III and IV; the standard-entry no-arrear-history condition; and the separate Clause 4.2/4.3 lateral/B.Sc. entry condition. Honours additionally requires an 8.50 CGPA and no arrear history for award. Only one of Honours or Minor may be pursued.
