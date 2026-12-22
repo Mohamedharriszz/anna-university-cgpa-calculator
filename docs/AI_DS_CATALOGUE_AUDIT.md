@@ -86,3 +86,11 @@ The regulation registry now separates explicit GPA exclusions from symbols that 
 The calculator rejects SA as an input for R2017/R2021 because the official regulations say it appears only on the result sheet. The R2025 grade table is not subject to that result-sheet-only restriction in the reviewed source.
 
 All rulesets and catalogues remain disabled for official calculation. These source interpretations still require independent academic review before any calculation approval.
+
+
+### R2025 programme-elective stream catalogue (2026-12-22)
+
+- Added all 30 title-only Programme Elective options from the official AI & DS curriculum's six streams: Intelligent Computing, Data Analytics, Robotics, Data Storage and Security, Emerging Technology, and Internet of Things and Smart Applications.
+- The semester summary assigns 3 credits to each of PE-I through PE-V. The stream table itself does not provide fixed course codes; the catalogue therefore preserves titles and the 3-credit PE-slot basis without fabricating transcript codes.
+- Both initial R2025 and Revision 1 catalogues carry the same 30-title stream list, with the exact source PDF retained on each version.
+- A title match is not a verified transcript match. The student-specific code, actual institution offering and registration still require evidence. The options remain calculation-locked.
