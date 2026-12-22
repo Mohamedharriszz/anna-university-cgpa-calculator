@@ -1,0 +1,538 @@
+{
+  "$schema": "./official_programme_inventory.schema.json",
+  "inventory_id": "AURA_AU_AFFILIATED_BE_BTECH_PROGRAMME_INVENTORY",
+  "inventory_version": "1.0.0",
+  "snapshot_date": "2026-12-22",
+  "scope": {
+    "institution_scope": "affiliated_non_autonomous",
+    "degrees": [
+      "B.E.",
+      "B.Tech."
+    ],
+    "study_mode": "full_time",
+    "excludes": [
+      "autonomous_colleges",
+      "anna_university_university_departments",
+      "B.Arch.",
+      "B.Des.",
+      "B.Plan.",
+      "part_time_programmes",
+      "training_integrated_programmes",
+      "postgraduate_programmes"
+    ],
+    "calculation_enabled": false
+  },
+  "source_policy": "Programme names are captured from official Anna University CAC affiliated-institution curriculum indexes. An index listing is not evidence that semester course rows, credits, amendments or grading rules are complete or approved.",
+  "regulation_families": [
+    {
+      "regulation_id": "AU_R2017_UG_AFFILIATED",
+      "revision": "2017-CBCS",
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2017ft.html"
+    },
+    {
+      "regulation_id": "AU_R2021_UG_AFFILIATED",
+      "revision": "2021-CBCS-base-and-revised",
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2021ft.html"
+    },
+    {
+      "regulation_id": "AU_R2025_UG_AFFILIATED",
+      "revision": "2025-initial-and-revision-1",
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2025ft.html"
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshot_id": "AU_R2017_BE_BTECH_FT",
+      "regulation_id": "AU_R2017_UG_AFFILIATED",
+      "revision": "2017-CBCS",
+      "admission_cohort": "cohort applicability requires regulation-level resolution",
+      "institution_scope": "affiliated_non_autonomous",
+      "study_mode": "full_time",
+      "degree_scope": [
+        "B.E.",
+        "B.Tech."
+      ],
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2017ft.html",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "inventory_status": "official_programme_list_captured_course_rows_not_yet_ingested",
+      "faculty_groups": [
+        {
+          "faculty": "Faculty of Civil Engineering",
+          "programmes": [
+            "B.E. Civil Engineering",
+            "B.E. Environmental Engineering",
+            "B.E. Geo Informatics Engineering",
+            "B.E. Agricultural Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Mechanical Engineering",
+          "programmes": [
+            "B.E. Aeronautical Engineering",
+            "B.E. Automobile Engineering",
+            "B.E. Mechanical Engineering",
+            "B.E. Materials Science and Engineering",
+            "B.E. Manufacturing Engineering",
+            "B.E. Production Engineering",
+            "B.E. Industrial Engineering",
+            "B.E. Industrial Engineering and Management",
+            "B.E. Marine Engineering",
+            "B.E. Mechatronics Engineering",
+            "B.E. Mechanical and Automation Engineering",
+            "B.E. Robotics and Automation",
+            "B.E. Mechanical Engineering (Sandwich)",
+            "B.E. Aerospace Engineering",
+            "B.E. Safety and Fire Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electrical Engineering",
+          "programmes": [
+            "B.E. Electrical and Electronics Engineering",
+            "B.E. Electronics and Instrumentation Engineering",
+            "B.E. Instrumentation and Control Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Information and Communication Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Electronics and Communication Engineering",
+            "B.E. Electronics and Telecommunication Engineering",
+            "B.E. Biomedical Engineering",
+            "B.E. Medical Electronics"
+          ]
+        },
+        {
+          "faculty": "Faculty of Technology",
+          "programmes": [
+            "B.Tech. Chemical Engineering",
+            "B.Tech. Chemical and Electrochemical Engineering",
+            "B.Tech. Petroleum Engineering",
+            "B.Tech. Petrochemical Technology",
+            "B.E. Petrochemical Engineering",
+            "B.Tech. Biotechnology",
+            "B.Tech. Pharmaceutical Technology",
+            "B.Tech. Food Technology",
+            "B.Tech. Plastics Technology",
+            "B.Tech. Polymer Technology",
+            "B.Tech. Textile Technology",
+            "B.Tech. Fashion Technology",
+            "B.Tech. Textile Chemistry",
+            "B.Tech. Handloom and Textile Technology",
+            "B.Tech. Biotechnology and Biochemical Engineering"
+          ]
+        }
+      ],
+      "notes": "B.Arch. on the source index is outside this inventory."
+    },
+    {
+      "snapshot_id": "AU_R2021_BE_BTECH_FT_REVISED",
+      "regulation_id": "AU_R2021_UG_AFFILIATED",
+      "revision": "2021-CBCS-revised",
+      "admission_cohort": "cohort applicability requires regulation-level resolution",
+      "institution_scope": "affiliated_non_autonomous",
+      "study_mode": "full_time",
+      "degree_scope": [
+        "B.E.",
+        "B.Tech."
+      ],
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2021ft.html",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "inventory_status": "official_programme_list_captured_course_rows_not_yet_ingested",
+      "faculty_groups": [
+        {
+          "faculty": "Faculty of Civil Engineering",
+          "programmes": [
+            "B.E. Civil Engineering",
+            "B.Tech. Agricultural Engineering",
+            "B.E. Geo Informatics Engineering",
+            "B.E. Environmental Engineering",
+            "B.E. Civil Engineering (Environmental Engineering)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Mechanical Engineering",
+          "programmes": [
+            "B.E. Aeronautical Engineering",
+            "B.E. Automobile Engineering",
+            "B.E. Mechanical Engineering",
+            "B.E. Materials Science and Engineering",
+            "B.E. Manufacturing Engineering",
+            "B.E. Production Engineering",
+            "B.E. Industrial Engineering",
+            "B.E. Industrial Engineering and Management",
+            "B.E. Marine Engineering",
+            "B.E. Mechatronics Engineering",
+            "B.E. Mechanical and Automation Engineering",
+            "B.E. Robotics and Automation",
+            "B.E. Aerospace Engineering",
+            "B.E. Safety and Fire Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electrical Engineering",
+          "programmes": [
+            "B.E. Electrical and Electronics Engineering",
+            "B.E. Electronics and Instrumentation Engineering",
+            "B.E. Instrumentation and Control Engineering",
+            "B.E. Electrical and Computer Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Information and Communication Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Electronics and Communication Engineering",
+            "B.E. Electronics and Telecommunication Engineering",
+            "B.E. Biomedical Engineering",
+            "B.E. Medical Electronics",
+            "B.E. Computer Science and Design",
+            "B.E. Computer Science and Engineering (Cyber Security)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+            "B.E. Computer Science and Engineering (Data Science)",
+            "B.E. Electronics Engineering (VLSI Design and Technology)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Technology",
+          "programmes": [
+            "B.Tech. Chemical Engineering",
+            "B.Tech. Chemical and Electrochemical Engineering",
+            "B.Tech. Petroleum Engineering",
+            "B.Tech. Petrochemical Technology",
+            "B.E. Petrochemical Engineering",
+            "B.Tech. Biotechnology",
+            "B.Tech. Pharmaceutical Technology",
+            "B.Tech. Food Technology",
+            "B.Tech. Plastics Technology",
+            "B.Tech. Textile Technology",
+            "B.Tech. Fashion Technology",
+            "B.Tech. Textile Chemistry",
+            "B.Tech. Handloom and Textile Technology",
+            "B.Tech. Biotechnology and Biochemical Engineering"
+          ]
+        }
+      ],
+      "notes": "Revised R-2021 section on the official page; kept distinct from base list."
+    },
+    {
+      "snapshot_id": "AU_R2021_BE_BTECH_FT_BASE",
+      "regulation_id": "AU_R2021_UG_AFFILIATED",
+      "revision": "2021-CBCS-base-index",
+      "admission_cohort": "cohort applicability requires regulation-level resolution",
+      "institution_scope": "affiliated_non_autonomous",
+      "study_mode": "full_time",
+      "degree_scope": [
+        "B.E.",
+        "B.Tech."
+      ],
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2021ft.html",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "inventory_status": "official_programme_list_captured_course_rows_not_yet_ingested",
+      "faculty_groups": [
+        {
+          "faculty": "Faculty of Civil Engineering",
+          "programmes": [
+            "B.E. Civil Engineering",
+            "B.Tech. Agricultural Engineering",
+            "B.E. Geo Informatics Engineering",
+            "B.E. Environmental Engineering",
+            "B.E. Civil Engineering (Tamil Medium)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Mechanical Engineering",
+          "programmes": [
+            "B.E. Aeronautical Engineering",
+            "B.E. Automobile Engineering",
+            "B.E. Mechanical Engineering",
+            "B.E. Materials Science and Engineering",
+            "B.E. Manufacturing Engineering",
+            "B.E. Production Engineering",
+            "B.E. Industrial Engineering",
+            "B.E. Industrial Engineering and Management",
+            "B.E. Marine Engineering",
+            "B.E. Mechatronics Engineering",
+            "B.E. Mechanical and Automation Engineering",
+            "B.E. Robotics and Automation",
+            "B.E. Mechanical Engineering (Sandwich)",
+            "B.E. Aerospace Engineering",
+            "B.E. Safety and Fire Engineering",
+            "B.E. Mechanical Engineering (Tamil Medium)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electrical Engineering",
+          "programmes": [
+            "B.E. Electrical and Electronics Engineering",
+            "B.E. Electronics and Instrumentation Engineering",
+            "B.E. Instrumentation and Control Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Information and Communication Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Electronics and Communication Engineering",
+            "B.E. Electronics and Telecommunication Engineering",
+            "B.E. Biomedical Engineering",
+            "B.E. Medical Electronics",
+            "B.E. Computer Science and Engineering (Tamil Medium)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Technology",
+          "programmes": [
+            "B.Tech. Chemical Engineering",
+            "B.Tech. Chemical and Electrochemical Engineering",
+            "B.Tech. Petroleum Engineering",
+            "B.Tech. Petrochemical Technology",
+            "B.E. Petrochemical Engineering",
+            "B.Tech. Biotechnology",
+            "B.Tech. Pharmaceutical Technology",
+            "B.Tech. Food Technology",
+            "B.Tech. Plastics Technology",
+            "B.Tech. Textile Technology",
+            "B.Tech. Fashion Technology",
+            "B.Tech. Textile Chemistry",
+            "B.Tech. Handloom and Textile Technology",
+            "B.Tech. Biotechnology and Biochemical Engineering"
+          ]
+        }
+      ],
+      "notes": "Separate base R-2021 section; not unioned with revised list."
+    },
+    {
+      "snapshot_id": "AU_R2025_BE_BTECH_FT_INITIAL",
+      "regulation_id": "AU_R2025_UG_AFFILIATED",
+      "revision": "2025-initial",
+      "admission_cohort": "2025-2026 first-year batch",
+      "institution_scope": "affiliated_non_autonomous",
+      "study_mode": "full_time",
+      "degree_scope": [
+        "B.E.",
+        "B.Tech."
+      ],
+      "source_url": "https://cac.annauniv.edu/aidetails/ai_ug_cands_2025ft.html",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "inventory_status": "official_programme_list_captured_course_rows_not_yet_ingested",
+      "faculty_groups": [
+        {
+          "faculty": "Faculty of Civil Engineering",
+          "programmes": [
+            "B.E. Civil Engineering",
+            "B.Tech. Agricultural Engineering",
+            "B.E. Geo Informatics Engineering",
+            "B.E. Environmental Engineering",
+            "B.E. Civil Engineering (Environmental Engineering)",
+            "B.E. Environmental Science and Technology"
+          ]
+        },
+        {
+          "faculty": "Faculty of Mechanical Engineering",
+          "programmes": [
+            "B.E. Aeronautical Engineering",
+            "B.E. Automobile Engineering",
+            "B.E. Mechanical Engineering",
+            "B.E. Manufacturing Engineering",
+            "B.E. Industrial Engineering and Management",
+            "B.E. Marine Engineering",
+            "B.E. Mechatronics Engineering",
+            "B.E. Mechanical and Automation Engineering",
+            "B.E. Robotics and Automation",
+            "B.E. Aerospace Engineering",
+            "B.E. Mechanical (Specialized in Automobile) Engineering",
+            "B.E. Mechanical Engineering (Specialized in Smart Manufacturing)",
+            "B.E. Robotics and Artificial Intelligence"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electrical Engineering",
+          "programmes": [
+            "B.E. Electrical and Electronics Engineering",
+            "B.E. Electronics and Instrumentation Engineering",
+            "B.E. Instrumentation and Control Engineering",
+            "B.E. Electrical and Computer Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Information and Communication Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Computer Science and Engineering (Data Science)",
+            "B.E. Computer Science and Engineering (Internet of Things)",
+            "B.E. Computer Science and Engineering (Cyber Security)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence)",
+            "B.E. Computer Science and Design"
+          ]
+        },
+        {
+          "faculty": "Faculty of Technology",
+          "programmes": [
+            "B.Tech. Chemical Engineering",
+            "B.Tech. Chemical and Electrochemical Engineering",
+            "B.Tech. Petroleum Engineering",
+            "B.Tech. Petrochemical Technology",
+            "B.Tech. Biotechnology",
+            "B.Tech. Pharmaceutical Technology",
+            "B.Tech. Food Technology",
+            "B.Tech. Plastics Technology",
+            "B.Tech. Textile Technology",
+            "B.Tech. Textile Chemistry",
+            "B.Tech. Fashion Technology",
+            "B.Tech. Handloom and Textile Technology"
+          ]
+        }
+      ],
+      "notes": "Source page lists Architecture/Design separately; excluded here. Faculty naming preserved as published."
+    },
+    {
+      "snapshot_id": "AU_R2025_BE_BTECH_FT_REV1",
+      "regulation_id": "AU_R2025_UG_AFFILIATED",
+      "revision": "2025-revision-1-2026",
+      "admission_cohort": "2026-2027 batch",
+      "institution_scope": "affiliated_non_autonomous",
+      "study_mode": "full_time",
+      "degree_scope": [
+        "B.E.",
+        "B.Tech."
+      ],
+      "source_url": "https://cac.annauniv.edu/aidetails/revision_ai_ug_cands_2025ft.html",
+      "source_authority": "Anna University Centre for Academic Courses",
+      "inventory_status": "official_programme_list_captured_course_rows_not_yet_ingested",
+      "faculty_groups": [
+        {
+          "faculty": "Faculty of Civil Engineering",
+          "programmes": [
+            "B.E. Civil Engineering",
+            "B.Tech. Agricultural Engineering",
+            "B.E. Geo Informatics Engineering",
+            "B.E. Environmental Engineering",
+            "B.E. Civil Engineering (Environmental Engineering)"
+          ]
+        },
+        {
+          "faculty": "Faculty of Computer Science and Information Engineering",
+          "programmes": [
+            "B.E. Computer Science and Engineering",
+            "B.Tech. Information Technology",
+            "B.E. Computer and Communication Engineering",
+            "B.Tech. Artificial Intelligence and Data Science",
+            "B.Tech. Computer Science and Business Systems",
+            "B.E. Computer Science and Engineering (Data Science)",
+            "B.E. Computer Science and Engineering (Internet of Things)",
+            "B.E. Computer Science and Engineering (Cyber Security)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+            "B.E. Computer Science and Engineering (Artificial Intelligence)",
+            "B.E. Computer Science and Design"
+          ]
+        },
+        {
+          "faculty": "Faculty of Mechanical Engineering",
+          "programmes": [
+            "B.E. Aeronautical Engineering",
+            "B.E. Automobile Engineering",
+            "B.E. Mechanical Engineering",
+            "B.E. Manufacturing Engineering",
+            "B.E. Industrial Engineering and Management",
+            "B.E. Marine Engineering",
+            "B.E. Mechatronics Engineering",
+            "B.E. Mechanical and Automation Engineering",
+            "B.E. Robotics and Automation",
+            "B.E. Aerospace Engineering",
+            "B.E. Mechanical (Specialized in Automobile) Engineering",
+            "B.E. Mechanical Engineering (Specialized in Smart Manufacturing)",
+            "B.E. Robotics and Artificial Intelligence"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electronics and Communication Engineering",
+          "programmes": [
+            "B.E. Electronics and Communication Engineering",
+            "B.E. Electronics Engineering (VLSI Design and Technology)",
+            "B.E. Electronics and Computer Engineering",
+            "B.E. Biomedical Engineering",
+            "B.E. Medical Electronics"
+          ]
+        },
+        {
+          "faculty": "Faculty of Electrical Engineering",
+          "programmes": [
+            "B.E. Electrical and Electronics Engineering",
+            "B.E. Electronics and Instrumentation Engineering",
+            "B.E. Instrumentation and Control Engineering",
+            "B.E. Electrical and Computer Engineering"
+          ]
+        },
+        {
+          "faculty": "Faculty of Technology",
+          "programmes": [
+            "B.Tech. Chemical Engineering",
+            "B.Tech. Chemical and Electrochemical Engineering",
+            "B.Tech. Petroleum Engineering",
+            "B.Tech. Petrochemical Technology",
+            "B.Tech. Biotechnology",
+            "B.Tech. Pharmaceutical Technology",
+            "B.Tech. Food Technology",
+            "B.Tech. Plastics Technology",
+            "B.Tech. Textile Technology",
+            "B.Tech. Textile Chemistry",
+            "B.Tech. Fashion Technology",
+            "B.Tech. Handloom and Textile Technology"
+          ]
+        }
+      ],
+      "notes": "Revision 1 is a distinct batch snapshot; do not merge with initial R-2025."
+    }
+  ],
+  "separate_tracks": [
+    {
+      "id": "AU_R2023_BE_BTECH_PART_TIME",
+      "status": "excluded",
+      "reason": "Official CAC lists part-time as a separate study-mode track."
+    },
+    {
+      "id": "AU_R2023_BE_BTECH_TRAINING_INTEGRATED",
+      "status": "excluded",
+      "reason": "Official CAC lists Training Integrated as a separate track."
+    },
+    {
+      "id": "AU_BARCH_BDES_BPLAN",
+      "status": "excluded",
+      "reason": "Different degree-specific curriculum and regulation."
+    },
+    {
+      "id": "AU_UNIVERSITY_DEPARTMENTS",
+      "status": "unsupported_scope",
+      "reason": "Separate University Departments pathway and regulations."
+    },
+    {
+      "id": "AU_AUTONOMOUS_COLLEGES",
+      "status": "unsupported_scope",
+      "reason": "Not part of affiliated non-autonomous pathway."
+    }
+  ],
+  "validation_summary": {
+    "snapshot_count": 5,
+    "all_calculation_disabled": true,
+    "course_rows_ingested": false
+  }
+}
