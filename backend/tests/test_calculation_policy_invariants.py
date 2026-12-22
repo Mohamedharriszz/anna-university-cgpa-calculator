@@ -265,3 +265,5 @@ def test_r2021_and_r2025_honours_minor_eligibility_rules_are_explicit():
     assert r2025["honours"]["additional_credits"] == 18
     assert r2025["minor"]["additional_credits"] == 18
     assert r2025["only_one_of_honours_or_minor"] is True
+    assert r2025["honours"]["degree_award_cgpa_threshold"] == 8.5
+    assert "Clause 4.2/4.3" in r2025["minor"]["entry_pathway_exception"]
