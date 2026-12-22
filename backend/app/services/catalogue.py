@@ -137,6 +137,8 @@ def catalogue_coverage_report(catalogue_id: str) -> dict:
         "limitations": [
             "Code-less rows are curriculum slots or title-only entries, not exact course-code matches.",
             "Elective option lists do not prove that a particular college offered or that a student registered an option.",
+            "Conditional Honours/Minor additional-course slots are outside the base programme total and require exact transcript-code and successful-completion evidence.",
+            "R2025 Revision 1 transition applicability for continuing cohorts requires University/college confirmation.",
             "Coverage and source transcription checks do not approve official GPA or CGPA calculation.",
         ],
         "review_required": True,
