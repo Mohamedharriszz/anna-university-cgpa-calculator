@@ -582,7 +582,7 @@ def test_chromium_auto_removes_only_exact_same_file_duplicates(browser_page):
     assert rows.nth(0).locator("td").nth(2).locator("input").input_value() == "A"
     assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "B+"
     assert "semester-6.png" in rows.nth(2).inner_text()
-    assert "1 exact duplicate row(s) removed" in page.locator("#rawText").inner_text()
+    assert "1 exact duplicate row(s) removed" in page.locator("#raw").inner_text()
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 def test_chromium_auto_selects_rows_and_uses_visible_median_credit_estimate(browser_page):
