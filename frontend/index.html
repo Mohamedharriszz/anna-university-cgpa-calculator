@@ -325,6 +325,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(hover:none){.btn:hover,.mobile-nav a:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.mobile-nav{scroll-behavior:auto}}
 
+
+/* AURA viewport containment fix — prevent narrow app shell on mobile */
+html,body{width:100%;min-width:320px;max-width:100%;margin:0}
+body{overflow-x:clip}
+.app{display:grid;width:min(1500px,calc(100% - 48px));max-width:1500px;margin:24px auto;grid-template-columns:245px minmax(0,1fr)}
+.app>main{width:100%;min-width:0;max-width:none}
+.app .topbar,.app .mobile-nav{width:100%;max-width:none;min-width:0}
+.app .content{width:100%;min-width:0;max-width:1380px;margin-inline:auto}
+@media(max-width:1100px){
+  .app{width:calc(100% - 28px);max-width:none;margin:14px auto;grid-template-columns:minmax(0,1fr)}
+  .app>main{width:100%;min-width:0}
+  .app .mobile-nav{width:100%;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:680px){
+  html,body{width:100%;min-width:320px;max-width:100%;overflow-x:clip}
+  .app{display:grid;width:100%;max-width:100%;min-width:0;margin:0;border-left:0;border-right:0;border-radius:0;grid-template-columns:minmax(0,1fr);overflow-x:clip}
+  .app>main{width:100%;min-width:0;max-width:100%;margin:0}
+  .app .topbar,.app .mobile-nav{width:100%;max-width:100%;min-width:0}
+  .app .content{width:100%;max-width:100%;min-width:0;margin:0;padding-left:clamp(14px,4vw,22px);padding-right:clamp(14px,4vw,22px)}
+  .app .welcome,.app .stepper,.app .layout,.app .main-col,.app .side-col,.app .card{min-width:0;max-width:100%}
+}
+@media(min-width:681px){
+  .app{margin-left:auto;margin-right:auto}
+  .app>main{min-width:0}
+}
+
 </style>
 </head>
 <body>
