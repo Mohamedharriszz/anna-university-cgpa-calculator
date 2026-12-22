@@ -582,7 +582,7 @@ function refreshUnverifiedPanel(){
   const title=document.createElement('strong');title.textContent=(fields[0]?.value||'Unknown course')+' · Semester '+(fields[3]?.value||'unknown');
   const detail=document.createElement('span');detail.textContent=reasons.join(' · ')+' — '+(row.dataset.filename||'source file')+(row.dataset.sourceLineNumber?' · source line '+row.dataset.sourceLineNumber:'');
   item.append(title,detail);list.append(item);
-  const check=row.querySelector('input[type=checkbox]');if(check)check.checked=false;
+  const check=row.querySelector('input[type=checkbox]');if(check&&catalogueLookupState.pending===0)check.checked=false;
  });
  document.getElementById('unverifiedCount').textContent=String(count);panel.hidden=count===0;
 }
