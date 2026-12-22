@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from functools import lru_cache
 from io import BytesIO
 
@@ -100,6 +101,7 @@ def extract_pdf_text(pdf_bytes: bytes) -> str | None:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
+    started = time.perf_counter()
     try:
         from google.genai import types
         timeout_ms = max(5000, min(
@@ -120,9 +122,10 @@ def extract_pdf_text(pdf_bytes: bytes) -> str | None:
             ),
         )
         text = (getattr(response, "text", None) or "").strip()
+        logger.info("Gemini PDF OCR finished in %d ms (text_returned=%s)", round((time.perf_counter()-started)*1000), bool(text))
         return text or None
     except Exception as exc:
-        logger.warning("Gemini PDF OCR failed; using page-level fallback (%s)", type(exc).__name__)
+        logger.warning("Gemini PDF OCR failed after %d ms; using page-level fallback (%s)", round((time.perf_counter()-started)*1000), type(exc).__name__)
         return None
 
 
@@ -135,10 +138,13 @@ def extract_tokens(image: Image.Image) -> list[OCRToken]:
     provider = os.getenv("OCR_PROVIDER", "gemini").strip().lower()
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if provider != "local" and api_key:
+        started = time.perf_counter()
         try:
-            return GeminiOCRAdapter().extract(image)
+            tokens = GeminiOCRAdapter().extract(image)
+            logger.info("Gemini image OCR finished in %d ms", round((time.perf_counter()-started)*1000))
+            return tokens
         except Exception as exc:
-            logger.warning("Gemini OCR failed; using local fallback (%s)", type(exc).__name__)
+            logger.warning("Gemini OCR failed after %d ms; using local fallback (%s)", round((time.perf_counter()-started)*1000), type(exc).__name__)
 
     processed = image
     try:

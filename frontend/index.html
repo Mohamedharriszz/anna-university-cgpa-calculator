@@ -22,8 +22,7 @@ main{min-width:0}.topbar{height:70px;padding:0 clamp(18px,4vw,54px);border-botto
 .processing-kicker{font-size:9px;letter-spacing:.16em;font-weight:900;color:#6873ce}
 .processing-panel h2{font-size:21px;letter-spacing:-.5px;margin:8px 0}
 .processing-panel p{font-size:12px;line-height:1.6;color:#68768c;margin:0 auto 19px;max-width:310px}
-.processing-track{height:7px;overflow:hidden;border-radius:99px;background:#eceefa}
-.processing-track span{display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#6672df,#0b9b8e);animation:aura-indeterminate 1.25s ease-in-out infinite}
+.processing-track{height:8px;overflow:hidden;border-radius:99px;background:#eceefa}.processing-track span{display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#6672df,#0b9b8e);animation:aura-indeterminate 1.25s ease-in-out infinite}.processing-track.uploading span{width:var(--upload-width,0%);animation:none;transition:width .18s ease}.processing-percent{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:0 0 10px;color:#4e59c5}.processing-percent strong{font-size:28px;letter-spacing:-1px}.processing-percent small{font-size:10px;color:#7b879b}.processing-meta #processingElapsed{font-variant-numeric:tabular-nums}
 @keyframes aura-indeterminate{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 .processing-meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:9px;color:#7b879b}
 .processing-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:19px}
@@ -356,10 +355,11 @@ body{overflow-x:clip}
   <div class="processing-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="processing-kicker">AURA · DOCUMENT READING</div>
   <h2 id="processingTitle">Reading your result files</h2>
-  <p id="processingMessage">Upload complete. Preparing the OCR pipeline…</p>
-  <div class="processing-track"><span></span></div>
-  <div class="processing-meta"><span id="processingCount">Processing your selected files</span><span>Keep this page open</span></div>
-  <div class="processing-steps"><span class="active" id="processingStep1">01 · Validate</span><span id="processingStep2">02 · OCR</span><span id="processingStep3">03 · Recognise</span></div>
+  <p id="processingMessage">Preparing your result files…</p>
+  <div class="processing-percent"><strong id="processingPercent">0%</strong><small id="processingPercentLabel">upload progress</small></div>
+  <div class="processing-track uploading" id="processingTrack"><span id="processingTrackFill"></span></div>
+  <div class="processing-meta"><span id="processingCount">Preparing files</span><span id="processingElapsed">00:00 elapsed</span></div>
+  <div class="processing-steps"><span class="active" id="processingStep1">01 · Upload</span><span id="processingStep2">02 · OCR</span><span id="processingStep3">03 · Extract</span></div>
  </div>
 </div>
 <div class="app">
@@ -475,9 +475,12 @@ function syncActiveNavigation(){const hash=window.location.hash||'#workspace';do
 window.addEventListener('hashchange',syncActiveNavigation);
 document.querySelectorAll('.nav a,.mobile-nav a').forEach(link=>link.addEventListener('click',()=>{const hash=link.getAttribute('href');document.querySelectorAll('.nav a,.mobile-nav a').forEach(item=>{const active=item.getAttribute('href')===hash;item.classList.toggle('active',active);if(active)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current')})}));
 syncActiveNavigation();
-const processingOverlay=document.getElementById('processingOverlay'),processingMessage=document.getElementById('processingMessage'),processingCount=document.getElementById('processingCount');
-function showProcessingOverlay(count){processingCount.textContent='0 of '+count+' files completed';processingMessage.textContent='Uploading '+count+' result file(s)…';processingOverlay.hidden=false;document.body.style.overflow='hidden';}
-function hideProcessingOverlay(){processingOverlay.hidden=true;document.body.style.overflow='';}
+const processingOverlay=document.getElementById('processingOverlay'),processingMessage=document.getElementById('processingMessage'),processingCount=document.getElementById('processingCount'),processingPercent=document.getElementById('processingPercent'),processingPercentLabel=document.getElementById('processingPercentLabel'),processingTrack=document.getElementById('processingTrack'),processingTrackFill=document.getElementById('processingTrackFill'),processingElapsed=document.getElementById('processingElapsed');let processingStartedAt=0,processingClock=null;
+function setProcessingStep(active){for(let i=1;i<=3;i++)document.getElementById('processingStep'+i).classList.toggle('active',i===active)}
+function setUploadProgress(percent,loaded,total){const value=Math.max(0,Math.min(100,Math.round(percent)));processingTrack.classList.add('uploading');processingTrack.style.setProperty('--upload-width',value+'%');processingTrackFill.style.width=value+'%';processingPercent.textContent=value+'%';processingPercentLabel.textContent='uploaded';processingMessage.textContent='Uploading result files…';processingCount.textContent=formatSize(loaded)+' of '+formatSize(total)+' uploaded';setProcessingStep(1)}
+function setOcrProcessing(count){processingTrack.classList.remove('uploading');processingTrackFill.style.width='';processingPercent.textContent='100%';processingPercentLabel.textContent='upload complete';processingMessage.textContent='Upload complete. OCR is processing your documents; the server has not reported a measurable processing percentage yet.';processingCount.textContent='OCR running · '+count+' file(s)';setProcessingStep(2)}
+function showProcessingOverlay(count){processingStartedAt=Date.now();processingCount.textContent='Preparing '+count+' file(s)';processingMessage.textContent='Preparing your result files…';processingPercent.textContent='0%';processingPercentLabel.textContent='upload progress';processingTrack.classList.add('uploading');processingTrack.style.setProperty('--upload-width','0%');processingTrackFill.style.width='0%';setProcessingStep(1);processingElapsed.textContent='00:00 elapsed';if(processingClock)clearInterval(processingClock);processingClock=setInterval(()=>{const seconds=Math.floor((Date.now()-processingStartedAt)/1000);processingElapsed.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' elapsed'},1000);processingOverlay.hidden=false;document.body.style.overflow='hidden';}
+function hideProcessingOverlay(){processingOverlay.hidden=true;document.body.style.overflow='';if(processingClock){clearInterval(processingClock);processingClock=null}}
 
 let resolvedCatalogue=null,selectedFiles=[];
 function setStep(n){for(let i=1;i<=5;i++){const el=document.getElementById('step'+i);el.classList.toggle('current',i===n);el.classList.toggle('done',i<n);}}
@@ -611,14 +614,14 @@ button.addEventListener('click',async()=>{
   const body=new FormData();selected.forEach(file=>body.append('files',file));
   const data=await new Promise((resolve,reject)=>{
    const xhr=new XMLHttpRequest();xhr.open('POST','/api/v1/extract/batch');xhr.responseType='text';xhr.timeout=180000;
-   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable){const percent=Math.min(100,Math.round(event.loaded/event.total*100));progress.value=percent;processingMessage.textContent='Uploading files: '+percent+'% complete…';setStatus('Uploading files: '+percent+'% ('+formatSize(event.loaded)+' of '+formatSize(event.total)+').','busy')}});
-   xhr.upload.addEventListener('load',()=>{progress.removeAttribute('value');button.textContent='Reading results…';processingMessage.textContent='Upload complete. OCR is reading '+selected.length+' file(s). Scanned pages can take longer; please keep this page open.';setStatus('Upload complete. OCR is reading '+selected.length+' file(s). Scanned pages can take longer; please keep this page open.','busy')});
+   xhr.upload.addEventListener('progress',event=>{if(event.lengthComputable){const percent=Math.min(100,(event.loaded/event.total)*100);progress.value=Math.round(percent);setUploadProgress(percent,event.loaded,event.total);setStatus('Uploading files: '+Math.round(percent)+'% ('+formatSize(event.loaded)+' of '+formatSize(event.total)+').','busy')}});
+   xhr.upload.addEventListener('load',()=>{progress.removeAttribute('value');button.textContent='Reading results…';setOcrProcessing(selected.length);setStatus('Upload complete. OCR is now processing the documents.','busy')});
    xhr.addEventListener('load',()=>{let result;try{result=JSON.parse(xhr.responseText||'{}')}catch(_){const preview=(xhr.responseText||'').slice(0,140).replace(/\\s+/g,' ').trim();reject(new Error('The API returned a non-JSON response (HTTP '+xhr.status+'). '+(preview?'Response begins: '+preview:'Check the backend deployment and logs.')));return}if(xhr.status<200||xhr.status>=300){const detail=result.detail;reject(new Error(typeof detail==='string'?detail:JSON.stringify(detail||'Server error '+xhr.status)));return}resolve(result)});
    xhr.addEventListener('error',()=>reject(new Error('Network error while uploading. Check your connection and retry.')));
    xhr.addEventListener('timeout',()=>reject(new Error('The OCR request exceeded 5 minutes. Try fewer files or smaller images.')));
    xhr.addEventListener('abort',()=>reject(new Error('Upload was cancelled.')));xhr.send(body);
   });
-  hideProcessingOverlay();const completed=(data.files||[]).filter(file=>file.status==='extracted').length;processingCount.textContent=completed+' of '+selected.length+' files completed';processingMessage.textContent='Document reading finished. Review each extracted field carefully.';render(data);const audit=data.submission_audit||{};const warnings=Array.isArray(audit.warnings)?audit.warnings:[];const warningText=warnings.length?' Upload-set notes: '+warnings.join(' '):' No obvious duplicate codes or intermediate semester gaps detected; this does not confirm transcript completeness.';const errors=(data.files||[]).filter(file=>file.status==='error').map(file=>file.filename+': '+file.error);const errorText=errors.length?' File errors: '+errors.join(' | '):'';setStatus('Processed '+data.successful_files+' of '+data.file_count+' files. Found '+data.candidate_count+' candidate subject records.'+errorText+warningText+' Check every field against your original marksheet.','good');
+  const completed=(data.files||[]).filter(file=>file.status==='extracted').length;processingCount.textContent=completed+' of '+selected.length+' files completed';processingMessage.textContent='Document reading finished. Review each extracted field carefully.';processingPercent.textContent='100%';processingPercentLabel.textContent='response received';setProcessingStep(3);hideProcessingOverlay();render(data);const audit=data.submission_audit||{};const warnings=Array.isArray(audit.warnings)?audit.warnings:[];const warningText=warnings.length?' Upload-set notes: '+warnings.join(' '):' No obvious duplicate codes or intermediate semester gaps detected; this does not confirm transcript completeness.';const errors=(data.files||[]).filter(file=>file.status==='error').map(file=>file.filename+': '+file.error);const errorText=errors.length?' File errors: '+errors.join(' | '):'';setStatus('Processed '+data.successful_files+' of '+data.file_count+' files. Found '+data.candidate_count+' candidate subject records.'+errorText+warningText+' Check every field against your original marksheet.','good');
  }catch(error){setStatus('Could not extract results: '+error.message,'warn');setStep(2)}
  finally{hideProcessingOverlay();button.disabled=false;button.textContent='✦ Extract my results';progress.hidden=true;progress.value=0;}
 });
