@@ -62,3 +62,8 @@ The JSONL loader validates the annotation schema before scoring: expected labels
 ## Label audit caveat
 
 The current 61-row fixture contains one course-code label requiring source-image recheck: `SB8015` in the April/May 2026 Semester 6 group conflicts with an earlier OCR transcription that read `SBB015`. The Colab benchmark excludes that single course-code label from code accuracy and CER until the redacted original is visually checked. Its grade, result and semester labels remain eligible. No automatic correction is made.
+
+
+## Conservative duplicate cleanup in the review UI
+
+The review UI removes a candidate only when its source filename, source line number, semester, course code, grade and result all match another candidate. Candidates without a valid source line number are retained. Identical-looking rows on distinct source lines are retained because a transcript can legitimately contain repeated rows (the six-image fixture includes a repeated CCS335 entry). Different grades, results, semesters and source files are never collapsed. This is a conservative OCR-artifact cleanup, not a transcript-level deduplication rule.
