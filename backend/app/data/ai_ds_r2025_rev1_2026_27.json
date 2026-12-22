@@ -1157,5 +1157,257 @@
         }
       ]
     }
+  ],
+  "additional_course_catalogues": [
+    {
+      "semester": 5,
+      "pathway": "Honours",
+      "source_pdf_page": 5,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level I",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "The same Capstone Design Project - Level I label is printed in Semester VI; do not infer a Level II correction."
+      ]
+    },
+    {
+      "semester": 5,
+      "pathway": "Minor",
+      "source_pdf_page": 5,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": []
+    },
+    {
+      "semester": 6,
+      "pathway": "Honours",
+      "source_pdf_page": 6,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level I",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "Capstone Design Project - Level I and Honours Elective I/II labels repeat from Semester V; the PDF supplies no course codes to distinguish registrations."
+      ]
+    },
+    {
+      "semester": 6,
+      "pathway": "Minor",
+      "source_pdf_page": 6,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - I",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - II",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": [
+        "Minor Elective I/II labels repeat from Semester V; the PDF supplies no course codes to distinguish registrations."
+      ]
+    },
+    {
+      "semester": 7,
+      "pathway": "Honours",
+      "source_pdf_page": 7,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Capstone route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Capstone Design Project - Level III",
+              "credits": "6",
+              "category": "SD",
+              "course_type": "CDP"
+            }
+          ]
+        },
+        {
+          "label": "Honours elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Honours Elective - V",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Honours Elective - VI",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": []
+    },
+    {
+      "semester": 7,
+      "pathway": "Minor",
+      "source_pdf_page": 7,
+      "source_section": "For Honours Degree / For Minor Degree",
+      "source_url": "https://cac.annauniv.edu/aidetails/afug_2025_fu%20-%20revision/CSIE/B.Tech.%20AI%20and%20DS.pdf",
+      "included_in_programme_total": false,
+      "cgpa_inclusion": "conditional_on_successful_completion_under_R2025_Clauses_21_5_21_6",
+      "required_additional_credits": 18,
+      "semester_pathway_credits": 6,
+      "manual_review_required": true,
+      "alternatives": [
+        {
+          "label": "Minor elective route",
+          "courses": [
+            {
+              "course_code": null,
+              "title": "Minor Elective - V",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            },
+            {
+              "course_code": null,
+              "title": "Minor Elective - VI",
+              "credits": "3",
+              "category": "PE",
+              "course_type": "T"
+            }
+          ]
+        }
+      ],
+      "source_anomalies": []
+    }
+  ],
+  "additional_course_catalogue_notes": [
+    "The official curriculum lists optional Honours and Minor pathways outside the 167-credit base programme total. R2025 Clauses 21.5–21.6 make additional-course GPA/CGPA treatment conditional on successful completion of the relevant qualification requirements.",
+    "The semester tables repeat Capstone Design Project - Level I and Honours/Minor Elective I/II labels in Semesters V and VI; no transcript course codes or Level II label are supplied. Exact registrations cannot be inferred. Keep these rows in manual review."
   ]
 }
