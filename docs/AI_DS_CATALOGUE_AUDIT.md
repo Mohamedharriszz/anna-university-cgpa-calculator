@@ -73,3 +73,16 @@ Passing automated tests does not certify every University clause or every colleg
 ## Machine-readable coverage audit
 
 The API now exposes `GET /api/v1/catalogues/{catalogue_id}/coverage` for each of `r2017`, `r2021`, `r2025_2025_26` and `r2025_rev1_2026_27`. It reports coded and code-less row counts, per-semester row/credit totals, elective option-group counts, and missing row-level provenance. The endpoint is explicitly review-only: it does not establish college-specific elective availability, student registration, transcript completeness or calculation approval.
+
+
+### Regulation-policy precision audit (2026-12-22)
+
+The regulation registry now separates explicit GPA exclusions from symbols that do not appear on the grade sheet:
+
+- R2017: RA is the explicit GPA/CGPA exclusion; SA appears only on the result sheet; W is a zero-point grade-sheet symbol. R2017 Value Added Course denominator treatment remains manual review because Clauses 4.7 and 15.3 do not expressly settle the GPA/CGPA treatment.
+- R2021: U is explicitly excluded under Clause 15.5; SA appears only on the result sheet; WD is a zero-point grade-sheet symbol. GPA/CGPA is based on curricular courses, not additional courses, with the completed Honours/Minor exception under Clause 15.5 and additional-course rules under Clause 4.10.
+- R2025: U, SA and WC carry zero points and are not explicitly excluded by Clause 21.2. Clause 21.4 excludes additional courses not mandatory for the degree; Clauses 21.5–21.6 include Honours/Minor courses after successful completion. Value Added Courses are excluded under Clauses 10.10 and 17.19(xi).
+
+The calculator rejects SA as an input for R2017/R2021 because the official regulations say it appears only on the result sheet. The R2025 grade table is not subject to that result-sheet-only restriction in the reviewed source.
+
+All rulesets and catalogues remain disabled for official calculation. These source interpretations still require independent academic review before any calculation approval.
