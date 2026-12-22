@@ -84,3 +84,45 @@ def test_local_provider_skips_gemini_and_falls_back_to_tesseract(monkeypatch):
 
     assert tokens[0].text == "AD3501"
     assert tokens[0].engine == "tesseract"
+
+
+
+def test_gemini_rate_limit_falls_back_without_logging_provider_message(monkeypatch, caplog):
+    class RateLimitedGemini:
+        def extract(self, image):
+            raise RuntimeError("429 RESOURCE_EXHAUSTED private-document-marker")
+
+    class Paddle:
+        def extract(self, image):
+            return [ocr_runtime.OCRToken("CS3451", 0.8, (0, 0, 10, 10), "paddleocr")]
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("OCR_PROVIDER", "gemini")
+    monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", RateLimitedGemini)
+    monkeypatch.setattr(ocr_runtime, "_paddle_engine", lambda: Paddle())
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].engine == "paddleocr"
+    assert tokens[0].text == "CS3451"
+    assert "private-document-marker" not in caplog.text
+
+
+def test_gemini_provider_unavailable_falls_back_to_paddleocr(monkeypatch):
+    class UnavailableGemini:
+        def extract(self, image):
+            raise ocr_runtime.OCREngineUnavailable("Gemini SDK unavailable")
+
+    class Paddle:
+        def extract(self, image):
+            return [ocr_runtime.OCRToken("AD3501", 0.8, (0, 0, 10, 10), "paddleocr")]
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("OCR_PROVIDER", "gemini")
+    monkeypatch.setattr(ocr_runtime, "GeminiOCRAdapter", UnavailableGemini)
+    monkeypatch.setattr(ocr_runtime, "_paddle_engine", lambda: Paddle())
+
+    tokens = ocr_runtime.extract_tokens(Image.new("RGB", (100, 100), "white"))
+
+    assert tokens[0].engine == "paddleocr"
+    assert tokens[0].text == "AD3501"
