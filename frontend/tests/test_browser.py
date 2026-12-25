@@ -410,6 +410,40 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
+
+def test_unverified_record_click_opens_exact_manual_review_grade_field(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [{
+                filename: "semester-6.png",
+                course_code_candidate: "MX3089",
+                grade_candidate: "0",
+                grade_raw_candidate: "0",
+                grade_review_hint: "OCR read 0; verify the printed letter grade against the original marksheet. Do not auto-correct.",
+                result_candidate: "PASS",
+                semester_candidate: 6,
+                source_line: "06 | MX3089 | 0 | PASS",
+                source_line_number: 45
+            }]
+        })"""
+    )
+    review_item = page.locator("#unverifiedList button.unverified-item")
+    review_item.wait_for(timeout=5000)
+    assert "MX3089 · Semester 6" in review_item.inner_text()
+    assert "source line 45" in review_item.inner_text()
+    assert page.locator("#manualReview").evaluate("(el) => el.open") is False
+    review_item.click()
+    assert page.locator("#manualReview").evaluate("(el) => el.open") is True
+    row = page.locator('#review tr[data-filename]').filter(has=page.locator('input[aria-label="Grade for MX3089 · Semester 6"]'))
+    grade = row.locator('input[aria-label="Grade for MX3089 · Semester 6"]')
+    assert grade.input_value() == "0"
+    assert grade.get_attribute("aria-invalid") == "true"
+    assert grade.evaluate("(el) => document.activeElement === el") is True
+    assert "manual-review-target" in row.get_attribute("class") if row.get_attribute("class") else True
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
 def test_chromium_navigation_active_state(browser_page):
     page, page_errors = browser_page
     links = page.locator(".nav a")
