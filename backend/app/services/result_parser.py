@@ -18,6 +18,18 @@ def _semester_value(value: str | None):
     return ROMAN_TO_INT.get(token)
 
 
+def _grade_candidate(raw_value: str | None):
+    """Normalize OCR digit zero to Anna University letter grade O, preserving raw OCR."""
+    raw = (raw_value or "").strip().upper()
+    if raw == "0":
+        return "O", "0", "OCR grade 0 automatically normalized to O (Outstanding). Original OCR value 0 is preserved for audit; verify against the marksheet."
+    grade = raw if raw in GRADE_TOKENS else (raw if re.fullmatch(r"[A-Z]", raw) else None)
+    hint = ("Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it."
+            if raw and raw not in GRADE_TOKENS and grade is not None else
+            ("Grade token was not recognised; compare with the original marksheet." if raw and grade is None else None))
+    return grade, raw or None, hint
+
+
 def _course_code_candidate(line: str):
     match = COURSE_CODE_RE.search(line)
     if match:
@@ -43,9 +55,7 @@ def _row_candidate(semester_raw: str, code_raw: str, grade_raw: str, result_raw:
     code, status, suggestions = _course_code_candidate(code_raw)
     if semester is None or not code:
         return None
-    grade_raw = grade_raw.strip().upper()
-    grade = grade_raw if grade_raw in GRADE_TOKENS else (grade_raw if re.fullmatch(r"[A-Z]", grade_raw) else None)
-    hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it." if grade_raw and grade_raw not in GRADE_TOKENS and grade is not None else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None)))
+    grade, grade_raw, hint = _grade_candidate(grade_raw)
     result_token = result_raw.strip().upper()
     result = result_token if result_token in RESULT_TOKENS else None
     return {
@@ -107,8 +117,7 @@ def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict]
         else:
             index += 1
             result = lines[index].strip().upper() if index < len(lines) and lines[index].strip().upper() in RESULT_TOKENS else None
-        grade = grade_raw if grade_raw in GRADE_TOKENS else (grade_raw if re.fullmatch(r"[A-Z]", grade_raw) else None)
-        hint = ("OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct." if grade_raw == "0" else ("Unrecognised grade token; preserved for manual review only. Confirm the official grade before using it." if grade_raw and grade_raw not in GRADE_TOKENS and grade is not None else ("Grade token was not recognised; compare with the original marksheet." if grade_raw and grade is None else None)))
+        grade, grade_raw, hint = _grade_candidate(grade_raw)
         candidates.append({
             "course_code_candidate": code,
             "course_code_status": code_status,
@@ -195,19 +204,22 @@ def parse_result_text(raw_text: str) -> dict:
                 continue
             parts = line.split()
             grade = None
+            grade_raw = None
             result = None
             for token in reversed(parts):
                 upper = token.strip("|,;:").upper()
                 if result is None and upper in RESULT_TOKENS:
                     result = upper
-                elif grade is None and upper in GRADE_TOKENS:
-                    grade = upper
+                elif grade is None and (upper in GRADE_TOKENS or upper == "0"):
+                    grade, grade_raw, _ = _grade_candidate(upper)
+            _, grade_raw, grade_hint = _grade_candidate(grade_raw)
             candidates.append({
                 "course_code_candidate": code_value,
                 "course_code_status": code_status,
                 "possible_course_code_corrections": code_suggestions,
                 "grade_candidate": grade,
-                "grade_raw_candidate": grade,
+                "grade_raw_candidate": grade_raw,
+                "grade_review_hint": grade_hint,
                 "result_candidate": result,
                 "credit_hint_unverified": None,
                 "semester_candidate": current_semester,

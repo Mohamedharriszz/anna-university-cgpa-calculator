@@ -370,7 +370,7 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
                     course_code_candidate: "MX3689",
                     grade_candidate: null,
                     grade_raw_candidate: "0",
-                    grade_review_hint: "OCR read 0; verify whether the printed grade is O (Outstanding) or the digit 0. Do not auto-correct.",
+                    grade_review_hint: "OCR grade 0 automatically normalized to O (Outstanding). Original OCR value 0 is preserved; verify against the marksheet.",
                     result_candidate: "PASS",
                     semester_candidate: 6,
                     source_line: "06 | MX3689 | 0 | PASS"
@@ -403,10 +403,48 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
     assert rows.nth(1).locator("td").nth(2).locator("input").input_value() == "U"
     assert rows.nth(1).locator("td").nth(3).locator("input").input_value() == "RA"
     ambiguous_grade = rows.nth(2).locator("td").nth(2).locator("input")
-    assert ambiguous_grade.input_value() == ""
+    assert ambiguous_grade.input_value() == "O"
     assert ambiguous_grade.get_attribute("placeholder") == "Needs verification"
-    assert "O (Outstanding)" in rows.nth(2).locator(".grade-review-hint").inner_text()
+    assert "normalized to O (Outstanding)" in rows.nth(2).locator(".grade-review-hint").inner_text()
     assert ambiguous_grade.evaluate("(el) => el.dataset.rawOcr") == "0"
+    assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
+
+
+
+def test_unverified_record_click_opens_exact_manual_review_grade_field(browser_page):
+    page, page_errors = browser_page
+    page.evaluate(
+        """() => render({
+            course_candidates: [{
+                filename: "semester-6.png",
+                course_code_candidate: "MX3089",
+                grade_candidate: "0",
+                grade_raw_candidate: "0",
+                grade_review_hint: "OCR read 0; verify the printed letter grade against the original marksheet. Do not auto-correct.",
+                result_candidate: "PASS",
+                semester_candidate: 6,
+                source_line: "06 | MX3089 | 0 | PASS",
+                source_line_number: 45
+            }]
+        })"""
+    )
+    page.locator("#unverifiedPanel > summary").click()
+    review_item = page.locator("#unverifiedList button.unverified-item")
+    review_item.wait_for(timeout=5000)
+    assert "MX3089 · Semester 6" in review_item.inner_text()
+    assert "source line 45" in review_item.inner_text()
+    # The warning panel is nested inside Manual Review, so opening its summary opens the parent disclosure too.
+    assert page.locator("#manualReview").evaluate("(el) => el.open") is True
+    review_item.click()
+    assert page.locator("#manualReview").evaluate("(el) => el.open") is True
+    row = page.locator('#review tr[data-filename]').first
+    grade = row.locator('input[aria-label="Grade for MX3089 · Semester 6"]')
+    assert grade.input_value() == "O"
+    assert grade.get_attribute("aria-invalid") is None
+    assert grade.evaluate("(el) => document.activeElement === el") is True
+    assert grade.evaluate("(el) => el.dataset.rawOcr") == "0"
+    assert "normalized to O (Outstanding)" in row.locator(".grade-review-hint").inner_text()
+    assert row.evaluate("(el) => el.classList.contains('manual-review-target')") is True
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
