@@ -23,12 +23,17 @@ from app.services.ocr import (
 logger = logging.getLogger(__name__)
 
 PROMPT = """Transcribe this Anna University semester marksheet exactly.
-Preserve the original reading order and line breaks. Do not infer, correct,
-complete, or invent text. Include every visible course code, course title,
-grade, credit value, semester heading, result status and table row. Keep
-ambiguous characters as seen and mark them [unclear]. Return transcription
-only, with no explanation or markdown. This is OCR transcription, not academic
-interpretation. Do not calculate GPA or CGPA."""
+Read every table column independently, including faint or low-contrast text.
+Never omit a row or column because its text is faint. Preserve the original
+reading order. For each course row, emit one line in this exact order:
+SEMESTER | COURSE_CODE | COURSE_TITLE | GRADE | CREDITS | RESULT
+Repeat the semester value on every course row when it is shown in a merged
+cell or shared heading. If a field is unreadable, write [unclear] in that
+field; do not shift adjacent column values left or guess a replacement.
+Include every visible course code, title, grade, credit value, semester
+heading, result status and table row. Keep ambiguous characters as seen.
+Return transcription only, with no explanation or markdown. This is OCR
+transcription, not academic interpretation. Do not calculate GPA or CGPA."""
 
 
 @lru_cache(maxsize=1)
