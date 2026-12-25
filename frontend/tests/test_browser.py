@@ -428,6 +428,7 @@ def test_unverified_record_click_opens_exact_manual_review_grade_field(browser_p
             }]
         })"""
     )
+    page.locator("#unverifiedPanel > summary").click()
     review_item = page.locator("#unverifiedList button.unverified-item")
     review_item.wait_for(timeout=5000)
     assert "MX3089 · Semester 6" in review_item.inner_text()
