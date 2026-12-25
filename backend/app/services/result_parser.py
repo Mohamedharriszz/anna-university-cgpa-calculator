@@ -30,6 +30,22 @@ def _grade_candidate(raw_value: str | None):
     return grade, raw or None, hint
 
 
+
+def _grade_normalization_audit(raw_value: str | None) -> dict | None:
+    """Return explicit, review-gated provenance when OCR digit zero maps to O."""
+    raw = (raw_value or "").strip().upper()
+    if raw != "0":
+        return None
+    return {
+        "field": "grade",
+        "raw_value": "0",
+        "normalized_value": "O",
+        "rule": "ocr_numeric_zero_to_outstanding",
+        "reason": "A numeric zero in the grade field is treated as a likely OCR misread of O (Outstanding).",
+        "status": "pending_visual_verification",
+        "requires_manual_review": True,
+    }
+
 def _course_code_candidate(line: str):
     match = COURSE_CODE_RE.search(line)
     if match:
@@ -65,6 +81,7 @@ def _row_candidate(semester_raw: str, code_raw: str, grade_raw: str, result_raw:
         "grade_candidate": grade,
         "grade_raw_candidate": grade_raw or None,
         "grade_review_hint": hint,
+        "grade_normalization_audit": _grade_normalization_audit(grade_raw),
         "result_candidate": result,
         "credit_hint_unverified": None,
         "semester_candidate": semester,
@@ -125,6 +142,7 @@ def _vertical_table_candidates(lines: list[str], start: int) -> tuple[list[dict]
             "grade_candidate": grade,
             "grade_raw_candidate": grade_raw or None,
             "grade_review_hint": hint,
+            "grade_normalization_audit": _grade_normalization_audit(grade_raw),
             "result_candidate": result,
             "credit_hint_unverified": None,
             "semester_candidate": pending_semester,
@@ -220,6 +238,7 @@ def parse_result_text(raw_text: str) -> dict:
                 "grade_candidate": grade,
                 "grade_raw_candidate": grade_raw,
                 "grade_review_hint": grade_hint,
+                "grade_normalization_audit": _grade_normalization_audit(grade_raw),
                 "result_candidate": result,
                 "credit_hint_unverified": None,
                 "semester_candidate": current_semester,
