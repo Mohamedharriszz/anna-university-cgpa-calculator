@@ -433,7 +433,8 @@ def test_unverified_record_click_opens_exact_manual_review_grade_field(browser_p
     review_item.wait_for(timeout=5000)
     assert "MX3089 · Semester 6" in review_item.inner_text()
     assert "source line 45" in review_item.inner_text()
-    assert page.locator("#manualReview").evaluate("(el) => el.open") is False
+    # The warning panel is nested inside Manual Review, so opening its summary opens the parent disclosure too.
+    assert page.locator("#manualReview").evaluate("(el) => el.open") is True
     review_item.click()
     assert page.locator("#manualReview").evaluate("(el) => el.open") is True
     row = page.locator('#review tr[data-filename]').first
