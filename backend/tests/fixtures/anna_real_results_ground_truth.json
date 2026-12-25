@@ -8,7 +8,8 @@
     "Labels transcribed from six user-supplied screenshots.",
     "Repeated CCS335 row in Nov/Dec 2025 is intentionally preserved as a separate row.",
     "U with result RA is retained exactly as shown; do not infer a grade-point value from this fixture.",
-    "Image-level benchmark evaluation requires separately stored redacted source images and a recorded OCR run."
+    "Image-level benchmark evaluation requires separately stored redacted source images and a recorded OCR run.",
+    "Semester 6 April/May 2026 final row visually verified against the user-supplied Anna University result screenshot: subject code SBB015, grade O, result PASS. The result page labels results provisional; this verifies the displayed code, not course credits or CGPA eligibility."
   ],
   "examinations": [
     {
@@ -401,7 +402,7 @@
         },
         {
           "semester": 6,
-          "subject_code": "SB8015",
+          "subject_code": "SBB015",
           "grade": "O",
           "result": "PASS"
         }
