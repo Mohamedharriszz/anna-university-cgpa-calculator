@@ -435,12 +435,12 @@ def test_unverified_record_click_opens_exact_manual_review_grade_field(browser_p
     assert page.locator("#manualReview").evaluate("(el) => el.open") is False
     review_item.click()
     assert page.locator("#manualReview").evaluate("(el) => el.open") is True
-    row = page.locator('#review tr[data-filename]').filter(has=page.locator('input[aria-label="Grade for MX3089 · Semester 6"]'))
+    row = page.locator('#review tr[data-filename]').first
     grade = row.locator('input[aria-label="Grade for MX3089 · Semester 6"]')
     assert grade.input_value() == "0"
     assert grade.get_attribute("aria-invalid") == "true"
     assert grade.evaluate("(el) => document.activeElement === el") is True
-    assert "manual-review-target" in row.get_attribute("class") if row.get_attribute("class") else True
+    assert row.evaluate("(el) => el.classList.contains('manual-review-target')") is True
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
 
 
