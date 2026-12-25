@@ -85,7 +85,7 @@ def main():
     (a.out/"ground_truth.json").write_text(json.dumps({
         "dataset_id":"aura-synthetic-10-v1",
         "source_fixture":str(a.labels),
-        "classification":"Synthetic robustness/regression only; not independent OCR validation.",
+        "classification":"Synthetic robustness/regression only; not independent validation (not independent OCR validation).",
         "images":manifest
     },indent=2),encoding="utf-8")
     print(json.dumps({"generated_images":10,"output":str(a.out),"labels":sum(len(x["expected_rows"]) for x in manifest),
