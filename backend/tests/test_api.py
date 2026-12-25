@@ -30,6 +30,8 @@ def test_homepage_served():
     assert 'value="r2021">R2021 · AI &amp; DS</option>' in r.text
     assert 'value="2025-26">R2025 · 2025–26 batch</option>' in r.text
     assert 'value="2026-27-rev1">R2025 Revision 1 · 2026–27</option>' in r.text
+    assert "grade_normalization_audit" in r.text
+    assert "Normalization audit: raw OCR" in r.text
 
 
 def test_homepage_requires_regulation_resolution_before_catalogue_lookup():
