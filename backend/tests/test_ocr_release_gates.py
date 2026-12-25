@@ -19,9 +19,9 @@ def test_low_contrast_preprocessing_expands_text_range_without_binarizing():
     draw = ImageDraw.Draw(image)
     draw.text((30, 40), "SEMESTER 5 | AD3501 | A | PASS", fill=(155, 155, 155))
     processed = preprocess_image(image)
-    extrema = processed.getextrema()
-    assert extrema[0][0] <= 5
-    assert extrema[0][1] >= 245
+    minimum, maximum = processed.getextrema()
+    assert minimum <= 5
+    assert maximum >= 245
     assert processed.mode == "L"
 
 
