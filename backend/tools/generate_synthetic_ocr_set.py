@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 from io import BytesIO
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LABELS = ROOT / "backend/tests/fixtures/anna_real_results_ground_truth.json"
 DEFAULT_OUT = ROOT / "artifacts/synthetic_ocr_10"
 
