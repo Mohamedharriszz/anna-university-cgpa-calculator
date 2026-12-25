@@ -405,9 +405,9 @@ async def extract_batch(files:list[UploadFile]=File(...)):
             return {"filename":filename,"status":"extracted","result":result,"processing_ms":result["processing_ms"]}
         except (ValueError,RuntimeError) as exc:
             return {"filename":filename,"status":"error","error":str(exc)}
-        except Exception:
+        except Exception as exc:
             # Keep one unexpected OCR failure from turning the whole batch into
-            # an HTML 500 page. Full diagnostics stay in Render logs.
+            # an HTML 500 page. Log only the exception class, never user data.
             logger.error("Unexpected OCR failure (type=%s)", type(exc).__name__)
             return {"filename":filename,"status":"error","error":"Unexpected extraction error. Check the image/PDF and retry this file."}
 
