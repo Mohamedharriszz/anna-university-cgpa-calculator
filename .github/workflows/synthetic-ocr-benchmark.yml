@@ -23,6 +23,30 @@ jobs:
           python-version: "3.12"
       - name: Install benchmark dependencies
         run: python -m pip install pillow requests
+      - name: Validate benchmark scoring with duplicate rows
+        run: |
+          python - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("synthetic_runner", "backend/tools/run_synthetic_ocr.py")
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          expected = [
+              {"subject_code": "CCS335", "grade": "A"},
+              {"subject_code": "CCS335", "grade": "A"},
+              {"subject_code": "MA3151", "grade": "O"},
+          ]
+          predicted = [
+              {"course_code_candidate": "CCS335", "grade_candidate": "A"},
+              {"course_code_candidate": "MA3151", "grade_candidate": "O"},
+          ]
+          result = module.score_rows(expected, predicted)
+          assert result["exact_row_true_positives"] == 2, result
+          assert result["exact_row_false_negatives"] == 1, result
+          assert result["row_precision"] == 1.0, result
+          assert round(result["row_recall"], 6) == round(2 / 3, 6), result
+          print("PASS: duplicate-aware row scoring")
+          PY
       - name: Generate ten synthetic result images
         run: python backend/tools/generate_synthetic_ocr_set.py
       - name: Run ten-image benchmark against production OCR
