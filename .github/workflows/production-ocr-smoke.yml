@@ -86,6 +86,38 @@ jobs:
           assert single_body.get("submission_audit", {}).get("review_required") is True
           print("PASS: production multi-page PDF upload and extraction response")
 
+          # A synthetic embedded-text row exercises the exact structured 0 -> O
+          # audit response without uploading any real student record or spending OCR quota.
+          audit_pdf = io.BytesIO()
+          audit_canvas = canvas.Canvas(audit_pdf)
+          audit_canvas.drawString(45, 750, "6 | MX3089 | 0 | PASS")
+          audit_canvas.save()
+          audit_response = session.post(
+              base + "/api/v1/extract",
+              files={"file": ("synthetic-grade-audit.pdf", audit_pdf.getvalue(), "application/pdf")},
+              timeout=45,
+          )
+          audit_response.raise_for_status()
+          audit_body = audit_response.json()
+          audit_rows = audit_body.get("course_candidates", [])
+          assert len(audit_rows) == 1, audit_body
+          audit_row = audit_rows[0]
+          assert audit_row.get("grade_raw_candidate") == "0", audit_row
+          assert audit_row.get("grade_candidate") == "O", audit_row
+          assert audit_row.get("grade_normalization_audit") == {
+              "field": "grade",
+              "raw_value": "0",
+              "normalized_value": "O",
+              "rule": "ocr_numeric_zero_to_outstanding",
+              "reason": "A numeric zero in the grade field is treated as a likely OCR misread of O (Outstanding).",
+              "status": "pending_visual_verification",
+              "requires_manual_review": True,
+          }, audit_row
+          assert audit_row.get("requires_manual_review") is True, audit_row
+          assert audit_body.get("review_required") is True, audit_body
+          assert audit_body.get("submission_audit", {}).get("review_required") is True
+          print("PASS: production synthetic 0 -> O audit preserves raw value and mandatory manual review")
+
           # A raster image exercises the actual OCR path, not only embedded PDF text.
           from PIL import Image, ImageDraw, ImageFont
           image = Image.new("RGB", (1400, 500), "white")
