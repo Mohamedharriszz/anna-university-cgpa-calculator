@@ -404,7 +404,7 @@ def test_chromium_grade_ambiguity_warning_and_valid_grade_status_preservation(br
     assert rows.nth(1).locator("td").nth(3).locator("input").input_value() == "RA"
     ambiguous_grade = rows.nth(2).locator("td").nth(2).locator("input")
     assert ambiguous_grade.input_value() == "O"
-    assert ambiguous_grade.get_attribute("placeholder") is None
+    assert ambiguous_grade.get_attribute("placeholder") == "Needs verification"
     assert "normalized to O (Outstanding)" in rows.nth(2).locator(".grade-review-hint").inner_text()
     assert ambiguous_grade.evaluate("(el) => el.dataset.rawOcr") == "0"
     assert page_errors == [], f"Browser JavaScript errors: {page_errors}"
