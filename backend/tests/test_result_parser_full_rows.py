@@ -232,3 +232,28 @@ def test_whitespace_row_grade_zero_is_normalized_to_outstanding():
     row = parsed["course_candidates"][0]
     assert row["grade_candidate"] == "O"
     assert row["grade_raw_candidate"] == "0"
+
+
+def test_zero_to_o_has_structured_audit_record_and_remains_review_gated():
+    parsed = parse_result_text("6 | MX3089 | 0 | PASS")
+    row = parsed["course_candidates"][0]
+    assert row["grade_raw_candidate"] == "0"
+    assert row["grade_candidate"] == "O"
+    assert row["grade_normalization_audit"] == {
+        "field": "grade",
+        "raw_value": "0",
+        "normalized_value": "O",
+        "rule": "ocr_numeric_zero_to_outstanding",
+        "reason": "A numeric zero in the grade field is treated as a likely OCR misread of O (Outstanding).",
+        "status": "pending_visual_verification",
+        "requires_manual_review": True,
+    }
+    assert row["requires_manual_review"] is True
+
+
+def test_unmodified_grade_has_no_normalization_audit_record():
+    parsed = parse_result_text("6 | MX3089 | O | PASS")
+    row = parsed["course_candidates"][0]
+    assert row["grade_raw_candidate"] == "O"
+    assert row["grade_candidate"] == "O"
+    assert row["grade_normalization_audit"] is None
