@@ -142,7 +142,17 @@ jobs:
           assert image_body.get("page_count") == 1, image_body
           assert isinstance(image_body.get("tokens"), list), image_body
           assert image_body.get("submission_audit", {}).get("review_required") is True
-          print("PASS: production PNG upload traverses OCR and returns review-only candidates")
+          # The production test image is synthetic. Require explicit provider
+          # metadata so a configured key or a silent local fallback cannot be
+          # mistaken for a successful Gemini call.
+          assert image_body.get("ocr_provider") == "gemini", {
+              "ocr_provider": image_body.get("ocr_provider"),
+              "token_engines": sorted({token.get("engine") for token in image_body.get("tokens", [])}),
+          }
+          assert image_body.get("tokens") and all(
+              token.get("engine") == "gemini" for token in image_body["tokens"]
+          ), image_body.get("tokens")
+          print("PASS: live production Gemini image OCR provider confirmed (synthetic image; no student data)")
 
           scanned_pdf = io.BytesIO()
           image.save(scanned_pdf, format="PDF", resolution=180.0)
