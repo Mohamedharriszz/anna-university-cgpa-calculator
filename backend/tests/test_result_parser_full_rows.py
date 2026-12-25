@@ -213,3 +213,22 @@ PASS
     row = parse_result_text(text)["course_candidates"][0]
     assert row["grade_candidate"] == "H"
     assert "manual review only" in row["grade_review_hint"]
+
+
+def test_ocr_grade_zero_is_normalized_to_outstanding_and_raw_value_is_preserved():
+    from app.services.result_parser import parse_result_text
+
+    parsed = parse_result_text("6 | MX3089 | 0 | PASS")
+    row = parsed["course_candidates"][0]
+    assert row["grade_candidate"] == "O"
+    assert row["grade_raw_candidate"] == "0"
+    assert "normalized to O (Outstanding)" in row["grade_review_hint"]
+
+
+def test_whitespace_row_grade_zero_is_normalized_to_outstanding():
+    from app.services.result_parser import parse_result_text
+
+    parsed = parse_result_text("6 MX3089 0 PASS")
+    row = parsed["course_candidates"][0]
+    assert row["grade_candidate"] == "O"
+    assert row["grade_raw_candidate"] == "0"
