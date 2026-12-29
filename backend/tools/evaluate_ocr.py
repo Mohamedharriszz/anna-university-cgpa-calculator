@@ -2,7 +2,7 @@
 
 Each line:
 {"expected":{"course_code":"MA3151","grade":"A+","semester":1},
- "predicted":{"course_code":"MA3151","grade":"A+","semester":1}}
+ "predicted":{"course_code":"MA3151","grade":"A+","semester":1,"result":"PASS"}}
 
 No sample student data is bundled. Use consented, de-identified local samples.
 """
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 
-FIELDS = ("course_code", "grade", "semester")
+FIELDS = ("course_code", "grade", "semester", "result")
 
 
 def _normalise(field: str, value):
