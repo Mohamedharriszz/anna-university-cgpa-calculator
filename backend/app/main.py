@@ -95,6 +95,17 @@ class RequestBodyLimitMiddleware:
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
 
 
+@app.middleware("http")
+async def prevent_ocr_response_caching(request: Request, call_next):
+    """Keep extracted academic records out of browser and intermediary caches."""
+    response = await call_next(request)
+    if request.url.path in {"/api/v1/extract", "/api/v1/extract/batch"}:
+        response.headers["Cache-Control"] = "private, no-store, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
 def _json_safe_validation_value(value):
     if isinstance(value, BaseException):
         return str(value)

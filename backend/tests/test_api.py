@@ -659,3 +659,29 @@ def test_catalogue_coverage_endpoint_rejects_unknown_catalogue():
     response = client.get("/api/v1/catalogues/not-a-catalogue/coverage")
     assert response.status_code == 404
     assert response.json()["detail"] == "Unknown catalogue version"
+
+
+@pytest.mark.parametrize("endpoint", ["/api/v1/extract", "/api/v1/extract/batch"])
+def test_extraction_responses_are_never_cached(monkeypatch, endpoint):
+    import asyncio
+    import app.main as api
+
+    async def fake_extract(filename, data):
+        return {"course_candidates": [], "raw_text": "synthetic test data"}
+
+    monkeypatch.setattr(api, "_extract_document_bounded", fake_extract)
+    if endpoint.endswith("/batch"):
+        response = client.post(
+            endpoint,
+            files=[("files", ("synthetic.pdf", b"synthetic bytes", "application/pdf"))],
+        )
+    else:
+        response = client.post(
+            endpoint,
+            files={"file": ("synthetic.pdf", b"synthetic bytes", "application/pdf")},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store, max-age=0"
+    assert response.headers["pragma"] == "no-cache"
+    assert response.headers["expires"] == "0"
