@@ -30,6 +30,13 @@ jobs:
           base = os.environ["API_BASE"].rstrip("/")
           session = requests.Session()
 
+          def assert_no_store(response, label):
+              expected = "private, no-store, max-age=0"
+              assert response.headers.get("Cache-Control") == expected, (label, dict(response.headers))
+              assert response.headers.get("Pragma") == "no-cache", (label, dict(response.headers))
+              assert response.headers.get("Expires") == "0", (label, dict(response.headers))
+              print(f"PASS: {label} response is explicitly non-cacheable")
+
           # Wait for Render cold start, but fail on a real health/API problem.
           last = None
           for _ in range(18):
@@ -80,6 +87,7 @@ jobs:
               timeout=90,
           )
           single.raise_for_status()
+          assert_no_store(single, "single OCR extraction")
           single_body = single.json()
           assert single_body.get("page_count") == 2, single_body
           assert isinstance(single_body.get("course_candidates"), list), single_body
@@ -177,6 +185,7 @@ jobs:
               timeout=120,
           )
           batch.raise_for_status()
+          assert_no_store(batch, "batch OCR extraction")
           batch_body = batch.json()
           assert batch_body.get("file_count") == 2, batch_body
           assert batch_body.get("successful_files") == 1, batch_body
@@ -193,6 +202,7 @@ jobs:
               timeout=30,
           )
           assert invalid.status_code == 400, (invalid.status_code, invalid.text[:500])
+          assert_no_store(invalid, "rejected OCR extraction")
           print("PASS: unsupported single-file upload rejected with HTTP 400")
           print("PRODUCTION OCR SMOKE TEST: ALL CHECKS PASSED")
           PY

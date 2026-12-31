@@ -189,7 +189,13 @@ def test_chromium_review_workflow_and_export_safety(browser_page):
     row_locator.wait_for(timeout=8000)
     row = row_locator.first
     assert row.locator('input[type="text"]').first.input_value() == "MA3151"
+    assert page.locator("#raw").is_hidden()
+    assert page.get_by_role("button", name="Show original OCR text").is_visible()
+    page.get_by_role("button", name="Show original OCR text").click()
+    assert page.locator("#raw").is_visible()
     assert "MA3151 Matrices and Calculus A+" in page.locator("#raw").inner_text()
+    page.get_by_role("button", name="Hide original OCR text").click()
+    assert page.locator("#raw").is_hidden()
 
     # Catalogue lookup is provenance-only, never calculation approval.
     page.wait_for_function(
