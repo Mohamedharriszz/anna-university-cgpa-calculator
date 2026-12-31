@@ -18,11 +18,11 @@ Scope: Anna University affiliated, non-autonomous, full-time B.E./B.Tech. AI & D
 | Regulation | Grades | Points | Notes |
 |---|---|---|---|
 | R2017 | O / A+ / A / B+ / B | 10 / 9 / 8 / 7 / 6 | Passing grades |
-| R2017 | RA / SA / W | 0 | Failed / attendance prevention / withdrawal; retain distinct semantics |
+| R2017 | RA / SA / W | 0 | RA is explicitly excluded from GPA/CGPA; SA is result-sheet-only; W is a zero-point grade-sheet entry and must remain in the denominator |
 | R2021 | O / A+ / A / B+ / B / C | 10 / 9 / 8 / 7 / 6 / 5 | Passing grades |
-| R2021 | RA / SA / W | 0 | RA explicitly excluded from GPA/CGPA; preserve W and SA semantics |
+| R2021 | U / SA / WD | 0 | U is explicitly excluded from GPA/CGPA under the 30th AC amended rule; SA is result-sheet-only; WD is a zero-point grade-sheet entry |
 | R2025 | S / A+ / A / B+ / B / C+ / C | 10 / 9 / 8 / 7 / 6.5 / 6 / 5 | Passing grades |
-| R2025 | U / SA / WC | 0 | Re-appearance / shortage / withdrawal; do not alias legacy tokens |
+| R2025 | U / SA / WC | 0 | Clause 21 does not list these as exclusions; preserve zero-point registered-course treatment and do not alias legacy tokens |
 
 R2025 ordinary-course grade scale must not be conflated with its separate NPTEL/SWAYAM scale. Course category is required to validate mark-to-grade thresholds.
 
@@ -30,7 +30,7 @@ R2025 ordinary-course grade scale must not be conflated with its separate NPTEL/
 
 For eligible courses, compute sum(credits × grade_points) divided by sum(eligible credits). Keep full precision internally and apply regulation-specific output rounding only at the specified boundary. Never average semester GPAs to obtain CGPA.
 
-R2025 clause 21.2 describes GPA over registered courses; clause 21.4 states CGPA to two decimal places and excludes successful additional courses that are not mandatory for the degree, except completed Honours/Minor pathways under clauses 21.5–21.6. R2017/R2021 have their own exclusion language and must be independently implemented and tested.
+R2025 clause 21.2 describes GPA over registered courses; clause 21.4 states CGPA to two decimal places and excludes successful additional courses that are not mandatory for the degree, except completed Honours/Minor pathways under clauses 21.5–21.6. R2017 excludes RA only (with SA result-sheet-only and W a zero-point grade-sheet entry); R2021's 30th Academic Council amendment excludes U (with SA result-sheet-only and WD a zero-point grade-sheet entry). R2025 has no explicit excluded-grade list in clause 21: U, SA and WC carry zero points and are not listed as GPA/CGPA exclusions. These distinctions must be encoded and regression-tested exactly; do not treat every zero-point grade as an excluded grade.
 
 ## Required test matrix
 
@@ -45,7 +45,7 @@ R2025 clause 21.2 describes GPA over registered courses; clause 21.4 states CGPA
 | CALC-007 | Malformed credits | Negative, zero, boolean, string, NaN, infinity | Reject closed | Pending |
 | EXCL-001 | R2017 arrear | RA alongside passed courses | RA excluded from GPA/CGPA; attempt retained | Pending |
 | EXCL-002 | R2021 arrear | RA alongside passed courses | RA excluded from GPA/CGPA; attempt retained | Pending |
-| EXCL-003 | R2025 U | U alongside passed courses | Apply R2025 clause 21.2 and grade-sheet semantics; no legacy RA alias | Pending |
+| EXCL-003 | R2025 U | U alongside passed courses | Zero-point registered course under clause 21.2; do not apply R2017/R2021 exclusion policy | Pending |
 | EXCL-004 | Attendance | SA grade | Preserve attendance-prevention status; never treat as pass | Pending |
 | EXCL-005 | Withdrawal | R2017/R2021 W and R2025 WC | Preserve regulation-specific token and appearance/exclusion policy | Pending |
 | EXCL-006 | Audit | Audit course on grade sheet | Exclude from GPA/CGPA as applicable; do not infer credits | Pending |
